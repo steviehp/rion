@@ -1,0 +1,9 @@
+{"turn": 1, "q": "Who founded Ferrari?", "answer": "Ferrari was founded by Enzo Ferrari.", "route": "rag"}
+{"turn": 2, "q": "Where is Anthropic headquartered?", "answer": "San Francisco, California, USA", "route": "rag"}
+{"turn": 3, "q": "When was Ford founded?", "answer": "1903", "route": "rag"}
+{"turn": 4, "q": "Which company was founded first, Ferrari or Ford?", "answer": "Ferrari was founded in 1947.", "route": "rag"}
+{"turn": 5, "q": "Who founded the maker of the iPhone?", "answer": "Ferrari was founded by Enzo Ferrari.", "route": "rag"}
+{"turn": 6, "q": "What is Rion?", "answer": "Ferrari-296-GTB-Base-2016 - Ferrari-LaFerrari-Sport-2015 - Ferrari-LaFerrari-Type-R-2024 - Ferrari-LaFerrari-Type-R-2024 - Ferrari-Purosangue-Platinum-2018 - Ferrari-LaFerrari-Type-R-2024 - Ferrari-LaFerrari-Type-Sport-2015 - Ferrari-LaFerrari-Type-R-2024 - Ferrari-LaFerrari-Type-Premium-2017 - Ferrari-LaFerrari-Type-R-2024 - Ferrari-Purosangue-Platinum-2018 - Ferrari-Purosangue-Platform-2021 - Ferrari-Puros", "route": "rag"}
+{"turn": 7, "q": "Tell me about the Breathe Cycle.", "answer": "The Breathe Cycle is a sport car made by Ferrari.", "route": "rag"}
+{"turn": 8, "q": "Hello, how are you?", "answer": "I'm doing well, thank you. How can I help you?", "route": "smalltalk"}
+{"turn": 9, "q": "What is the capital of Mars?", "answer": "I do not know. The context does not contain that information.", "route": "rag"}
