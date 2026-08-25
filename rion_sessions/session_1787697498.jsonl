@@ -1,0 +1,3 @@
+{"turn": 1, "q": "Who founded the maker of the iPhone?", "answer": "Steve Jobs", "route": "rag"}
+{"turn": 2, "q": "Tell me about the Breathe Cycle.", "answer": "The Breathe Cycle is Rion's dynamic model sizing strategy.", "route": "rag"}
+{"turn": 3, "q": "Which company was founded first, Ferrari or Ford?", "answer": "Ferrari was founded by Enzo Ferrari.", "route": "rag"}
