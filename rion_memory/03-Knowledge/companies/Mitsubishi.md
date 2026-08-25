@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive
+founded: 1970
+founders: Mitsubishi Heavy Industries
+headquarters: Minato, Tokyo, Japan
+known_for: Outlander, Lancer Evolution, Pajero, and Eclipse Cross
+---
+
 # Mitsubishi
 
 ## Overview

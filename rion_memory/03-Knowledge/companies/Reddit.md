@@ -1,3 +1,12 @@
+---
+type: company
+industry: Social media
+founded: 2005
+founders: Steve Huffman and Alexis Ohanian
+headquarters: San Francisco, California, USA
+known_for: the Reddit forums
+---
+
 # Reddit
 
 ## Overview

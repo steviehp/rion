@@ -1,3 +1,12 @@
+---
+type: company
+industry: Social media & technology
+founded: 2004
+founders: Mark Zuckerberg, Eduardo Saverin, Dustin Moskovitz, and Chris Hughes
+headquarters: Menlo Park, California, USA
+known_for: Facebook, Instagram, WhatsApp, Messenger, and Quest VR
+---
+
 # Meta Platforms (Facebook)
 
 ## Overview

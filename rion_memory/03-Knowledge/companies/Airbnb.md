@@ -1,3 +1,12 @@
+---
+type: company
+industry: Online lodging marketplace
+founded: 2008
+founders: Brian Chesky, Joe Gebbia, and Nathan Blecharczyk
+headquarters: San Francisco, California, USA
+known_for: the Airbnb platform
+---
+
 # Airbnb
 
 ## Overview

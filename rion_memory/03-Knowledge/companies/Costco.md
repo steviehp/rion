@@ -1,3 +1,12 @@
+---
+type: company
+industry: Retail (warehouse club)
+founded: 1983
+founders: James Sinegal and Jeffrey Brotman
+headquarters: Issaquah, Washington, USA
+known_for: Costco warehouses and Kirkland Signature
+---
+
 # Costco
 
 ## Overview

@@ -1,3 +1,12 @@
+---
+type: company
+industry: Internet & technology
+founded: 1998
+founders: Larry Page and Sergey Brin
+headquarters: Mountain View, California, USA
+known_for: Google Search, Android, Chrome, YouTube, Gmail, and Google Cloud
+---
+
 # Alphabet (Google)
 
 ## Overview

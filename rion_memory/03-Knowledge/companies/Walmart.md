@@ -1,3 +1,12 @@
+---
+type: company
+industry: Retail
+founded: 1962
+founders: Sam Walton
+headquarters: Bentonville, Arkansas, USA
+known_for: Walmart stores and Sam's Club
+---
+
 # Walmart
 
 ## Overview

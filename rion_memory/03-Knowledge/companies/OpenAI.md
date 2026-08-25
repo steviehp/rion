@@ -1,3 +1,12 @@
+---
+type: company
+industry: Artificial intelligence
+founded: 2015
+founders: Sam Altman, Elon Musk, Greg Brockman, Ilya Sutskever, and others
+headquarters: San Francisco, California, USA
+known_for: ChatGPT and the GPT models
+---
+
 # OpenAI
 
 ## Overview

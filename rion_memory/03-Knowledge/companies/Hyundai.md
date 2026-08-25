@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive
+founded: 1967
+founders: Chung Ju-yung
+headquarters: Seoul, South Korea
+known_for: Elantra, Sonata, Tucson, and the Ioniq electric vehicle series
+---
+
 # Hyundai
 
 ## Overview

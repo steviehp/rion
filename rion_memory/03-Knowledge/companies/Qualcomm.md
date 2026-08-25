@@ -1,3 +1,12 @@
+---
+type: company
+industry: Semiconductors & telecom
+founded: 1985
+founders: Irwin Jacobs and Andrew Viterbi
+headquarters: San Diego, California, USA
+known_for: Snapdragon processors
+---
+
 # Qualcomm
 
 ## Overview

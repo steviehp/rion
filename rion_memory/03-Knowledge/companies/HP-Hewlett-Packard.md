@@ -1,3 +1,12 @@
+---
+type: company
+industry: Computer hardware
+founded: 1939
+founders: Bill Hewlett and Dave Packard
+headquarters: Palo Alto, California, USA
+known_for: PCs and printers
+---
+
 # HP (Hewlett-Packard)
 
 ## Overview

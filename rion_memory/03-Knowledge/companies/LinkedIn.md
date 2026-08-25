@@ -1,3 +1,12 @@
+---
+type: company
+industry: Social media (professional)
+founded: 2003
+founders: Reid Hoffman and others
+headquarters: Sunnyvale, California, USA
+known_for: the LinkedIn network
+---
+
 # LinkedIn
 
 ## Overview

@@ -1,3 +1,12 @@
+---
+type: company
+industry: Artificial intelligence
+founded: 2019
+founders: Aidan Gomez, Ivan Zhang, and Nick Frosst
+headquarters: Toronto, Canada & San Francisco, USA
+known_for: Command models, Cohere Rerank, and enterprise [[Concept-Retrieval-Augmented-Generation|RAG]] solutions
+---
+
 # Cohere
 
 ## Overview

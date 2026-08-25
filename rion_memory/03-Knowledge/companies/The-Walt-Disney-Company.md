@@ -1,3 +1,12 @@
+---
+type: company
+industry: Media & entertainment
+founded: 1923
+founders: Walt Disney and Roy O. Disney
+headquarters: Burbank, California, USA
+known_for: Disney films, theme parks, Pixar, Marvel, and ESPN
+---
+
 # The Walt Disney Company
 
 ## Overview

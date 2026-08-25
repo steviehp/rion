@@ -1,3 +1,12 @@
+---
+type: company
+industry: Artificial intelligence, Software
+founded: 2016
+founders: Clément Delangue, Julien Chaumond, and Thomas Wolf
+headquarters: New York City, USA & Paris, France
+known_for: The Transformers library and the Hugging Face Hub
+---
+
 # Hugging Face
 
 ## Overview

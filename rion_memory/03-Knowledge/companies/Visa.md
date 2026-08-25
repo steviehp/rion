@@ -1,3 +1,12 @@
+---
+type: company
+industry: Financial services (payments)
+founded: 1958
+founders: Bank of America (as BankAmericard)
+headquarters: Foster City, California, USA
+known_for: Visa payment cards
+---
+
 # Visa
 
 ## Overview

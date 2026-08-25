@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive (trucks & SUVs)
+founded: 1911
+founders: the General Motors Truck Company
+headquarters: Detroit, Michigan, USA
+known_for: the Sierra and Yukon
+---
+
 # GMC
 
 ## Overview

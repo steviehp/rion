@@ -1,3 +1,12 @@
+---
+type: company
+industry: Consumer electronics & software
+founded: 1976
+founders: Steve Jobs, Steve Wozniak, and Ronald Wayne
+headquarters: Cupertino, California, USA
+known_for: iPhone, iPad, Mac, Apple Watch, iOS, and macOS
+---
+
 # Apple
 
 ## Overview

@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive
+founded: 1911
+founders: Louis Chevrolet and William C. Durant
+headquarters: Detroit, Michigan, USA
+known_for: the Corvette, Camaro, and Silverado
+---
+
 # Chevrolet
 
 ## Overview

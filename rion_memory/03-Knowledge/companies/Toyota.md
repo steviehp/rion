@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive
+founded: 1937
+founders: Kiichiro Toyoda
+headquarters: Toyota City, Japan
+known_for: Corolla, Camry, and the Prius hybrid
+---
+
 # Toyota
 
 ## Overview

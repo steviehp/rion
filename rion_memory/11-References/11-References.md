@@ -37,6 +37,8 @@ Total items: 15
 - [[RESEARCH_QUESTIONS]]
 - [[ai_bottlenecks]]
 - [[architectural_brainstorming]]
+- [[attention_leakage_and_prior_overwrite]]
+- [[context_contamination_mitigation]]
 - [[csuite_lora_adapters]]
 - [[csuite_skill_dispatch]]
 - [[cycle60_spec]]

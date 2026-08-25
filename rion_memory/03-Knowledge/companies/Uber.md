@@ -1,3 +1,12 @@
+---
+type: company
+industry: Ride-hailing & delivery
+founded: 2009
+founders: Travis Kalanick and Garrett Camp
+headquarters: San Francisco, California, USA
+known_for: Uber and Uber Eats
+---
+
 # Uber
 
 ## Overview

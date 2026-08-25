@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive
+founded: 1933
+founders: Yoshisuke Aikawa
+headquarters: Yokohama, Kanagawa, Japan
+known_for: Altima, Sentra, GT-R, and the Leaf electric vehicle
+---
+
 # Nissan
 
 ## Overview

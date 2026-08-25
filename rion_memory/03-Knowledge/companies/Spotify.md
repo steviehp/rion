@@ -1,3 +1,12 @@
+---
+type: company
+industry: Music streaming
+founded: 2006
+founders: Daniel Ek and Martin Lorentzon
+headquarters: Stockholm, Sweden
+known_for: the Spotify app
+---
+
 # Spotify
 
 ## Overview

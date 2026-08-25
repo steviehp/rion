@@ -1,3 +1,12 @@
+---
+type: company
+industry: Artificial intelligence
+founded: 2023
+founders: Elon Musk
+headquarters: San Francisco Bay Area, California, USA
+known_for: Grok chatbot and Colossus supercluster
+---
+
 # xAI
 
 ## Overview

@@ -1,3 +1,12 @@
+---
+type: company
+industry: Semiconductors
+founded: 1969
+founders: Jerry Sanders and others
+headquarters: Santa Clara, California, USA
+known_for: Ryzen and Radeon processors
+---
+
 # AMD
 
 ## Overview

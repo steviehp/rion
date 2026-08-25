@@ -1,3 +1,12 @@
+---
+type: company
+industry: Fast food
+founded: 1940
+founders: Richard and Maurice McDonald (franchised by Ray Kroc from 1955)
+headquarters: Chicago, Illinois, USA
+known_for: the Big Mac and fries
+---
+
 # McDonald's
 
 ## Overview

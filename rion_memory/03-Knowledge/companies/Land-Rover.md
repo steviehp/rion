@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive
+founded: 1948
+founders: Maurice Wilks
+headquarters: Coventry, West Midlands, UK
+known_for: Defender, Discovery, and Range Rover
+---
+
 # Land Rover
 
 ## Overview

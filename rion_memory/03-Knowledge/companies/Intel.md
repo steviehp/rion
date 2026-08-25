@@ -1,3 +1,12 @@
+---
+type: company
+industry: Semiconductors
+founded: 1968
+founders: Gordon Moore and Robert Noyce
+headquarters: Santa Clara, California, USA
+known_for: Core and Xeon processors
+---
+
 # Intel
 
 ## Overview

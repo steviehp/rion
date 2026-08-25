@@ -1,3 +1,12 @@
+---
+type: company
+industry: Aerospace & defense
+founded: 1916
+founders: William Boeing
+headquarters: Arlington, Virginia, USA
+known_for: the 737 and 787 airliners
+---
+
 # Boeing
 
 ## Overview

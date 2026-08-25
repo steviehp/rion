@@ -1,3 +1,12 @@
+---
+type: company
+industry: Computer hardware
+founded: 1984
+founders: Michael Dell
+headquarters: Round Rock, Texas, USA
+known_for: Dell PCs and servers
+---
+
 # Dell Technologies
 
 ## Overview

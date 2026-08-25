@@ -1,3 +1,12 @@
+---
+type: company
+industry: Electric vehicles & energy
+founded: 2003
+founders: Martin Eberhard and Marc Tarpenning (Elon Musk joined 2004)
+headquarters: Austin, Texas, USA
+known_for: Model S, Model 3, Model X, and Model Y
+---
+
 # Tesla
 
 ## Overview

@@ -1,3 +1,12 @@
+---
+type: company
+industry: Oil & gas
+founded: 1933
+founders: founded as the California-Arabian Standard Oil Company
+headquarters: Dhahran, Saudi Arabia
+known_for: crude oil and natural gas
+---
+
 # Saudi Aramco
 
 ## Overview

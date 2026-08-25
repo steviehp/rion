@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive
+founded: 1913
+founders: Lionel Martin and Robert Bamford
+headquarters: Gaydon, Warwickshire, UK
+known_for: Vantage, DB11, DBS, and James Bond's DB5
+---
+
 # Aston Martin
 
 ## Overview

@@ -1,3 +1,12 @@
+---
+type: company
+industry: Streaming & entertainment
+founded: 1997
+founders: Reed Hastings and Marc Randolph
+headquarters: Los Gatos, California, USA
+known_for: the Netflix streaming platform
+---
+
 # Netflix
 
 ## Overview

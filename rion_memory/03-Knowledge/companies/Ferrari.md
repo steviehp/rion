@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive (luxury)
+founded: 1947
+founders: Enzo Ferrari
+headquarters: Maranello, Italy
+known_for: luxury sports cars and Formula 1 racing
+---
+
 # Ferrari
 
 ## Overview

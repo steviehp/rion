@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive
+founded: 1931
+founders: Ferdinand Porsche
+headquarters: Stuttgart, Germany
+known_for: 911, Cayenne, Macan, Panamera, and Taycan
+---
+
 # Porsche
 
 ## Overview

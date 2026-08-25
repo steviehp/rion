@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive
+founded: 1916
+founders: Karl Rapp and Gustav Otto
+headquarters: Munich, Germany
+known_for: the 3 Series and M cars
+---
+
 # BMW
 
 ## Overview

@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive (SUVs & off-road)
+founded: 1943
+founders: Willys-Overland
+headquarters: Toledo, Ohio, USA
+known_for: the Wrangler and Grand Cherokee
+---
+
 # Jeep
 
 ## Overview

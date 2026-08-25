@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive
+founded: 1927
+founders: Assar Gabrielsson and Gustaf Larson
+headquarters: Gothenburg, Sweden
+known_for: XC90, XC60, S60, and safety innovations like the three-point seatbelt
+---
+
 # Volvo
 
 ## Overview

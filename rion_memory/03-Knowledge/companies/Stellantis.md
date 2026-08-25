@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive
+founded: 2021
+founders: Merger of Fiat Chrysler Automobiles and PSA Group
+headquarters: Amsterdam, Netherlands
+known_for: Jeep, Ram, Dodge, Chrysler, Peugeot, and Fiat
+---
+
 # Stellantis
 
 ## Overview

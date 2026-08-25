@@ -112,3 +112,51 @@ answers correctly. The cause is conversation-memory contamination in
 `run_rag.py`/`src/memory.py`: once an entity is established, later unrelated
 turns inherit it. Reproduces identically on `rion-500m-rag-mt2`, so it predates
 the 4B. Tracked separately.
+
+---
+
+# Repairs applied — 2026-08-25
+
+Applied via `cycles/fix_vault.py --all` (idempotent, `--dry-run` supported), then
+re-indexed. Measured before → after with `cycles/audit_vault.py`:
+
+| metric | before | after |
+|---|---|---|
+| frontmatter coverage | 133/223 (59.6%) | **218/223 (97.8%)** |
+| notes with `type` (filterable) | 129 | **214** |
+| mesh connected components | 9 | **1** |
+| largest component | 215/223 (96.4%) | **223/223 (100%)** |
+| isolated notes (0 live links) | 8 | **0** |
+| live edges | 1390 | 1402 |
+| index sync | 1530 chunks / 223 files, 0 drift | unchanged, re-indexed |
+
+What changed:
+
+1. **85 company notes got frontmatter**, parsed mechanically from their existing
+   `## Facts` blocks into the schema the other ten already used
+   (`type/industry/founded/founders/headquarters/known_for`). No authoring
+   involved — the data was already in the notes, just not machine-readable.
+2. **6 companies joined the mesh** — Audi, Chevrolet, GMC, Jeep, Kia, Lexus were
+   absent from `Companies.md`, which left them with zero live links: retrieval
+   could match them by embedding but never *reach* them by traversal. Inserted
+   alphabetically into "Automotive & Transportation".
+3. **Decisions merged** — `06-Decisions/` folded into `05-Decisions/`, and the
+   duplicate `Decision-001` resolved by renaming the collider to
+   `Decision-006-C-Suite-Architecture` (001–005 was otherwise a complete
+   sequence). Inbound wikilinks rewritten in 2 files.
+4. **The last 2 isolated notes linked** — `attention_leakage_and_prior_overwrite`
+   and `context_contamination_mitigation` were missing from the
+   `11-References` plans index. Fitting, since they describe precisely the
+   contamination failure observed in live testing.
+
+## Deliberately not changed
+
+**The 504 "dead" edges are not a defect.** 495 point into `_fixtures/cars/` and 9
+into `Templates/`. Those targets are real notes that a human browsing Obsidian can
+follow; they are excluded from RAG *on purpose* (synthetic fixtures). They are
+dead only in the sense that retrieval cannot traverse them. Stripping them would
+damage the human-facing vault to flatter a metric.
+
+Five notes still lack frontmatter (2 in `00-Core`, 2 in
+`03-Knowledge/rion_architecture`, 1 at root) — these are hand-authored and have
+no `## Facts` block to parse, so they need a human decision about `type`.

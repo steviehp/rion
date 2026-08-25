@@ -1,0 +1,64 @@
+{
+  "total": 728,
+  "scoped": 223,
+  "no_frontmatter": [
+    "00-Core\\Home.md",
+    "00-Core\\Rion-Project-Notes.md",
+    "03-Knowledge\\rion_architecture\\C-Suite-Architecture-Summary.md",
+    "03-Knowledge\\rion_architecture\\Gated-Parametric-Learning-Summary.md",
+    "rion_persona.md"
+  ],
+  "broken_links": {
+    "links": [
+      "11-References\\plans\\cycle61_gui_v2_spec.md",
+      "11-References\\plans\\cycle61_gui_v2_spec.md"
+    ],
+    "wikilinks": [
+      "11-References\\plans\\cycle61_gui_v2_spec.md",
+      "11-References\\plans\\cycle61_gui_v2_spec.md",
+      "11-References\\plans\\rag_v2_next_steps.md"
+    ],
+    "wikilink": [
+      "11-References\\plans\\cycle61_gui_v2_spec.md"
+    ],
+    "WikiLinks": [
+      "11-References\\plans\\deep_research_architecture.md"
+    ],
+    "Other Note Name": [
+      "11-References\\plans\\vault_authoring_system_prompt.md"
+    ]
+  },
+  "orphans": [
+    "00-Core\\00-Core.md",
+    "01-People\\01-People.md",
+    "02-Projects\\02-Projects.md",
+    "05-Decisions\\05-Decisions.md",
+    "08-Lessons\\08-Lessons.md",
+    "09-Relationships\\09-Relationships.md",
+    "10-Timelines\\Training-Timeline.md",
+    "11-References\\11-References.md",
+    "11-References\\plans\\attention_leakage_and_prior_overwrite.md",
+    "11-References\\plans\\context_contamination_mitigation.md",
+    "11-References\\plans\\deep_research_architecture.md",
+    "11-References\\plans\\mouth_v3_intent_extraction.md",
+    "11-References\\plans\\repetition_and_eos_diagnosis.md",
+    "13-Commands\\13-Commands.md",
+    "14-Research\\How-does-memory-gated-training-work.md",
+    "15-Examples\\15-Examples.md"
+  ],
+  "stubs": [
+    "13-Commands\\Ask-Rion.md",
+    "13-Commands\\Prime-Factors.md",
+    "13-Commands\\Write-Function.md",
+    "13-Commands\\Summarize.md",
+    "01-People\\01-People.md"
+  ],
+  "duplicate_stems": {
+    "templates": [
+      "03-Knowledge\\Templates.md",
+      "Templates\\Templates.md"
+    ]
+  },
+  "encoding_errors": [],
+  "unterminated_frontmatter": []
+}

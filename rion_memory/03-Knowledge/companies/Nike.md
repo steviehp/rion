@@ -1,3 +1,12 @@
+---
+type: company
+industry: Apparel & footwear
+founded: 1964
+founders: Phil Knight and Bill Bowerman (as Blue Ribbon Sports)
+headquarters: Beaverton, Oregon, USA
+known_for: Air Jordan and Nike shoes
+---
+
 # Nike
 
 ## Overview

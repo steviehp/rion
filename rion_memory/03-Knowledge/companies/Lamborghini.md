@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive (luxury)
+founded: 1963
+founders: Ferruccio Lamborghini
+headquarters: Sant'Agata Bolognese, Italy
+known_for: Aventador, Huracan, Urus, and Revuelto
+---
+
 # Lamborghini
 
 ## Overview

@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive
+founded: 1937
+founders: the German Labour Front
+headquarters: Wolfsburg, Germany
+known_for: the Golf and the Beetle
+---
+
 # Volkswagen
 
 ## Overview

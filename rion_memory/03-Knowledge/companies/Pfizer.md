@@ -1,3 +1,12 @@
+---
+type: company
+industry: Pharmaceuticals
+founded: 1849
+founders: Charles Pfizer and Charles Erhart
+headquarters: New York City, New York, USA
+known_for: vaccines and prescription drugs
+---
+
 # Pfizer
 
 ## Overview

@@ -1,3 +1,12 @@
+---
+type: company
+industry: Oil & gas
+founded: 1999
+founders: merger of Exxon and Mobil (roots in Standard Oil, 1870)
+headquarters: Spring, Texas, USA
+known_for: fuels and petrochemicals
+---
+
 # ExxonMobil
 
 ## Overview

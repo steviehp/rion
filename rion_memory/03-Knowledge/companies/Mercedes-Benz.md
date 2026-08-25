@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive
+founded: 1926
+founders: Karl Benz and Gottlieb Daimler
+headquarters: Stuttgart, Germany
+known_for: C-Class, E-Class, S-Class, and AMG performance models
+---
+
 # Mercedes-Benz
 
 ## Overview

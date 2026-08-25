@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive (luxury)
+founded: 1989
+founders: Toyota
+headquarters: Nagoya, Aichi, Japan
+known_for: the RX, ES, and LS
+---
+
 # Lexus
 
 ## Overview

@@ -1,3 +1,12 @@
+---
+type: company
+industry: Social media
+founded: 2006
+founders: Jack Dorsey, Biz Stone, Evan Williams, and Noah Glass
+headquarters: San Francisco, California, USA
+known_for: the X/Twitter platform
+---
+
 # Twitter (X)
 
 ## Overview
