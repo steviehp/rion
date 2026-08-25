@@ -1,3 +1,12 @@
+---
+type: company
+industry: Artificial intelligence
+founded: 2023
+founders: Arthur Mensch, Guillaume Lample, and Timothée Lacroix
+headquarters: Paris, France
+known_for: Mistral 7B, Mixtral 8x7B, and Mixture-of-Experts ([[Concept-Mixture-of-Experts|MoE]]) architectures
+---
+
 # Mistral AI
 
 ## Overview

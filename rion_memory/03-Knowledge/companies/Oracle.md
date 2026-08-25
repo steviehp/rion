@@ -1,3 +1,12 @@
+---
+type: company
+industry: Enterprise software
+founded: 1977
+founders: Larry Ellison, Bob Miner, and Ed Oates
+headquarters: Austin, Texas, USA
+known_for: Oracle Database and Oracle Cloud
+---
+
 # Oracle
 
 ## Overview

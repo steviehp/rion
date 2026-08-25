@@ -1,3 +1,12 @@
+---
+type: company
+industry: Networking hardware
+founded: 1984
+founders: Leonard Bosack and Sandy Lerner
+headquarters: San Jose, California, USA
+known_for: routers and switches
+---
+
 # Cisco Systems
 
 ## Overview

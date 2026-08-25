@@ -1,3 +1,12 @@
+---
+type: company
+industry: Electronics
+founded: 1969
+founders: Lee Byung-chul (Samsung Group, 1938)
+headquarters: Suwon, South Korea
+known_for: Galaxy phones, memory chips, and TVs
+---
+
 # Samsung Electronics
 
 ## Overview

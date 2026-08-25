@@ -1,3 +1,12 @@
+---
+type: company
+industry: Financial technology
+founded: 1998
+founders: Peter Thiel, Max Levchin, Luke Nosek, and Ken Howery
+headquarters: San Jose, California, USA
+known_for: PayPal and Venmo
+---
+
 # PayPal
 
 ## Overview

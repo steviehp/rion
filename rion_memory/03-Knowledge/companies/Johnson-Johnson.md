@@ -1,3 +1,12 @@
+---
+type: company
+industry: Pharmaceuticals & consumer health
+founded: 1886
+founders: Robert Wood Johnson I and his brothers
+headquarters: New Brunswick, New Jersey, USA
+known_for: medical devices and consumer health products
+---
+
 # Johnson & Johnson
 
 ## Overview

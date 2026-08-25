@@ -1,3 +1,12 @@
+---
+type: company
+industry: Coffeehouses
+founded: 1971
+founders: Jerry Baldwin, Zev Siegl, and Gordon Bowker
+headquarters: Seattle, Washington, USA
+known_for: coffee and espresso drinks
+---
+
 # Starbucks
 
 ## Overview

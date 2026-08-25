@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive
+founded: 1953
+founders: Kenji Kita
+headquarters: Shibuya, Tokyo, Japan
+known_for: Outback, Forester, Crosstrek, and the WRX
+---
+
 # Subaru
 
 ## Overview

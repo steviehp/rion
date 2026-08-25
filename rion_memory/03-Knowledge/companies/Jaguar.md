@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive
+founded: 1922
+founders: William Lyons and William Walmsley (as Swallow Sidecar)
+headquarters: Coventry, West Midlands, UK
+known_for: E-Type, F-Type, and XF
+---
+
 # Jaguar
 
 ## Overview

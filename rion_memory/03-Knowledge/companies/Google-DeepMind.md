@@ -1,3 +1,12 @@
+---
+type: company
+industry: Artificial intelligence
+founded: 2010
+founders: Demis Hassabis, Shane Legg, and Mustafa Suleyman
+headquarters: London, United Kingdom
+known_for: AlphaGo, AlphaFold, and the Gemini model family
+---
+
 # Google DeepMind
 
 ## Overview

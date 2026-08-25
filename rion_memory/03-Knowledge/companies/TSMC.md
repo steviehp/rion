@@ -1,3 +1,12 @@
+---
+type: company
+industry: Semiconductor manufacturing
+founded: 1987
+founders: Morris Chang
+headquarters: Hsinchu, Taiwan
+known_for: contract chip manufacturing
+---
+
 # TSMC
 
 ## Overview

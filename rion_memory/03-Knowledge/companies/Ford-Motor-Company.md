@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive
+founded: 1903
+founders: Henry Ford
+headquarters: Dearborn, Michigan, USA
+known_for: the Model T, Mustang, and F-150
+---
+
 # Ford Motor Company
 
 ## Overview

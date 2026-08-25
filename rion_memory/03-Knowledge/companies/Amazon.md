@@ -1,3 +1,12 @@
+---
+type: company
+industry: E-commerce & cloud computing
+founded: 1994
+founders: Jeff Bezos
+headquarters: Seattle, Washington, USA
+known_for: Amazon.com, AWS, Kindle, Alexa, and Prime
+---
+
 # Amazon
 
 ## Overview

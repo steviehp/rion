@@ -222,6 +222,73 @@ def main():
     for r in (enc + unterminated + nulls)[:args.top]:
         out(f"       {r}")
 
+    # ---- 9. mesh topology ---------------------------------------------
+    # The vault is meant to be a context mesh: retrieval quality depends on
+    # scoped notes linking to OTHER SCOPED notes. An edge into an excluded dir
+    # (_fixtures, Templates...) is a dead edge -- it can never be traversed.
+    adj = defaultdict(set)
+    dead_edges = Counter()   # per source note
+    dead_by_dir = Counter()  # per target dir
+    live_edges = 0
+    for r, n in scoped.items():
+        for l in n["links"]:
+            for tgt in by_stem.get(l.split("/")[-1].strip().lower(), []):
+                if tgt == r:
+                    continue
+                if in_rag_scope(tgt):
+                    adj[r].add(tgt); adj[tgt].add(r); live_edges += 1
+                else:
+                    dead_edges[r] += 1
+                    dead_by_dir[os.path.dirname(tgt).replace("\\", "/")] += 1
+
+    seen, components = set(), []
+    for r in scoped:
+        if r in seen:
+            continue
+        stack, comp = [r], []
+        seen.add(r)
+        while stack:
+            cur = stack.pop()
+            comp.append(cur)
+            for nb in adj[cur]:
+                if nb not in seen:
+                    seen.add(nb); stack.append(nb)
+        components.append(sorted(comp))
+    components.sort(key=len, reverse=True)
+    isolated = [c[0] for c in components if len(c) == 1]
+    total_dead = sum(dead_edges.values())
+
+    out(f"\n[9] MESH TOPOLOGY  (scoped-to-scoped graph)")
+    out(f"  live edges (scoped -> scoped)   {live_edges}")
+    out(f"  DEAD edges (scoped -> excluded) {total_dead}"
+        f"{'   <-- unreachable by retrieval' if total_dead else ''}")
+    if dead_by_dir:
+        for d, c in dead_by_dir.most_common(5):
+            out(f"       {c:>5}  -> {d}/")
+    out(f"  mean live degree                {2*live_edges/max(len(scoped),1):.2f}")
+    out(f"  connected components            {len(components)}")
+    if components:
+        out(f"  largest component               {len(components[0])}/{len(scoped)} "
+            f"({100*len(components[0])/max(len(scoped),1):.1f}%)")
+    out(f"  ISOLATED notes (0 live links)   {len(isolated)}")
+    bydir_iso = Counter(os.path.dirname(r).replace("\\", "/") for r in isolated)
+    for d, c in bydir_iso.most_common(args.top):
+        out(f"       {c:>4}  {d or '(root)'}/")
+    if len(components) > 1:
+        out(f"  fragments (components 2..n):")
+        for comp in components[1:args.top + 1]:
+            if len(comp) > 1:
+                out(f"       {len(comp):>3} notes: {comp[0]} ...")
+    hubs = sorted(scoped, key=lambda r: -len(adj[r]))[:8]
+    out("  top hubs by live degree:")
+    for r in hubs:
+        out(f"       {len(adj[r]):>4}  {r}")
+    worst = [(dead_edges[r], r) for r in scoped if dead_edges[r] and not adj[r]]
+    if worst:
+        out(f"  notes whose links are ALL dead ({len(worst)}), worst first:")
+        for c, r in sorted(worst, reverse=True)[:args.top]:
+            out(f"       {c:>4} dead, 0 live   {r}")
+
     out("\n" + "=" * 72)
 
     if args.json:

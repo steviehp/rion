@@ -15,6 +15,6 @@ Architectural Decision Records (ADRs) documenting design choices, data formats, 
 ## Contents
 
 ### Files
-- [[Decision-001-C-Suite-Architecture|Decision 001: C-Suite Multi-Agent Architecture]]
+- [[Decision-006-C-Suite-Architecture|Decision 001: C-Suite Multi-Agent Architecture]]
 - [[Decision-003-TinyStories-Dataset|Decision 003: TinyStories Dataset for Pretraining]]
 - [[Decision-004-SwiGLU-RMSNorm-RoPE|Decision 004: SwiGLU, RMSNorm, and RoPE]]

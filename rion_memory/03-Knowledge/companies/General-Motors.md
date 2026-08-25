@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive
+founded: 1908
+founders: William C. Durant
+headquarters: Detroit, Michigan, USA
+known_for: Chevrolet, GMC, Cadillac, and Buick
+---
+
 # General Motors
 
 ## Overview

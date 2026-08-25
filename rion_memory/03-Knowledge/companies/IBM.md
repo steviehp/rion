@@ -1,3 +1,12 @@
+---
+type: company
+industry: Information technology & consulting
+founded: 1911
+founders: Charles Flint (as CTR; renamed IBM in 1924)
+headquarters: Armonk, New York, USA
+known_for: mainframes, Watson, and Red Hat
+---
+
 # IBM
 
 ## Overview

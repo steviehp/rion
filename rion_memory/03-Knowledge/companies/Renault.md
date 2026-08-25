@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive
+founded: 1899
+founders: Louis Renault, Marcel Renault, and Fernand Renault
+headquarters: Boulogne-Billancourt, France
+known_for: Clio, Megane, Zoe, and Scenic
+---
+
 # Renault
 
 ## Overview

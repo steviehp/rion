@@ -1,3 +1,12 @@
+---
+type: company
+industry: Investment banking
+founded: 1869
+founders: Marcus Goldman
+headquarters: New York City, New York, USA
+known_for: investment banking and trading
+---
+
 # Goldman Sachs
 
 ## Overview

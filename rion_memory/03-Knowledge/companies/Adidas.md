@@ -1,3 +1,12 @@
+---
+type: company
+industry: Apparel & footwear
+founded: 1949
+founders: Adi Dassler
+headquarters: Herzogenaurach, Germany
+known_for: athletic shoes and sportswear
+---
+
 # Adidas
 
 ## Overview

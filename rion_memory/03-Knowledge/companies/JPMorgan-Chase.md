@@ -1,3 +1,12 @@
+---
+type: company
+industry: Banking & finance
+founded: 2000
+founders: merger of J.P. Morgan and Chase Manhattan
+headquarters: New York City, New York, USA
+known_for: consumer and investment banking
+---
+
 # JPMorgan Chase
 
 ## Overview

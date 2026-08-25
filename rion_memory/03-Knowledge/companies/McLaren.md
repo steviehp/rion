@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive (luxury)
+founded: 1985
+founders: Bruce McLaren (McLaren Racing, 1963)
+headquarters: Woking, Surrey, UK
+known_for: F1, P1, 720S, and Artura
+---
+
 # McLaren
 
 ## Overview

@@ -22,4 +22,4 @@ We decided to use the **TinyStories** dataset for the initial pretraining phases
 - **Downstream Fine-Tuning**: Provides a solid grammatical foundation, making the model highly receptive to subsequent instruction and few-shot tuning.
 
 ## Related Decisions
-- [[Decision-001-C-Suite-Architecture]]
+- [[Decision-006-C-Suite-Architecture]]

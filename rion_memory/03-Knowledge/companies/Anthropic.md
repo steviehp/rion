@@ -1,3 +1,12 @@
+---
+type: company
+industry: Artificial intelligence
+founded: 2021
+founders: Daniela Amodei, Dario Amodei, Jack Clark, Jared Kaplan, Sam McCandlish, and others
+headquarters: San Francisco, California, USA
+known_for: "[[Claude]] model family and [[Concept-Constitutional-AI|Constitutional AI]]"
+---
+
 # Anthropic
 
 ## Overview

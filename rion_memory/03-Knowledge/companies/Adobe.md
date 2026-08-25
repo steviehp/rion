@@ -1,3 +1,12 @@
+---
+type: company
+industry: Software
+founded: 1982
+founders: John Warnock and Charles Geschke
+headquarters: San Jose, California, USA
+known_for: Photoshop, Acrobat/PDF, and Creative Cloud
+---
+
 # Adobe
 
 ## Overview

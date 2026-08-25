@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive
+founded: 1920
+founders: Jujiro Matsuda
+headquarters: Fuchu, Hiroshima, Japan
+known_for: MX-5 Miata, Mazda3, Mazda6, and CX-5
+---
+
 # Mazda
 
 ## Overview

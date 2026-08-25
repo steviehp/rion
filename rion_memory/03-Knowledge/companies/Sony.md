@@ -1,3 +1,12 @@
+---
+type: company
+industry: Electronics & entertainment
+founded: 1946
+founders: Masaru Ibuka and Akio Morita
+headquarters: Tokyo, Japan
+known_for: PlayStation, Bravia TVs, and cameras
+---
+
 # Sony
 
 ## Overview

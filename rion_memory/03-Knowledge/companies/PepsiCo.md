@@ -1,3 +1,12 @@
+---
+type: company
+industry: Food & beverages
+founded: 1965
+founders: merger of Pepsi-Cola and Frito-Lay
+headquarters: Purchase, New York, USA
+known_for: Pepsi, Lay's, Gatorade, and Doritos
+---
+
 # PepsiCo
 
 ## Overview

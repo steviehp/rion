@@ -1,3 +1,12 @@
+---
+type: company
+industry: Beverages
+founded: 1886
+founders: Asa Candler (drink invented by John Pemberton)
+headquarters: Atlanta, Georgia, USA
+known_for: Coca-Cola, Sprite, and Fanta
+---
+
 # The Coca-Cola Company
 
 ## Overview

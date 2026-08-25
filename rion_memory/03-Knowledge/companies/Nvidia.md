@@ -1,3 +1,12 @@
+---
+type: company
+industry: Semiconductors
+founded: 1993
+founders: Jensen Huang, Chris Malachowsky, and Curtis Priem
+headquarters: Santa Clara, California, USA
+known_for: GeForce GPUs, CUDA, and data-center AI accelerators
+---
+
 # Nvidia
 
 ## Overview

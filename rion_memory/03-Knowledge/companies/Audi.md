@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive (luxury)
+founded: 1909
+founders: August Horch
+headquarters: Ingolstadt, Bavaria, Germany
+known_for: the A4, A6, Q5, and quattro all-wheel drive
+---
+
 # Audi
 
 ## Overview

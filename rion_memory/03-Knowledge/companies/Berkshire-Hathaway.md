@@ -1,3 +1,12 @@
+---
+type: company
+industry: Conglomerate (holding)
+founded: 1839
+founders: originally a textile maker; led by Warren Buffett from 1965
+headquarters: Omaha, Nebraska, USA
+known_for: GEICO, BNSF Railway, and See's Candies
+---
+
 # Berkshire Hathaway
 
 ## Overview

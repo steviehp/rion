@@ -1,3 +1,12 @@
+---
+type: company
+industry: Enterprise software (CRM)
+founded: 1999
+founders: Marc Benioff and Parker Harris
+headquarters: San Francisco, California, USA
+known_for: Salesforce CRM and Slack
+---
+
 # Salesforce
 
 ## Overview

@@ -1,3 +1,12 @@
+---
+type: company
+industry: Software & cloud computing
+founded: 1975
+founders: Bill Gates and Paul Allen
+headquarters: Redmond, Washington, USA
+known_for: Windows, Microsoft Office, Azure, and Xbox
+---
+
 # Microsoft
 
 ## Overview

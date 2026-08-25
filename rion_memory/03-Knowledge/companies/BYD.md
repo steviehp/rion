@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive
+founded: 1995
+founders: Wang Chuanfu
+headquarters: Shenzhen, Guangdong, China
+known_for: Han, Tang, Song, Seal, and Atto 3 electric and hybrid vehicles
+---
+
 # BYD
 
 ## Overview

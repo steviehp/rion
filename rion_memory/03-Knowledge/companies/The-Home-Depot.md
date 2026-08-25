@@ -1,3 +1,12 @@
+---
+type: company
+industry: Retail (home improvement)
+founded: 1978
+founders: Bernie Marcus and Arthur Blank
+headquarters: Atlanta, Georgia, USA
+known_for: home-improvement stores
+---
+
 # The Home Depot
 
 ## Overview

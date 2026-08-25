@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive
+founded: 1944
+founders: Kim Cheol-ho
+headquarters: Seoul, South Korea
+known_for: the Sportage, Telluride, and EV6
+---
+
 # Kia
 
 ## Overview

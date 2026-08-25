@@ -1,3 +1,12 @@
+---
+type: company
+industry: Aerospace
+founded: 2002
+founders: Elon Musk
+headquarters: Hawthorne, California, USA
+known_for: Falcon 9, Dragon, Starship, and Starlink
+---
+
 # SpaceX
 
 ## Overview

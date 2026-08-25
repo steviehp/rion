@@ -1,3 +1,12 @@
+---
+type: company
+industry: Financial services (payments)
+founded: 1966
+founders: a group of U.S. banks
+headquarters: Purchase, New York, USA
+known_for: Mastercard payment cards
+---
+
 # Mastercard
 
 ## Overview

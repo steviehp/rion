@@ -1,3 +1,12 @@
+---
+type: company
+industry: Automotive & motorcycles
+founded: 1948
+founders: Soichiro Honda
+headquarters: Tokyo, Japan
+known_for: the Civic, Accord, and CR-V
+---
+
 # Honda
 
 ## Overview
