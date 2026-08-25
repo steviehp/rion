@@ -1,0 +1,17 @@
+{
+  "sources": {
+    "no_robots": 7786,
+    "hotpotqa": 13974
+  },
+  "skipped": {
+    "no_robots": 198,
+    "hotpotqa": 26
+  },
+  "merge": "data/rag_sft_v2_mt16_think3",
+  "n_distract": 1,
+  "seed": 0,
+  "dropped_categories": [
+    "Coding",
+    "Open QA"
+  ]
+}
