@@ -1,0 +1,62 @@
+{
+  "F300|adam_nogate": {
+    "fact_acc": 0.9866666666666666,
+    "structure_ce": 1.2418154702254376,
+    "presentations_per_fact": 76.0
+  },
+  "F300|adam_naive": {
+    "fact_acc": 0.23333333333333334,
+    "structure_ce": 1.019064563317184,
+    "presentations_per_fact": 76.0
+  },
+  "F300|adam_strict": {
+    "fact_acc": 0.18333333333333332,
+    "structure_ce": 1.0505483973116734,
+    "presentations_per_fact": 76.0
+  },
+  "F1000|adam_nogate": {
+    "fact_acc": 0.339,
+    "structure_ce": 1.2151695770692266,
+    "presentations_per_fact": 22.8
+  },
+  "F1000|adam_naive": {
+    "fact_acc": 0.08099999999999999,
+    "structure_ce": 0.9934331353650218,
+    "presentations_per_fact": 22.8
+  },
+  "F1000|adam_strict": {
+    "fact_acc": 0.07300000000000001,
+    "structure_ce": 1.0304587481674283,
+    "presentations_per_fact": 22.8
+  },
+  "F3000|adam_nogate": {
+    "fact_acc": 0.11016666666666666,
+    "structure_ce": 1.127130472873965,
+    "presentations_per_fact": 7.6
+  },
+  "F3000|adam_naive": {
+    "fact_acc": 0.06266666666666666,
+    "structure_ce": 0.9828806354673407,
+    "presentations_per_fact": 7.6
+  },
+  "F3000|adam_strict": {
+    "fact_acc": 0.05666666666666667,
+    "structure_ce": 1.0232190280802098,
+    "presentations_per_fact": 7.6
+  },
+  "F10000|adam_nogate": {
+    "fact_acc": 0.06465,
+    "structure_ce": 1.1083672375714382,
+    "presentations_per_fact": 2.3
+  },
+  "F10000|adam_naive": {
+    "fact_acc": 0.05245,
+    "structure_ce": 0.9955423747448646,
+    "presentations_per_fact": 2.3
+  },
+  "F10000|adam_strict": {
+    "fact_acc": 0.05165,
+    "structure_ce": 1.0312806901184253,
+    "presentations_per_fact": 2.3
+  }
+}

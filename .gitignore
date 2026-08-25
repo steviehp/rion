@@ -1,0 +1,31 @@
+# --- Python ---
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# --- Large / regenerable artifacts (NEVER commit; these are 100s of GB) ---
+checkpoints/
+rion-500m-rag/
+model/
+scratch/
+
+# weights, datasets, datastores, caches — by extension (keeps small *.model/*.vocab/*.json/*.png)
+*.pt
+*.bin
+*.kvc
+*.faiss
+*.f16
+*.i32
+*.npy
+*.npz
+*.safetensors
+
+# --- Obsidian workspace churn (keep the notes, drop the app state) ---
+.obsidian/
+
+# --- OS ---
+.DS_Store
+Thumbs.db

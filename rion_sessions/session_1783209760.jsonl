@@ -1,0 +1,9 @@
+{"turn": 1, "q": "lemme know what a baracuda is", "answer": "A baracuda is a type of fish that lives in the ocean and is used for food.", "route": "smalltalk"}
+{"turn": 2, "q": "what about a carp", "answer": "I could not compute that.", "route": "rag"}
+{"turn": 3, "q": "do you know what an umbrella is", "answer": "I do not know. The context does not contain that information.", "route": "rag"}
+{"turn": 4, "q": "what about a car", "answer": "A car is a wheeled motor vehicle used for transportation. Most definitions of cars say that they run primarily on roads, seat one to eight people, have four wheels, and mainly transport people rather than goods.", "route": "rag"}
+{"turn": 5, "q": "how about a ferrari", "answer": "A Ferrari is a type of car.", "route": "rag"}
+{"turn": 6, "q": "what do you think about the ferrari 355", "answer": "I do not know. The context does not contain that information.", "route": "rag"}
+{"turn": 7, "q": "what about the ferrari 360", "answer": "The context does not contain that information.", "route": "rag"}
+{"turn": 8, "q": "what about the ferrari laferrari", "answer": "The context does not contain that information.", "route": "rag"}
+{"turn": 9, "q": "you know what cisco is", "answer": "Cisco Systems is a networking hardware company known for routers and switches.", "route": "rag"}

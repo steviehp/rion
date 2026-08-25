@@ -1,0 +1,2 @@
+{"turn": 1, "q": "python run_rag.pywhat is ferrari", "answer": "Ferrari was founded by Enzo Ferrari in 1947.", "route": "rag"}
+{"turn": 2, "q": "okay do you know if ford or ferrari was established first", "answer": "Ferrari was founded by Enzo Ferrari in 1947.", "route": "rag"}

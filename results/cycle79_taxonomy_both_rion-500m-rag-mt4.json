@@ -1,0 +1,2056 @@
+{
+  "single_turn": {
+    "n": 53,
+    "arm": "B",
+    "counts": {
+      "correct": 50,
+      "distraction": 0,
+      "retrieval-miss": 1,
+      "format": 1,
+      "extraction-fail": 1
+    },
+    "by_kind": {
+      "founded": {
+        "correct": 12,
+        "distraction": 0,
+        "retrieval-miss": 0,
+        "format": 0,
+        "extraction-fail": 0
+      },
+      "founder": {
+        "correct": 12,
+        "distraction": 0,
+        "retrieval-miss": 0,
+        "format": 0,
+        "extraction-fail": 0
+      },
+      "hq": {
+        "correct": 12,
+        "distraction": 0,
+        "retrieval-miss": 0,
+        "format": 0,
+        "extraction-fail": 0
+      },
+      "indirect": {
+        "correct": 9,
+        "distraction": 0,
+        "retrieval-miss": 1,
+        "format": 1,
+        "extraction-fail": 0
+      },
+      "compare": {
+        "correct": 5,
+        "distraction": 0,
+        "retrieval-miss": 0,
+        "format": 0,
+        "extraction-fail": 1
+      }
+    },
+    "labels": [
+      {
+        "q": "When was AMD founded?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Who founded AMD?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Where is AMD headquartered?",
+        "bucket": "correct"
+      },
+      {
+        "q": "When was Adidas founded?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Who founded Adidas?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Where is Adidas headquartered?",
+        "bucket": "correct"
+      },
+      {
+        "q": "When was Adobe founded?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Who founded Adobe?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Where is Adobe headquartered?",
+        "bucket": "correct"
+      },
+      {
+        "q": "When was Airbnb founded?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Who founded Airbnb?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Where is Airbnb headquartered?",
+        "bucket": "correct"
+      },
+      {
+        "q": "When was Alphabet (Google) founded?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Who founded Alphabet (Google)?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Where is Alphabet (Google) headquartered?",
+        "bucket": "correct"
+      },
+      {
+        "q": "When was Amazon founded?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Who founded Amazon?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Where is Amazon headquartered?",
+        "bucket": "correct"
+      },
+      {
+        "q": "When was Anthropic founded?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Who founded Anthropic?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Where is Anthropic headquartered?",
+        "bucket": "correct"
+      },
+      {
+        "q": "When was Apple founded?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Who founded Apple?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Where is Apple headquartered?",
+        "bucket": "correct"
+      },
+      {
+        "q": "When was Aston Martin founded?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Who founded Aston Martin?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Where is Aston Martin headquartered?",
+        "bucket": "correct"
+      },
+      {
+        "q": "When was Audi founded?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Who founded Audi?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Where is Audi headquartered?",
+        "bucket": "correct"
+      },
+      {
+        "q": "When was BMW founded?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Who founded BMW?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Where is BMW headquartered?",
+        "bucket": "correct"
+      },
+      {
+        "q": "When was BYD founded?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Who founded BYD?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Where is BYD headquartered?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Who founded the maker of the Airbnb platform?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Who founded the maker of the Han?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Which company was founded first, Adidas or Audi?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Who founded the maker of the Claude model family?",
+        "bucket": "retrieval-miss"
+      },
+      {
+        "q": "Who founded the maker of the Amazon.com?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Who founded the maker of the Ryzen?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Who founded the maker of the iPhone?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Which company was founded first, BMW or Adobe?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Who founded the maker of the Vantage?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Which company was founded first, Airbnb or Apple?",
+        "bucket": "extraction-fail"
+      },
+      {
+        "q": "Who founded the maker of the 3 Series?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Who founded the maker of the athletic shoes?",
+        "bucket": "format"
+      },
+      {
+        "q": "Which company was founded first, Aston Martin or Amazon?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Who founded the maker of the Photoshop?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Which company was founded first, Alphabet (Google) or AMD?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Who founded the maker of the Google Search?",
+        "bucket": "correct"
+      },
+      {
+        "q": "Which company was founded first, BYD or Anthropic?",
+        "bucket": "correct"
+      }
+    ]
+  },
+  "rows": [
+    {
+      "q": "When was AMD founded?",
+      "gold": "1969",
+      "src": "AMD",
+      "kind": "founded",
+      "A": {
+        "answer": "AMD was founded in 1985.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.43955183029174805
+      },
+      "B": {
+        "answer": "AMD was founded in 1969.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.2013843059539795
+      }
+    },
+    {
+      "q": "Who founded AMD?",
+      "gold": "Sanders",
+      "src": "AMD",
+      "kind": "founder",
+      "A": {
+        "answer": "AMD was founded by AMD.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.08855891227722168
+      },
+      "B": {
+        "answer": "AMD was founded by Jerry Sanders and others.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.14703869819641113
+      }
+    },
+    {
+      "q": "Where is AMD headquartered?",
+      "gold": "Santa Clara",
+      "src": "AMD",
+      "kind": "hq",
+      "A": {
+        "answer": "AMD is headquartered in the United States.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.1510334014892578
+      },
+      "B": {
+        "answer": "AMD is headquartered in Santa Clara, California, USA.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.19405293464660645
+      }
+    },
+    {
+      "q": "When was Adidas founded?",
+      "gold": "1949",
+      "src": "Adidas",
+      "kind": "founded",
+      "A": {
+        "answer": "Adidas was founded in 1977.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.10506367683410645
+      },
+      "B": {
+        "answer": "Adidas was founded in 1949.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.1200554370880127
+      }
+    },
+    {
+      "q": "Who founded Adidas?",
+      "gold": "Dassler",
+      "src": "Adidas",
+      "kind": "founder",
+      "A": {
+        "answer": "Adidas was founded by Adi Shankar.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.15560126304626465
+      },
+      "B": {
+        "answer": "Adidas was founded by Adi Dassler.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.19854140281677246
+      }
+    },
+    {
+      "q": "Where is Adidas headquartered?",
+      "gold": "Herzogenaurach",
+      "src": "Adidas",
+      "kind": "hq",
+      "A": {
+        "answer": "Adidas is headquartered in Mexico City.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.21207594871520996
+      },
+      "B": {
+        "answer": "Adidas is headquartered in Herzogenaurach, Germany.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.35119009017944336
+      }
+    },
+    {
+      "q": "When was Adobe founded?",
+      "gold": "1982",
+      "src": "Adobe",
+      "kind": "founded",
+      "A": {
+        "answer": "Adobe was founded in 1985.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.11726069450378418
+      },
+      "B": {
+        "answer": "Adobe was founded in 1982.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.1289982795715332
+      }
+    },
+    {
+      "q": "Who founded Adobe?",
+      "gold": "Warnock",
+      "src": "Adobe",
+      "kind": "founder",
+      "A": {
+        "answer": "Adobe was founded by John Zaremba.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.1680455207824707
+      },
+      "B": {
+        "answer": "Adobe was founded by John Warnock and Charles Geschke.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.23358750343322754
+      }
+    },
+    {
+      "q": "Where is Adobe headquartered?",
+      "gold": "San Jose",
+      "src": "Adobe",
+      "kind": "hq",
+      "A": {
+        "answer": "Adobe is headquartered in San Diego, California.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.18405389785766602
+      },
+      "B": {
+        "answer": "Adobe is headquartered in San Jose, California, USA.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.2380378246307373
+      }
+    },
+    {
+      "q": "When was Airbnb founded?",
+      "gold": "2008",
+      "src": "Airbnb",
+      "kind": "founded",
+      "A": {
+        "answer": "Airbnb was founded in 2018.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.1485614776611328
+      },
+      "B": {
+        "answer": "Airbnb was founded in 2008.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.17307710647583008
+      }
+    },
+    {
+      "q": "Who founded Airbnb?",
+      "gold": "Chesky",
+      "src": "Airbnb",
+      "kind": "founder",
+      "A": {
+        "answer": "Airbnb was founded by Kyle Bain.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.18410658836364746
+      },
+      "B": {
+        "answer": "Airbnb was founded by Brian Chesky, Joe Gebbia, and Nathan Blecharczyk.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.35907411575317383
+      }
+    },
+    {
+      "q": "Where is Airbnb headquartered?",
+      "gold": "San Francisco",
+      "src": "Airbnb",
+      "kind": "hq",
+      "A": {
+        "answer": "Airbnb is headquartered in London, England.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.19462108612060547
+      },
+      "B": {
+        "answer": "Airbnb is headquartered in San Francisco, California, USA.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.2580859661102295
+      }
+    },
+    {
+      "q": "When was Alphabet (Google) founded?",
+      "gold": "1998",
+      "src": "Alphabet-Google",
+      "kind": "founded",
+      "A": {
+        "answer": "Alphabet (Google) was founded in 2008.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.14906859397888184
+      },
+      "B": {
+        "answer": "Alphabet (Google) was founded in 1998.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.18154096603393555
+      }
+    },
+    {
+      "q": "Who founded Alphabet (Google)?",
+      "gold": "Page",
+      "src": "Alphabet-Google",
+      "kind": "founder",
+      "A": {
+        "answer": "The founders of Alphabet (Google) were John C. Bain, John D. Bain, and John A. Bain.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.4021451473236084
+      },
+      "B": {
+        "answer": "Alphabet (Google) was founded by Larry Page and Sergey Brin.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.271054744720459
+      }
+    },
+    {
+      "q": "Where is Alphabet (Google) headquartered?",
+      "gold": "Mountain View",
+      "src": "Alphabet-Google",
+      "kind": "hq",
+      "A": {
+        "answer": "Alphabet (Google) is headquartered in the United States.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.2366037368774414
+      },
+      "B": {
+        "answer": "Alphabet (Google) is headquartered in Mountain View, California, USA.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.2921130657196045
+      }
+    },
+    {
+      "q": "When was Amazon founded?",
+      "gold": "1994",
+      "src": "Amazon",
+      "kind": "founded",
+      "A": {
+        "answer": "Amazon was founded in 2008.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.08350706100463867
+      },
+      "B": {
+        "answer": "Amazon was founded in 1994.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.10303688049316406
+      }
+    },
+    {
+      "q": "Who founded Amazon?",
+      "gold": "Bezos",
+      "src": "Amazon",
+      "kind": "founder",
+      "A": {
+        "answer": "Amazon was founded by Jeff Bezos.",
+        "hit": true,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.14355683326721191
+      },
+      "B": {
+        "answer": "Amazon was founded by Jeff Bezos.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.19558501243591309
+      }
+    },
+    {
+      "q": "Where is Amazon headquartered?",
+      "gold": "Seattle",
+      "src": "Amazon",
+      "kind": "hq",
+      "A": {
+        "answer": "Amazon is headquartered in Redwood City, California.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.23110699653625488
+      },
+      "B": {
+        "answer": "Amazon is headquartered in Seattle, Washington, USA.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.25403285026550293
+      }
+    },
+    {
+      "q": "When was Anthropic founded?",
+      "gold": "2021",
+      "src": "Anthropic",
+      "kind": "founded",
+      "A": {
+        "answer": "Anthropic was founded in 2018.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.10602140426635742
+      },
+      "B": {
+        "answer": "Anthropic was founded in 2021.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.11806225776672363
+      }
+    },
+    {
+      "q": "Who founded Anthropic?",
+      "gold": "Amodei",
+      "src": "Anthropic",
+      "kind": "founder",
+      "A": {
+        "answer": "Anthropic was founded by George R.R. Martin.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.18958520889282227
+      },
+      "B": {
+        "answer": "Anthropic was founded by Daniela Amodei, Dario Amodei, Jack Clark, Jared Kaplan, Sam McCandlish, and others.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.4541459083557129
+      }
+    },
+    {
+      "q": "Where is Anthropic headquartered?",
+      "gold": "San Francisco",
+      "src": "Anthropic",
+      "kind": "hq",
+      "A": {
+        "answer": "Anthropic is headquartered in the city of Vienna, Austria.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.20961332321166992
+      },
+      "B": {
+        "answer": "Anthropic is headquartered in San Francisco, California, USA.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.21658015251159668
+      }
+    },
+    {
+      "q": "When was Apple founded?",
+      "gold": "1976",
+      "src": "Apple",
+      "kind": "founded",
+      "A": {
+        "answer": "Apple was founded in 1977.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.10304784774780273
+      },
+      "B": {
+        "answer": "Apple was founded in 1976.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.10707783699035645
+      }
+    },
+    {
+      "q": "Who founded Apple?",
+      "gold": "Jobs",
+      "src": "Apple",
+      "kind": "founder",
+      "A": {
+        "answer": "Apple was founded by Steve Jobs.",
+        "hit": true,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.10303878784179688
+      },
+      "B": {
+        "answer": "Apple was founded by Steve Jobs, Steve Wozniak, and Ronald Wayne.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.2762761116027832
+      }
+    },
+    {
+      "q": "Where is Apple headquartered?",
+      "gold": "Cupertino",
+      "src": "Apple",
+      "kind": "hq",
+      "A": {
+        "answer": "Apple is headquartered in the United States.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.1690387725830078
+      },
+      "B": {
+        "answer": "Apple is headquartered in Cupertino, California, USA.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.2551276683807373
+      }
+    },
+    {
+      "q": "When was Aston Martin founded?",
+      "gold": "1913",
+      "src": "Aston-Martin",
+      "kind": "founded",
+      "A": {
+        "answer": "Aston Martin was founded in 1886.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.15858840942382812
+      },
+      "B": {
+        "answer": "Aston Martin was founded in 1913.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.1290891170501709
+      }
+    },
+    {
+      "q": "Who founded Aston Martin?",
+      "gold": "Martin",
+      "src": "Aston-Martin",
+      "kind": "founder",
+      "A": {
+        "answer": "Aston Martin was founded by Sir Isaac Newton.",
+        "hit": true,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.2120823860168457
+      },
+      "B": {
+        "answer": "Aston Martin was founded by Lionel Martin and Robert Bamford.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.2445230484008789
+      }
+    },
+    {
+      "q": "Where is Aston Martin headquartered?",
+      "gold": "Gaydon",
+      "src": "Aston-Martin",
+      "kind": "hq",
+      "A": {
+        "answer": "Aston Martin is headquartered in London, England.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.19882678985595703
+      },
+      "B": {
+        "answer": "Aston Martin is headquartered in Gaydon, Warwickshire, UK.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.30356311798095703
+      }
+    },
+    {
+      "q": "When was Audi founded?",
+      "gold": "1909",
+      "src": "Audi",
+      "kind": "founded",
+      "A": {
+        "answer": "Audi was founded in 1985.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.12501764297485352
+      },
+      "B": {
+        "answer": "Audi was founded in 1909.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.12504196166992188
+      }
+    },
+    {
+      "q": "Who founded Audi?",
+      "gold": "Horch",
+      "src": "Audi",
+      "kind": "founder",
+      "A": {
+        "answer": "Audi was founded by Giorgia Meloni.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.17359399795532227
+      },
+      "B": {
+        "answer": "Audi was founded by August Horch.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.14804553985595703
+      }
+    },
+    {
+      "q": "Where is Audi headquartered?",
+      "gold": "Ingolstadt",
+      "src": "Audi",
+      "kind": "hq",
+      "A": {
+        "answer": "Audi is headquartered in Zurich, Switzerland.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.2152085304260254
+      },
+      "B": {
+        "answer": "Audi is headquartered in Ingolstadt, Bavaria, Germany.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.39903712272644043
+      }
+    },
+    {
+      "q": "When was BMW founded?",
+      "gold": "1916",
+      "src": "BMW",
+      "kind": "founded",
+      "A": {
+        "answer": "BMW was founded in 1977.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.14429163932800293
+      },
+      "B": {
+        "answer": "BMW was founded in 1916.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.13642287254333496
+      }
+    },
+    {
+      "q": "Who founded BMW?",
+      "gold": "Rapp",
+      "src": "BMW",
+      "kind": "founder",
+      "A": {
+        "answer": "BMW was founded by Dr. Dilip Rao.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.19967341423034668
+      },
+      "B": {
+        "answer": "BMW was founded by Karl Rapp and Gustav Otto.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.236083984375
+      }
+    },
+    {
+      "q": "Where is BMW headquartered?",
+      "gold": "Munich",
+      "src": "BMW",
+      "kind": "hq",
+      "A": {
+        "answer": "BMW is headquartered in Munich, Germany.",
+        "hit": true,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.1880650520324707
+      },
+      "B": {
+        "answer": "BMW is headquartered in Munich, Germany.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.21623015403747559
+      }
+    },
+    {
+      "q": "When was BYD founded?",
+      "gold": "1995",
+      "src": "BYD",
+      "kind": "founded",
+      "A": {
+        "answer": "BYD was founded in 2008.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.12404274940490723
+      },
+      "B": {
+        "answer": "BYD was founded in 1995 by Wang Chuanfu.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.20154500007629395
+      }
+    },
+    {
+      "q": "Who founded BYD?",
+      "gold": "Chuanfu",
+      "src": "BYD",
+      "kind": "founder",
+      "A": {
+        "answer": "BYD was founded by a man named John H. Bogle.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.22516775131225586
+      },
+      "B": {
+        "answer": "BYD was founded by Wang Chuanfu.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.19121742248535156
+      }
+    },
+    {
+      "q": "Where is BYD headquartered?",
+      "gold": "Shenzhen",
+      "src": "BYD",
+      "kind": "hq",
+      "A": {
+        "answer": "BYD is headquartered in San Diego, California.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.20636415481567383
+      },
+      "B": {
+        "answer": "BYD is headquartered in Shenzhen, Guangdong, China.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.3069033622741699
+      }
+    },
+    {
+      "q": "Who founded the maker of the Airbnb platform?",
+      "gold": "Chesky",
+      "src": "Airbnb",
+      "kind": "indirect",
+      "A": {
+        "answer": "The maker of the Airbnb platform was Kyle Bain.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.23468255996704102
+      },
+      "B": {
+        "answer": "Airbnb was founded by Brian Chesky, Joe Gebbia, and Nathan Blecharczyk.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.36051344871520996
+      }
+    },
+    {
+      "q": "Who founded the maker of the Han?",
+      "gold": "Chuanfu",
+      "src": "BYD",
+      "kind": "indirect",
+      "A": {
+        "answer": "The maker of the Han was a Chinese inventor and engineer who made the first mechanical computer.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.2725980281829834
+      },
+      "B": {
+        "answer": "BYD was founded by Wang Chuanfu.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.18548989295959473
+      }
+    },
+    {
+      "q": "Which company was founded first, Adidas or Audi?",
+      "gold": "Audi",
+      "src": "Audi",
+      "kind": "compare",
+      "A": {
+        "answer": "Audi was founded first, Adidas.",
+        "hit": true,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.20576262474060059
+      },
+      "B": {
+        "answer": "Audi was founded first by Adi Dassler.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.21709609031677246
+      }
+    },
+    {
+      "q": "Who founded the maker of the Claude model family?",
+      "gold": "Amodei",
+      "src": "Anthropic",
+      "kind": "indirect",
+      "A": {
+        "answer": "The Claude model family was founded by the French-born American inventor and manufacturer of the Claude model.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.3411862850189209
+      },
+      "B": {
+        "answer": "The Claude 3 Model Family: Opus, Sonnet, Haiku.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.2670130729675293
+      }
+    },
+    {
+      "q": "Who founded the maker of the Amazon.com?",
+      "gold": "Bezos",
+      "src": "Amazon",
+      "kind": "indirect",
+      "A": {
+        "answer": "The maker of the Amazon.com was founded by Alyssa Snyder and Kyle Bain.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.3581275939941406
+      },
+      "B": {
+        "answer": "Amazon was founded by Jeff Bezos.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.18050742149353027
+      }
+    },
+    {
+      "q": "Who founded the maker of the Ryzen?",
+      "gold": "Sanders",
+      "src": "AMD",
+      "kind": "indirect",
+      "A": {
+        "answer": "The maker of the Ryzen is a company that creates high-tech products and devices. They were founded by Yann Martel in 2008.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.4289374351501465
+      },
+      "B": {
+        "answer": "AMD was founded by Jerry Sanders and others.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.19258856773376465
+      }
+    },
+    {
+      "q": "Who founded the maker of the iPhone?",
+      "gold": "Jobs",
+      "src": "Apple",
+      "kind": "indirect",
+      "A": {
+        "answer": "The maker of the iPhone was Samsung.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.1864171028137207
+      },
+      "B": {
+        "answer": "Apple was founded by Steve Jobs, Steve Wozniak, and Ronald Wayne.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.2782461643218994
+      }
+    },
+    {
+      "q": "Which company was founded first, BMW or Adobe?",
+      "gold": "BMW",
+      "src": "BMW",
+      "kind": "compare",
+      "A": {
+        "answer": "BMW was founded first, Adobe was founded by Adobe.",
+        "hit": true,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.17215347290039062
+      },
+      "B": {
+        "answer": "BMW was founded by Karl Rapp and Gustav Otto. Adobe was founded by Karl Rapp and Gustav Otto.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.3923764228820801
+      }
+    },
+    {
+      "q": "Who founded the maker of the Vantage?",
+      "gold": "Martin",
+      "src": "Aston-Martin",
+      "kind": "indirect",
+      "A": {
+        "answer": "The maker of the Vantage is a company that provides software and hardware solutions for small and medium-sized businesses.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.3720552921295166
+      },
+      "B": {
+        "answer": "Aston Martin was founded by Lionel Martin and Robert Bamford.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.24657654762268066
+      }
+    },
+    {
+      "q": "Which company was founded first, Airbnb or Apple?",
+      "gold": "Apple",
+      "src": "Apple",
+      "kind": "compare",
+      "A": {
+        "answer": "Airbnb was founded first, because Airbnb is a company that was founded by a person named John D.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.3548557758331299
+      },
+      "B": {
+        "answer": "Airbnb was founded by Brian Chesky, Joe Gebbia, and Nathan Blecharczyk.",
+        "hit": false,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.3896360397338867
+      }
+    },
+    {
+      "q": "Who founded the maker of the 3 Series?",
+      "gold": "Rapp",
+      "src": "BMW",
+      "kind": "indirect",
+      "A": {
+        "answer": "The maker of the 3 Series is a company called 3 Series. They were founded by John C. Bogle in 1971.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.3855926990509033
+      },
+      "B": {
+        "answer": "BMW was founded by Karl Rapp and Gustav Otto.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.20814776420593262
+      }
+    },
+    {
+      "q": "Who founded the maker of the athletic shoes?",
+      "gold": "Dassler",
+      "src": "Adidas",
+      "kind": "indirect",
+      "A": {
+        "answer": "The maker of the athletic shoes is a company called Tactical. They were founded in 2008.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.3093111515045166
+      },
+      "B": {
+        "answer": "Nike was founded by Phil Knight and Bill Bowerman (as Blue Ribbon Sports).",
+        "hit": false,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.31880903244018555
+      }
+    },
+    {
+      "q": "Which company was founded first, Aston Martin or Amazon?",
+      "gold": "Aston Martin",
+      "src": "Aston-Martin",
+      "kind": "compare",
+      "A": {
+        "answer": "Aston Martin was founded first, because Amazon was founded by Aston Martin.",
+        "hit": true,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.2444612979888916
+      },
+      "B": {
+        "answer": "Aston Martin was founded by Lionel Martin and Robert Bamford.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.2503626346588135
+      }
+    },
+    {
+      "q": "Who founded the maker of the Photoshop?",
+      "gold": "Warnock",
+      "src": "Adobe",
+      "kind": "indirect",
+      "A": {
+        "answer": "The maker of the Photoshop is a company named Aseprite. They are known for their software and products that help users create high-quality images.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.48050546646118164
+      },
+      "B": {
+        "answer": "Adobe was founded by John Warnock and Charles Geschke.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.23074030876159668
+      }
+    },
+    {
+      "q": "Which company was founded first, Alphabet (Google) or AMD?",
+      "gold": "AMD",
+      "src": "AMD",
+      "kind": "compare",
+      "A": {
+        "answer": "AMD was founded first, Alphabet (Google).",
+        "hit": true,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.1531381607055664
+      },
+      "B": {
+        "answer": "AMD was founded by Larry Page and Sergey Brin.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.2137923240661621
+      }
+    },
+    {
+      "q": "Who founded the maker of the Google Search?",
+      "gold": "Page",
+      "src": "Alphabet-Google",
+      "kind": "indirect",
+      "A": {
+        "answer": "The Google Search founders were originally from the United States.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.18171429634094238
+      },
+      "B": {
+        "answer": "Alphabet (Google) was founded by Larry Page and Sergey Brin.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.2769951820373535
+      }
+    },
+    {
+      "q": "Which company was founded first, BYD or Anthropic?",
+      "gold": "BYD",
+      "src": "BYD",
+      "kind": "compare",
+      "A": {
+        "answer": "BYD was founded first, Anthropic was founded by a company named N.W.A.M.",
+        "hit": true,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.33312511444091797
+      },
+      "B": {
+        "answer": "BYD was founded by Wang Chuanfu.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.20128154754638672
+      }
+    }
+  ],
+  "probe": {
+    "convos": 12,
+    "turns": 72,
+    "echo": 0,
+    "contam": 0,
+    "followup_n": 36,
+    "followup_hit": 33,
+    "rows": [
+      {
+        "convo": 0,
+        "entity": "PepsiCo",
+        "q": "What is PepsiCo?",
+        "answer": "PepsiCo is a food & beverages company known for Pepsi, Lay's, Gatorade, and Doritos.",
+        "echo": "",
+        "contam": null,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 0,
+        "entity": "PepsiCo",
+        "q": "When was it founded?",
+        "answer": "PepsiCo was founded in 1965.",
+        "echo": false,
+        "contam": null,
+        "gold": "1965",
+        "hit": true
+      },
+      {
+        "convo": 0,
+        "entity": "Honda",
+        "q": "What is Honda?",
+        "answer": "Honda is an automotive & motorcycles company known for the Civic, Accord, and CR-V.",
+        "echo": false,
+        "contam": false,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 0,
+        "entity": "Honda",
+        "q": "When was it founded?",
+        "answer": "Honda was founded in 1948.",
+        "echo": false,
+        "contam": false,
+        "gold": "1948",
+        "hit": true
+      },
+      {
+        "convo": 0,
+        "entity": "BMW",
+        "q": "What is BMW?",
+        "answer": "BMW is a German maker of luxury vehicles and motorcycles.",
+        "echo": false,
+        "contam": false,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 0,
+        "entity": "BMW",
+        "q": "When was it founded?",
+        "answer": "BMW was founded in 1916.",
+        "echo": false,
+        "contam": false,
+        "gold": "1916",
+        "hit": true
+      },
+      {
+        "convo": 1,
+        "entity": "Midjourney",
+        "q": "What is Midjourney?",
+        "answer": "Midjourney is a company.",
+        "echo": "",
+        "contam": null,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 1,
+        "entity": "Midjourney",
+        "q": "When was it founded?",
+        "answer": "Midjourney was founded in 2021.",
+        "echo": false,
+        "contam": null,
+        "gold": "2021",
+        "hit": true
+      },
+      {
+        "convo": 1,
+        "entity": "Alphabet (Google)",
+        "q": "What is Alphabet (Google)?",
+        "answer": "Alphabet (Google) is an internet & technology company known for Google Search, Android, Chrome, YouTube, Gmail, and Google Cloud.",
+        "echo": false,
+        "contam": false,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 1,
+        "entity": "Alphabet (Google)",
+        "q": "When was it founded?",
+        "answer": "Alphabet (Google) was founded in 1998.",
+        "echo": false,
+        "contam": false,
+        "gold": "1998",
+        "hit": true
+      },
+      {
+        "convo": 1,
+        "entity": "IBM",
+        "q": "What is IBM?",
+        "answer": "IBM is an information technology & consulting company known for mainframes, Watson, and Red Hat.",
+        "echo": false,
+        "contam": false,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 1,
+        "entity": "IBM",
+        "q": "When was it founded?",
+        "answer": "IBM was founded in 1911.",
+        "echo": false,
+        "contam": false,
+        "gold": "1911",
+        "hit": true
+      },
+      {
+        "convo": 2,
+        "entity": "Cisco Systems",
+        "q": "What is Cisco Systems?",
+        "answer": "Cisco Systems is a networking hardware company known for routers and switches.",
+        "echo": "",
+        "contam": null,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 2,
+        "entity": "Cisco Systems",
+        "q": "When was it founded?",
+        "answer": "Cisco Systems was founded in 1984.",
+        "echo": false,
+        "contam": null,
+        "gold": "1984",
+        "hit": true
+      },
+      {
+        "convo": 2,
+        "entity": "Audi",
+        "q": "What is Audi?",
+        "answer": "Audi is an automotive (luxury) company known for the A4, A6, Q5, and quattro all-wheel drive.",
+        "echo": false,
+        "contam": false,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 2,
+        "entity": "Audi",
+        "q": "When was it founded?",
+        "answer": "Audi was founded in 1909.",
+        "echo": false,
+        "contam": false,
+        "gold": "1909",
+        "hit": true
+      },
+      {
+        "convo": 2,
+        "entity": "Starbucks",
+        "q": "What is Starbucks?",
+        "answer": "Starbucks is a coffeehouses company known for coffee and espresso drinks.",
+        "echo": false,
+        "contam": false,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 2,
+        "entity": "Starbucks",
+        "q": "When was it founded?",
+        "answer": "Starbucks was founded in 1971.",
+        "echo": false,
+        "contam": false,
+        "gold": "1971",
+        "hit": true
+      },
+      {
+        "convo": 3,
+        "entity": "Mistral AI",
+        "q": "What is Mistral AI?",
+        "answer": "Mistral AI is an artificial intelligence company known for Mistral 7B, Mixtral 8x7B, and Mixture-of-Experts (MoE) architectures.",
+        "echo": "",
+        "contam": null,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 3,
+        "entity": "Mistral AI",
+        "q": "When was it founded?",
+        "answer": "Mistral AI was founded in 2023.",
+        "echo": false,
+        "contam": null,
+        "gold": "2023",
+        "hit": true
+      },
+      {
+        "convo": 3,
+        "entity": "Nissan",
+        "q": "What is Nissan?",
+        "answer": "Nissan is an automotive company known for Altima, Sentra, GT-R, and the Leaf electric vehicle.",
+        "echo": false,
+        "contam": false,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 3,
+        "entity": "Nissan",
+        "q": "When was it founded?",
+        "answer": "Nissan was founded in 1933.",
+        "echo": false,
+        "contam": false,
+        "gold": "1933",
+        "hit": true
+      },
+      {
+        "convo": 3,
+        "entity": "Mazda",
+        "q": "What is Mazda?",
+        "answer": "Mazda is an automotive company known for MX-5 Miata, Mazda3, Mazda6, and CX-5.",
+        "echo": false,
+        "contam": false,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 3,
+        "entity": "Mazda",
+        "q": "When was it founded?",
+        "answer": "Mazda was founded in 1920.",
+        "echo": false,
+        "contam": false,
+        "gold": "1920",
+        "hit": true
+      },
+      {
+        "convo": 4,
+        "entity": "Volvo",
+        "q": "What is Volvo?",
+        "answer": "Volvo is an automotive company known for XC90, XC60, S60, and safety innovations like the three-point seatbelt.",
+        "echo": "",
+        "contam": null,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 4,
+        "entity": "Volvo",
+        "q": "When was it founded?",
+        "answer": "Volvo was founded in 1927.",
+        "echo": false,
+        "contam": null,
+        "gold": "1927",
+        "hit": true
+      },
+      {
+        "convo": 4,
+        "entity": "McLaren",
+        "q": "What is McLaren?",
+        "answer": "McLaren is a company.",
+        "echo": false,
+        "contam": false,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 4,
+        "entity": "McLaren",
+        "q": "When was it founded?",
+        "answer": "McLaren was founded in 1985.",
+        "echo": false,
+        "contam": false,
+        "gold": "1985",
+        "hit": true
+      },
+      {
+        "convo": 4,
+        "entity": "GMC",
+        "q": "What is GMC?",
+        "answer": "GMC is an automotive (trucks & SUVs) company known for the Sierra and Yukon.",
+        "echo": false,
+        "contam": false,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 4,
+        "entity": "GMC",
+        "q": "When was it founded?",
+        "answer": "GMC was founded in 1911.",
+        "echo": false,
+        "contam": false,
+        "gold": "1911",
+        "hit": true
+      },
+      {
+        "convo": 5,
+        "entity": "Pika Labs",
+        "q": "What is Pika Labs?",
+        "answer": "Pika Labs is a company.",
+        "echo": "",
+        "contam": null,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 5,
+        "entity": "Pika Labs",
+        "q": "When was it founded?",
+        "answer": "Pika Labs was founded in 2023.",
+        "echo": false,
+        "contam": null,
+        "gold": "2023",
+        "hit": true
+      },
+      {
+        "convo": 5,
+        "entity": "Mitsubishi",
+        "q": "What is Mitsubishi?",
+        "answer": "Mitsubishi is an automotive company known for Outlander, Lancer Evolution, Pajero, and Eclipse Cross.",
+        "echo": false,
+        "contam": false,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 5,
+        "entity": "Mitsubishi",
+        "q": "When was it founded?",
+        "answer": "Mitsubishi was founded in 1970.",
+        "echo": false,
+        "contam": false,
+        "gold": "1970",
+        "hit": true
+      },
+      {
+        "convo": 5,
+        "entity": "Salesforce",
+        "q": "What is Salesforce?",
+        "answer": "Salesforce is an enterprise software (CRM) company known for Salesforce CRM and Slack.",
+        "echo": false,
+        "contam": false,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 5,
+        "entity": "Salesforce",
+        "q": "When was it founded?",
+        "answer": "Salesforce was founded in 1999.",
+        "echo": false,
+        "contam": false,
+        "gold": "1999",
+        "hit": true
+      },
+      {
+        "convo": 6,
+        "entity": "ElevenLabs",
+        "q": "What is ElevenLabs?",
+        "answer": "ElevenLabs is a company.",
+        "echo": "",
+        "contam": null,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 6,
+        "entity": "ElevenLabs",
+        "q": "When was it founded?",
+        "answer": "ElevenLabs was founded in 1969.",
+        "echo": false,
+        "contam": null,
+        "gold": "2022",
+        "hit": false
+      },
+      {
+        "convo": 6,
+        "entity": "xAI",
+        "q": "What is xAI?",
+        "answer": "xAI is an artificial intelligence company known for Grok chatbot and Colossus supercluster.",
+        "echo": false,
+        "contam": false,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 6,
+        "entity": "xAI",
+        "q": "When was it founded?",
+        "answer": "xAI was known for Grok chatbot and Colossus supercluster.",
+        "echo": false,
+        "contam": false,
+        "gold": "2023",
+        "hit": false
+      },
+      {
+        "convo": 6,
+        "entity": "Mastercard",
+        "q": "What is Mastercard?",
+        "answer": "Mastercard is a financial services (payments) company known for Mastercard payment cards.",
+        "echo": false,
+        "contam": false,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 6,
+        "entity": "Mastercard",
+        "q": "When was it founded?",
+        "answer": "Mastercard was founded in 1966.",
+        "echo": false,
+        "contam": false,
+        "gold": "1966",
+        "hit": true
+      },
+      {
+        "convo": 7,
+        "entity": "Amazon",
+        "q": "What is Amazon?",
+        "answer": "Amazon is an e-commerce & cloud computing company known for Amazon.com, AWS, Kindle, Alexa, and Prime.",
+        "echo": "",
+        "contam": null,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 7,
+        "entity": "Amazon",
+        "q": "When was it founded?",
+        "answer": "Amazon was founded in 1994.",
+        "echo": false,
+        "contam": null,
+        "gold": "1994",
+        "hit": true
+      },
+      {
+        "convo": 7,
+        "entity": "Porsche",
+        "q": "What is Porsche?",
+        "answer": "Porsche is an automotive company known for 911, Cayenne, Macan, Panamera, and Taycan.",
+        "echo": false,
+        "contam": false,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 7,
+        "entity": "Porsche",
+        "q": "When was it founded?",
+        "answer": "Porsche was founded in 1931.",
+        "echo": false,
+        "contam": false,
+        "gold": "1931",
+        "hit": true
+      },
+      {
+        "convo": 7,
+        "entity": "Scale AI",
+        "q": "What is Scale AI?",
+        "answer": "Scale AI is a company.",
+        "echo": false,
+        "contam": false,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 7,
+        "entity": "Scale AI",
+        "q": "When was it founded?",
+        "answer": "Scale AI was founded in 2023.",
+        "echo": false,
+        "contam": false,
+        "gold": "2016",
+        "hit": false
+      },
+      {
+        "convo": 8,
+        "entity": "Jaguar",
+        "q": "What is Jaguar?",
+        "answer": "Jaguar is an automotive company known for E-Type, F-Type, and XF.",
+        "echo": "",
+        "contam": null,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 8,
+        "entity": "Jaguar",
+        "q": "When was it founded?",
+        "answer": "Jaguar was founded in 1922.",
+        "echo": false,
+        "contam": null,
+        "gold": "1922",
+        "hit": true
+      },
+      {
+        "convo": 8,
+        "entity": "Ford Motor Company",
+        "q": "What is Ford Motor Company?",
+        "answer": "Ford Motor Company is an automotive company known for the Model T, Mustang, and F-150.",
+        "echo": false,
+        "contam": false,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 8,
+        "entity": "Ford Motor Company",
+        "q": "When was it founded?",
+        "answer": "Ford Motor Company was founded in 1903.",
+        "echo": false,
+        "contam": false,
+        "gold": "1903",
+        "hit": true
+      },
+      {
+        "convo": 8,
+        "entity": "McDonald's",
+        "q": "What is McDonald's?",
+        "answer": "McDonald's is a fast food company known for the Big Mac and fries.",
+        "echo": false,
+        "contam": false,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 8,
+        "entity": "McDonald's",
+        "q": "When was it founded?",
+        "answer": "McDonald's was founded in 1940.",
+        "echo": false,
+        "contam": false,
+        "gold": "1940",
+        "hit": true
+      },
+      {
+        "convo": 9,
+        "entity": "Visa",
+        "q": "What is Visa?",
+        "answer": "Visa is a financial services (payments) company known for Visa payment cards.",
+        "echo": "",
+        "contam": null,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 9,
+        "entity": "Visa",
+        "q": "When was it founded?",
+        "answer": "Visa was founded in 1958.",
+        "echo": false,
+        "contam": null,
+        "gold": "1958",
+        "hit": true
+      },
+      {
+        "convo": 9,
+        "entity": "Subaru",
+        "q": "What is Subaru?",
+        "answer": "Subaru is an automotive company known for Outback, Forester, Crosstrek, and the WRX.",
+        "echo": false,
+        "contam": false,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 9,
+        "entity": "Subaru",
+        "q": "When was it founded?",
+        "answer": "Subaru was founded in 1953.",
+        "echo": false,
+        "contam": false,
+        "gold": "1953",
+        "hit": true
+      },
+      {
+        "convo": 9,
+        "entity": "Johnson & Johnson",
+        "q": "What is Johnson & Johnson?",
+        "answer": "Johnson & Johnson is a pharmaceuticals & consumer health company known for medical devices and consumer health products.",
+        "echo": false,
+        "contam": false,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 9,
+        "entity": "Johnson & Johnson",
+        "q": "When was it founded?",
+        "answer": "Johnson & Johnson was founded in 1886.",
+        "echo": false,
+        "contam": false,
+        "gold": "1886",
+        "hit": true
+      },
+      {
+        "convo": 10,
+        "entity": "SpaceX",
+        "q": "What is SpaceX?",
+        "answer": "SpaceX is an aerospace company known for Falcon 9, Dragon, Starship, and Starlink.",
+        "echo": "",
+        "contam": null,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 10,
+        "entity": "SpaceX",
+        "q": "When was it founded?",
+        "answer": "SpaceX was founded in 2002.",
+        "echo": false,
+        "contam": null,
+        "gold": "2002",
+        "hit": true
+      },
+      {
+        "convo": 10,
+        "entity": "General Motors",
+        "q": "What is General Motors?",
+        "answer": "General Motors is an automotive company known for Chevrolet, GMC, Cadillac, and Buick.",
+        "echo": false,
+        "contam": false,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 10,
+        "entity": "General Motors",
+        "q": "When was it founded?",
+        "answer": "General Motors was founded in 1908.",
+        "echo": false,
+        "contam": false,
+        "gold": "1908",
+        "hit": true
+      },
+      {
+        "convo": 10,
+        "entity": "Jeep",
+        "q": "What is Jeep?",
+        "answer": "Jeep is an automotive (SUVs & off-road) company known for the Wrangler and Grand Cherokee.",
+        "echo": false,
+        "contam": false,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 10,
+        "entity": "Jeep",
+        "q": "When was it founded?",
+        "answer": "Jeep was founded in 1943.",
+        "echo": false,
+        "contam": false,
+        "gold": "1943",
+        "hit": true
+      },
+      {
+        "convo": 11,
+        "entity": "Oracle",
+        "q": "What is Oracle?",
+        "answer": "Oracle is an enterprise software company known for Oracle Database and Oracle Cloud.",
+        "echo": "",
+        "contam": null,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 11,
+        "entity": "Oracle",
+        "q": "When was it founded?",
+        "answer": "Oracle was founded in 1977.",
+        "echo": false,
+        "contam": null,
+        "gold": "1977",
+        "hit": true
+      },
+      {
+        "convo": 11,
+        "entity": "Lexus",
+        "q": "What is Lexus?",
+        "answer": "Lexus is an automotive (luxury) company known for the RX, ES, and LS.",
+        "echo": false,
+        "contam": false,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 11,
+        "entity": "Lexus",
+        "q": "When was it founded?",
+        "answer": "Lexus was founded in 1989.",
+        "echo": false,
+        "contam": false,
+        "gold": "1989",
+        "hit": true
+      },
+      {
+        "convo": 11,
+        "entity": "Dell Technologies",
+        "q": "What is Dell Technologies?",
+        "answer": "Dell Technologies is a computer hardware company known for Dell PCs and servers.",
+        "echo": false,
+        "contam": false,
+        "gold": null,
+        "hit": null
+      },
+      {
+        "convo": 11,
+        "entity": "Dell Technologies",
+        "q": "When was it founded?",
+        "answer": "Dell Technologies was founded in 1984.",
+        "echo": false,
+        "contam": false,
+        "gold": "1984",
+        "hit": true
+      }
+    ]
+  }
+}

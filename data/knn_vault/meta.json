@@ -1,0 +1,1 @@
+{"count": 96394, "d_model": 1280, "index": "flat", "min_pos": 16, "nlist": 4096, "pq_m": 64, "ckpt": "checkpoints/rion-500m-rag/best.pt", "corpus": "data/vault_train.bin"}

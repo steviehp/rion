@@ -1,0 +1,12 @@
+{
+  "n_facts": 131657,
+  "k": 4,
+  "total_tokens": 49152022,
+  "fact_token_frac": 0.17114229807270187,
+  "fact_w_mean": 0.8978558206869341,
+  "fact_w_std": 0.049250432302840874,
+  "struct_w_mean": 0.22508053181966145,
+  "struct_w_std": 0.047911046877142614,
+  "overlap_struct_gt_0.5": 6.666666666666667e-05,
+  "overlap_fact_lt_0.5": 0.0
+}

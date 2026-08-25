@@ -1,0 +1,20 @@
+{
+  "500M_fp32": {
+    "sync_s": 9.729,
+    "size_gb": 2.07,
+    "eff_gbps": 0.43,
+    "overhead_vs_5.6s_compute": 1.737
+  },
+  "500M_bf16": {
+    "sync_s": 4.838,
+    "size_gb": 1.03,
+    "eff_gbps": 0.43,
+    "overhead_vs_5.6s_compute": 0.864
+  },
+  "125M_fp32": {
+    "sync_s": 2.665,
+    "size_gb": 0.55,
+    "eff_gbps": 0.41,
+    "overhead_vs_5.6s_compute": 0.476
+  }
+}

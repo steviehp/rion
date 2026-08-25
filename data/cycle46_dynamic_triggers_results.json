@@ -1,0 +1,67 @@
+{
+  "no_breathe": {
+    "final_ce": 0.8233349604770139,
+    "fired": [
+      {
+        "prune": null,
+        "regrow": null
+      },
+      {
+        "prune": null,
+        "regrow": null
+      }
+    ]
+  },
+  "static_early": {
+    "final_ce": 0.8407072278215284,
+    "fired": [
+      {
+        "prune": 300,
+        "regrow": 450
+      },
+      {
+        "prune": 300,
+        "regrow": 450
+      }
+    ]
+  },
+  "static_sweet": {
+    "final_ce": 0.8474401984045705,
+    "fired": [
+      {
+        "prune": 600,
+        "regrow": 900
+      },
+      {
+        "prune": 600,
+        "regrow": 900
+      }
+    ]
+  },
+  "static_late": {
+    "final_ce": 0.8651335297941289,
+    "fired": [
+      {
+        "prune": 1200,
+        "regrow": 1500
+      },
+      {
+        "prune": 1200,
+        "regrow": 1500
+      }
+    ]
+  },
+  "dynamic": {
+    "final_ce": 0.8714080598728485,
+    "fired": [
+      {
+        "prune": 1300,
+        "regrow": 1700
+      },
+      {
+        "prune": 1700,
+        "regrow": null
+      }
+    ]
+  }
+}

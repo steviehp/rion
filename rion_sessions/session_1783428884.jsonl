@@ -1,0 +1,2 @@
+{"turn": 1, "q": "rag.py --ckpt checkpoints/rion-500m-rag-think2/best.pt --show-sources --think --think-mode scaffold", "answer": "Rion is a toy model with a cycle-by-cycle development process.", "route": "rag"}
+{"turn": 2, "q": "python cycles/cycle77_tst_ablation.py --qset both --ckpt checkpoints/rion-500m-rag-think2/best.pt", "answer": "Rion is a toy model with a cycle-by-cycle development process.", "route": "rag"}

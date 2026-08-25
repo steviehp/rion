@@ -1,0 +1,1 @@
+{"count": 281248, "d_model": 1280, "min_pos": 64, "ckpt": "checkpoints/rion-500m-rag/best.pt", "corpus": "data/pretrain_v2/train.bin"}

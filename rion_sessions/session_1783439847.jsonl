@@ -1,0 +1,4 @@
+{"turn": 1, "q": "what do you know about ford", "answer": "Ford Motor Company is headquartered in Dearborn, Michigan, USA. An American automaker that pioneered assembly-line production.", "route": "rag"}
+{"turn": 2, "q": "how about a ferrari", "answer": "The user is asking about Ferrari. I should describe ferrari from the notes.", "route": "rag"}
+{"turn": 3, "q": "when was it founded", "answer": "Ferrari was founded in 1947.", "route": "rag"}
+{"turn": 4, "q": "what is it known for", "answer": "Ferrari is known for luxury sports cars and Formula 1 racing.", "route": "rag"}
