@@ -1,0 +1,1839 @@
+{
+  "n": 53,
+  "arms": [
+    "A",
+    "B",
+    "C",
+    "C+"
+  ],
+  "summary": {
+    "A": {
+      "accuracy": 0.18867924528301888,
+      "retrieval_hit": 0.0,
+      "search_fire": null,
+      "avg_sec": 0.17610997523901598
+    },
+    "B": {
+      "accuracy": 0.8679245283018868,
+      "retrieval_hit": 0.9811320754716981,
+      "search_fire": null,
+      "avg_sec": 0.16727448409458376
+    },
+    "C": {
+      "accuracy": 0.8113207547169812,
+      "retrieval_hit": 0.9245283018867925,
+      "search_fire": 1.0,
+      "avg_sec": 0.47155091897496637
+    },
+    "C+": {
+      "accuracy": 0.8301886792452831,
+      "retrieval_hit": 0.8867924528301887,
+      "search_fire": 1.0,
+      "avg_sec": 0.4648417976667296
+    }
+  },
+  "rows": [
+    {
+      "q": "When was AMD founded?",
+      "gold": "1969",
+      "src": "AMD",
+      "kind": "founded",
+      "A": {
+        "answer": "AMD was founded in 1981.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.4156148433685303
+      },
+      "B": {
+        "answer": "AMD was founded in 1968.",
+        "hit": false,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.20259642601013184
+      },
+      "C": {
+        "answer": "AMD was founded in 1969.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.6261816024780273
+      },
+      "C+": {
+        "answer": "AMD was founded in 1969.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.480114221572876
+      }
+    },
+    {
+      "q": "Who founded AMD?",
+      "gold": "Sanders",
+      "src": "AMD",
+      "kind": "founder",
+      "A": {
+        "answer": "AMD was founded by AMD.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.07750701904296875
+      },
+      "B": {
+        "answer": "AMD was founded by Jerry Sanders and others.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.1525249481201172
+      },
+      "C": {
+        "answer": "AMD was founded by Jerry Sanders and others.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.47376322746276855
+      },
+      "C+": {
+        "answer": "AMD was founded by Jerry Sanders and others.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.44409704208374023
+      }
+    },
+    {
+      "q": "Where is AMD headquartered?",
+      "gold": "Santa Clara",
+      "src": "AMD",
+      "kind": "hq",
+      "A": {
+        "answer": "AMD is headquartered in San Francisco, California.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.16402077674865723
+      },
+      "B": {
+        "answer": "AMD is headquartered in Santa Clara, California, USA.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.20752954483032227
+      },
+      "C": {
+        "answer": "AMD is headquartered in Shenzhen, Guangdong, China.",
+        "hit": false,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.4648134708404541
+      },
+      "C+": {
+        "answer": "AMD is headquartered in Shenzhen, Guangdong, China.",
+        "hit": false,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5221023559570312
+      }
+    },
+    {
+      "q": "When was Adidas founded?",
+      "gold": "1949",
+      "src": "Adidas",
+      "kind": "founded",
+      "A": {
+        "answer": "Adidas was founded in 1967.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.10502409934997559
+      },
+      "B": {
+        "answer": "Adidas was founded in 1949.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.12853574752807617
+      },
+      "C": {
+        "answer": "Adidas was founded in 1949.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.38805508613586426
+      },
+      "C+": {
+        "answer": "Adidas was founded in 1949.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.3940877914428711
+      }
+    },
+    {
+      "q": "Who founded Adidas?",
+      "gold": "Dassler",
+      "src": "Adidas",
+      "kind": "founder",
+      "A": {
+        "answer": "Adidas was founded by Adolpho Ades.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.13602399826049805
+      },
+      "B": {
+        "answer": "Adidas was founded by Adi Dassler and known for athletic shoes and sportswear.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.22904157638549805
+      },
+      "C": {
+        "answer": "Adidas was founded by Adi Dassler and Adi Bowerman.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5050828456878662
+      },
+      "C+": {
+        "answer": "Adidas was founded by Adi Dassler and Adi Bowerman.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5206441879272461
+      }
+    },
+    {
+      "q": "Where is Adidas headquartered?",
+      "gold": "Herzogenaurach",
+      "src": "Adidas",
+      "kind": "hq",
+      "A": {
+        "answer": "Adidas is headquartered in San Francisco, California.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.15151000022888184
+      },
+      "B": {
+        "answer": "Adidas is headquartered in Herzogenaurach, Germany.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.20901918411254883
+      },
+      "C": {
+        "answer": "Adidas is headquartered in Herzogenaurach, Germany.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5171210765838623
+      },
+      "C+": {
+        "answer": "Adidas is headquartered in Herzogenaurach, Germany.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.4405632019042969
+      }
+    },
+    {
+      "q": "When was Adobe founded?",
+      "gold": "1982",
+      "src": "Adobe",
+      "kind": "founded",
+      "A": {
+        "answer": "I do not know. The context does not contain that information.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.1493089199066162
+      },
+      "B": {
+        "answer": "Adobe was founded in 1982.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.09550857543945312
+      },
+      "C": {
+        "answer": "Adobe was founded in 1982.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.3235609531402588
+      },
+      "C+": {
+        "answer": "Adobe was founded in 1982.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.3315763473510742
+      }
+    },
+    {
+      "q": "Who founded Adobe?",
+      "gold": "Warnock",
+      "src": "Adobe",
+      "kind": "founder",
+      "A": {
+        "answer": "Adobe was founded by John S. Kotz.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.13301658630371094
+      },
+      "B": {
+        "answer": "Adobe was founded by John Warnock and Charles Geschke.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.1985461711883545
+      },
+      "C": {
+        "answer": "Adobe was founded by John Warnock and Charles Geschke.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.43862199783325195
+      },
+      "C+": {
+        "answer": "Adobe was founded by John Warnock and Charles Geschke.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.4530448913574219
+      }
+    },
+    {
+      "q": "Where is Adobe headquartered?",
+      "gold": "San Jose",
+      "src": "Adobe",
+      "kind": "hq",
+      "A": {
+        "answer": "Adobe is headquartered in Palisades, CA.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.16702532768249512
+      },
+      "B": {
+        "answer": "Adobe is headquartered in San Jose, California, USA.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.1865851879119873
+      },
+      "C": {
+        "answer": "Adobe is headquartered in San Jose, California, USA.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.3895561695098877
+      },
+      "C+": {
+        "answer": "Adobe is headquartered in San Jose, California, USA.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.3955974578857422
+      }
+    },
+    {
+      "q": "When was Airbnb founded?",
+      "gold": "2008",
+      "src": "Airbnb",
+      "kind": "founded",
+      "A": {
+        "answer": "Airbnb was founded in 2009.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.09652090072631836
+      },
+      "B": {
+        "answer": "Airbnb was founded in 2008.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.12053442001342773
+      },
+      "C": {
+        "answer": "Airbnb was founded in 2008.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.42514944076538086
+      },
+      "C+": {
+        "answer": "Airbnb was founded in 2008.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.4395632743835449
+      }
+    },
+    {
+      "q": "Who founded Airbnb?",
+      "gold": "Chesky",
+      "src": "Airbnb",
+      "kind": "founder",
+      "A": {
+        "answer": "Airbnb was founded by John of the Bing.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.1415255069732666
+      },
+      "B": {
+        "answer": "Airbnb was founded by Brian Chesky, Joe Gebbia, and Nathan Blecharczyk.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.2650792598724365
+      },
+      "C": {
+        "answer": "Airbnb was founded by Brian Chesky, Joe Gebbia, and Nathan Blecharczyk.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5740795135498047
+      },
+      "C+": {
+        "answer": "Airbnb was founded by Brian Chesky, Joe Gebbia, and Nathan Blecharczyk.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5101161003112793
+      }
+    },
+    {
+      "q": "Where is Airbnb headquartered?",
+      "gold": "San Francisco",
+      "src": "Airbnb",
+      "kind": "hq",
+      "A": {
+        "answer": "Airbnb is headquartered in San Francisco, California.",
+        "hit": true,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.15401792526245117
+      },
+      "B": {
+        "answer": "Airbnb is headquartered in San Francisco, California, USA.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.18504643440246582
+      },
+      "C": {
+        "answer": "Airbnb is headquartered in San Francisco, California, USA.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5521211624145508
+      },
+      "C+": {
+        "answer": "Airbnb is headquartered in San Francisco, California, USA.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.423567533493042
+      }
+    },
+    {
+      "q": "When was Alphabet (Google) founded?",
+      "gold": "1998",
+      "src": "Alphabet-Google",
+      "kind": "founded",
+      "A": {
+        "answer": "Alphabet (Google) was founded in 2009.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.1020193099975586
+      },
+      "B": {
+        "answer": "Alphabet (Google) was founded in 1998.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.13504290580749512
+      },
+      "C": {
+        "answer": "Alphabet (Google) was founded in 1998.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.42611217498779297
+      },
+      "C+": {
+        "answer": "Alphabet (Google) was founded in 1998.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.48106956481933594
+      }
+    },
+    {
+      "q": "Who founded Alphabet (Google)?",
+      "gold": "Page",
+      "src": "Alphabet-Google",
+      "kind": "founder",
+      "A": {
+        "answer": "Alphabet (Google) was founded by John O'Reilly.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.15206360816955566
+      },
+      "B": {
+        "answer": "Alphabet (Google) was founded by Larry Page and Sergey Brin.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.1905500888824463
+      },
+      "C": {
+        "answer": "Alphabet (Google) was founded by Larry Page and Sergey Brin.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5536050796508789
+      },
+      "C+": {
+        "answer": "Alphabet (Google) was founded by Larry Page and Sergey Brin.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5170996189117432
+      }
+    },
+    {
+      "q": "Where is Alphabet (Google) headquartered?",
+      "gold": "Mountain View",
+      "src": "Alphabet-Google",
+      "kind": "hq",
+      "A": {
+        "answer": "Alphabet (Google) is headquartered in Mountain View, California.",
+        "hit": true,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.1700294017791748
+      },
+      "B": {
+        "answer": "Alphabet (Google) is headquartered in Mountain View, California, USA.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.21055388450622559
+      },
+      "C": {
+        "answer": "Alphabet (Google) is headquartered in Mountain View, California, USA.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5730812549591064
+      },
+      "C+": {
+        "answer": "Alphabet (Google) is headquartered in Mountain View, California, USA.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5461030006408691
+      }
+    },
+    {
+      "q": "When was Amazon founded?",
+      "gold": "1994",
+      "src": "Amazon",
+      "kind": "founded",
+      "A": {
+        "answer": "I do not know. The context does not contain that information.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.1565258502960205
+      },
+      "B": {
+        "answer": "Amazon was founded in 1994.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.09053158760070801
+      },
+      "C": {
+        "answer": "Amazon was founded in 1994.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.29357075691223145
+      },
+      "C+": {
+        "answer": "Amazon was founded in 1994.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.3295426368713379
+      }
+    },
+    {
+      "q": "Who founded Amazon?",
+      "gold": "Bezos",
+      "src": "Amazon",
+      "kind": "founder",
+      "A": {
+        "answer": "Amazon was founded by Johnsoup.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.10702133178710938
+      },
+      "B": {
+        "answer": "Amazon was founded by Jeff Bezos.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.12604212760925293
+      },
+      "C": {
+        "answer": "Amazon was founded by Jeff Bezos.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.387082576751709
+      },
+      "C+": {
+        "answer": "Amazon was founded by Jeff Bezos.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.3285708427429199
+      }
+    },
+    {
+      "q": "Where is Amazon headquartered?",
+      "gold": "Seattle",
+      "src": "Amazon",
+      "kind": "hq",
+      "A": {
+        "answer": "Amazon is headquartered in California.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.1010127067565918
+      },
+      "B": {
+        "answer": "Amazon is headquartered in Seattle, Washington, USA.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.15253424644470215
+      },
+      "C": {
+        "answer": "Amazon is headquartered in Seattle, Washington, USA.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.47563648223876953
+      },
+      "C+": {
+        "answer": "Amazon is headquartered in Seattle, Washington, USA.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.42566347122192383
+      }
+    },
+    {
+      "q": "When was Anthropic founded?",
+      "gold": "2021",
+      "src": "Anthropic",
+      "kind": "founded",
+      "A": {
+        "answer": "Anthropic was founded in 2023.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.08901643753051758
+      },
+      "B": {
+        "answer": "Anthropic was founded in 2021.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.10451769828796387
+      },
+      "C": {
+        "answer": "Anthropic was founded in 2021.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.33312463760375977
+      },
+      "C+": {
+        "answer": "Anthropic was founded in 2021.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.3855416774749756
+      }
+    },
+    {
+      "q": "Who founded Anthropic?",
+      "gold": "Amodei",
+      "src": "Anthropic",
+      "kind": "founder",
+      "A": {
+        "answer": "Anthropic was founded by a group of people who were inspired by the work of the French philosopher and mathematician, Jean-Paul Sartre. The name Anthropic is derived from the French word \"anatomie,\" which means \"the study of matter.\" The name has become widely recognized as an example of 20th-century philosophical and scientific notation that emphasizes the importance of the physical world in understanding human experience.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.991722822189331
+      },
+      "B": {
+        "answer": "Anthropic was founded by former members of OpenAI.",
+        "hit": false,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.1675112247467041
+      },
+      "C": {
+        "answer": "Anthropic was founded by Daniela Amodei, Dario Amodei, Jack Clark, Jared Kaplan, Sam McCandlish, and others.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.6431260108947754
+      },
+      "C+": {
+        "answer": "Anthropic was founded by Daniela Amodei, Dario Amodei, Jack Clark, Jared Kaplan, Sam McCandlish, and others.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.6741681098937988
+      }
+    },
+    {
+      "q": "Where is Anthropic headquartered?",
+      "gold": "San Francisco",
+      "src": "Anthropic",
+      "kind": "hq",
+      "A": {
+        "answer": "Anthropic is headquartered in Paris, France.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.13201665878295898
+      },
+      "B": {
+        "answer": "Anthropic is headquartered in San Francisco, California, USA.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.17551517486572266
+      },
+      "C": {
+        "answer": "Anthropic is headquartered in San Francisco, California, USA.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.4595987796783447
+      },
+      "C+": {
+        "answer": "Anthropic is headquartered in San Francisco, California.",
+        "hit": true,
+        "ret_hit": false,
+        "fired": true,
+        "dt": 0.4240856170654297
+      }
+    },
+    {
+      "q": "When was Apple founded?",
+      "gold": "1976",
+      "src": "Apple",
+      "kind": "founded",
+      "A": {
+        "answer": "I do not know. The context does not contain that information.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.14202022552490234
+      },
+      "B": {
+        "answer": "Apple was founded in 1976.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.08603072166442871
+      },
+      "C": {
+        "answer": "Apple was founded in 1976.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.37558436393737793
+      },
+      "C+": {
+        "answer": "Apple was founded in 1976.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.38010263442993164
+      }
+    },
+    {
+      "q": "Who founded Apple?",
+      "gold": "Jobs",
+      "src": "Apple",
+      "kind": "founder",
+      "A": {
+        "answer": "Apple was founded by John B. Goode.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.11303925514221191
+      },
+      "B": {
+        "answer": "Apple was founded by Steve Jobs, Steve Wozniak, and Ronald Wayne.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.1905202865600586
+      },
+      "C": {
+        "answer": "Apple was founded by Steve Jobs, Steve Wozniak, and Ronald Wayne.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.4485812187194824
+      },
+      "C+": {
+        "answer": "Apple was founded by Steve Jobs, Steve Wozniak, and Ronald Wayne.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.47759199142456055
+      }
+    },
+    {
+      "q": "Where is Apple headquartered?",
+      "gold": "Cupertino",
+      "src": "Apple",
+      "kind": "hq",
+      "A": {
+        "answer": "Apple is headquartered in California.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.10251522064208984
+      },
+      "B": {
+        "answer": "Apple is headquartered in Cupertino, California, USA.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.17454314231872559
+      },
+      "C": {
+        "answer": "Apple is headquartered in Cupertino, California, USA.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.4425969123840332
+      },
+      "C+": {
+        "answer": "Apple is headquartered in Cupertino, California, USA.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.46508049964904785
+      }
+    },
+    {
+      "q": "When was Aston Martin founded?",
+      "gold": "1913",
+      "src": "Aston-Martin",
+      "kind": "founded",
+      "A": {
+        "answer": "I do not know. The context does not contain that information.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.15903019905090332
+      },
+      "B": {
+        "answer": "Aston Martin was founded in 1913.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.11502194404602051
+      },
+      "C": {
+        "answer": "Aston Martin was founded in 1913.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.43109679222106934
+      },
+      "C+": {
+        "answer": "Aston Martin was founded in 1913.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.4722278118133545
+      }
+    },
+    {
+      "q": "Who founded Aston Martin?",
+      "gold": "Martin",
+      "src": "Aston-Martin",
+      "kind": "founder",
+      "A": {
+        "answer": "Aston Martin was founded by John A. B. Stallion in 1901.",
+        "hit": true,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.20457863807678223
+      },
+      "B": {
+        "answer": "Aston Martin was founded by Lionel Martin and Robert Bamford.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.19755196571350098
+      },
+      "C": {
+        "answer": "Aston Martin was founded by Lionel Martin and Robert Bamford.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.528315544128418
+      },
+      "C+": {
+        "answer": "Aston Martin was founded by Lionel Martin and Robert Bamford.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5620987415313721
+      }
+    },
+    {
+      "q": "Where is Aston Martin headquartered?",
+      "gold": "Gaydon",
+      "src": "Aston-Martin",
+      "kind": "hq",
+      "A": {
+        "answer": "Aston Martin is headquartered in Aston, England.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.1645352840423584
+      },
+      "B": {
+        "answer": "Aston Martin is headquartered in Gaydon, Warwickshire, UK.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.2590456008911133
+      },
+      "C": {
+        "answer": "Aston Martin is headquartered in Gaydon, Warwickshire, UK.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5140986442565918
+      },
+      "C+": {
+        "answer": "Aston Martin is headquartered in Gaydon, Warwickshire, UK.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5020661354064941
+      }
+    },
+    {
+      "q": "When was Audi founded?",
+      "gold": "1909",
+      "src": "Audi",
+      "kind": "founded",
+      "A": {
+        "answer": "I do not know. The context does not contain that information.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.15104913711547852
+      },
+      "B": {
+        "answer": "Audi was founded in 1909.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.10503864288330078
+      },
+      "C": {
+        "answer": "Audi was founded in 1909.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.3100550174713135
+      },
+      "C+": {
+        "answer": "Audi was founded in 1909.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.4245777130126953
+      }
+    },
+    {
+      "q": "Who founded Audi?",
+      "gold": "Horch",
+      "src": "Audi",
+      "kind": "founder",
+      "A": {
+        "answer": "Audi was founded by Giorgia Meloni.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.13403844833374023
+      },
+      "B": {
+        "answer": "Audi was founded by August Horch.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.12704038619995117
+      },
+      "C": {
+        "answer": "Audi was founded by August Horch.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.4700784683227539
+      },
+      "C+": {
+        "answer": "Audi was founded by August Horch.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.4590873718261719
+      }
+    },
+    {
+      "q": "Where is Audi headquartered?",
+      "gold": "Ingolstadt",
+      "src": "Audi",
+      "kind": "hq",
+      "A": {
+        "answer": "Audi is headquartered in Paris, France.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.1440446376800537
+      },
+      "B": {
+        "answer": "Audi is headquartered in Ingolstadt, Bavaria, Germany.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.22154903411865234
+      },
+      "C": {
+        "answer": "Audi is headquartered in Ingolstadt, Bavaria, Germany.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.503593921661377
+      },
+      "C+": {
+        "answer": "Audi is headquartered in Ingolstadt, Bavaria, Germany.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5681312084197998
+      }
+    },
+    {
+      "q": "When was BMW founded?",
+      "gold": "1916",
+      "src": "BMW",
+      "kind": "founded",
+      "A": {
+        "answer": "I do not know. The context does not contain that information.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.16052508354187012
+      },
+      "B": {
+        "answer": "BMW was founded in 1916.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.11501502990722656
+      },
+      "C": {
+        "answer": "BMW was founded in 1916.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.42160964012145996
+      },
+      "C+": {
+        "answer": "BMW was founded in 1916.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.4130516052246094
+      }
+    },
+    {
+      "q": "Who founded BMW?",
+      "gold": "Rapp",
+      "src": "BMW",
+      "kind": "founder",
+      "A": {
+        "answer": "BMW was founded by Dr. Benz.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.11201214790344238
+      },
+      "B": {
+        "answer": "BMW was founded by Karl Rapp and Gustav Otto.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.14002561569213867
+      },
+      "C": {
+        "answer": "BMW was founded by Founded in Munich, Germany.",
+        "hit": false,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.40757107734680176
+      },
+      "C+": {
+        "answer": "BMW was founded by Founded in Munich, Germany.",
+        "hit": false,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.44957852363586426
+      }
+    },
+    {
+      "q": "Where is BMW headquartered?",
+      "gold": "Munich",
+      "src": "BMW",
+      "kind": "hq",
+      "A": {
+        "answer": "BMW is headquartered in Munich, Germany.",
+        "hit": true,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.1355116367340088
+      },
+      "B": {
+        "answer": "BMW is headquartered in Munich, Germany.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.16054415702819824
+      },
+      "C": {
+        "answer": "BMW is headquartered in Munich, Germany.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.4297151565551758
+      },
+      "C+": {
+        "answer": "BMW is headquartered in Munich, Germany.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.40606212615966797
+      }
+    },
+    {
+      "q": "When was BYD founded?",
+      "gold": "1995",
+      "src": "BYD",
+      "kind": "founded",
+      "A": {
+        "answer": "I do not know. The context does not contain that information.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.13904309272766113
+      },
+      "B": {
+        "answer": "BYD was founded in 1995.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.0975198745727539
+      },
+      "C": {
+        "answer": "BYD was founded in 1995.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.3020668029785156
+      },
+      "C+": {
+        "answer": "BYD was founded in 1995.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.383054256439209
+      }
+    },
+    {
+      "q": "Who founded BYD?",
+      "gold": "Chuanfu",
+      "src": "BYD",
+      "kind": "founder",
+      "A": {
+        "answer": "BYD was founded by John Gagliardi.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.12003445625305176
+      },
+      "B": {
+        "answer": "BYD was founded by Wang Chuanfu.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.12402558326721191
+      },
+      "C": {
+        "answer": "BYD was founded by Wang Chuanfu.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.35060858726501465
+      },
+      "C+": {
+        "answer": "BYD was founded by Wang Chuanfu.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.41713547706604004
+      }
+    },
+    {
+      "q": "Where is BYD headquartered?",
+      "gold": "Shenzhen",
+      "src": "BYD",
+      "kind": "hq",
+      "A": {
+        "answer": "BYD is headquartered in California.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.1300334930419922
+      },
+      "B": {
+        "answer": "BYD is headquartered in Shenzhen, Guangdong, China.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.21654653549194336
+      },
+      "C": {
+        "answer": "BYD is headquartered in Shenzhen, Guangdong, China.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.4860799312591553
+      },
+      "C+": {
+        "answer": "BYD is headquartered in Shenzhen, Guangdong, China.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.43256354331970215
+      }
+    },
+    {
+      "q": "Who founded the maker of the Airbnb platform?",
+      "gold": "Chesky",
+      "src": "Airbnb",
+      "kind": "indirect",
+      "A": {
+        "answer": "The maker of the Airbnb platform is not known. However, it is possible that the company behind the platform was founded by a user named Kris Bjorgen.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.3913552761077881
+      },
+      "B": {
+        "answer": "Airbnb was founded by Brian Chesky, Joe Gebbia, and Nathan Blecharczyk.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.25560736656188965
+      },
+      "C": {
+        "answer": "The Airbnb founders were Brian Chesky, Joe Gebbia, and Nathan Blecharczyk.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.6110188961029053
+      },
+      "C+": {
+        "answer": "Airbnb was founded by Brian Chesky, Joe Gebbia, and Nathan Blecharczyk.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5796208381652832
+      }
+    },
+    {
+      "q": "Who founded the maker of the Han?",
+      "gold": "Chuanfu",
+      "src": "BYD",
+      "kind": "indirect",
+      "A": {
+        "answer": "The maker of the Han was founded by Yinghuo \"Wang\" Lu.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.23106813430786133
+      },
+      "B": {
+        "answer": "BYD was founded by Wang Chuanfu.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.14452433586120605
+      },
+      "C": {
+        "answer": "BYD was founded by Wang Chuanfu.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.44607090950012207
+      },
+      "C+": {
+        "answer": "BYD was founded by Wang Chuanfu.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.4711008071899414
+      }
+    },
+    {
+      "q": "Which company was founded first, Adidas or Audi?",
+      "gold": "Audi",
+      "src": "Audi",
+      "kind": "compare",
+      "A": {
+        "answer": "Audi was founded by Adidas, which is a company that was founded in the year of 1971.",
+        "hit": true,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.23804926872253418
+      },
+      "B": {
+        "answer": "Audi was founded by Adidas.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.13103365898132324
+      },
+      "C": {
+        "answer": "Adidas was founded by Adi Dassler and Bill Bowerman.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": true,
+        "dt": 0.4646263122558594
+      },
+      "C+": {
+        "answer": "Adidas was founded by Adi Dassler and Adi Bowerman.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": true,
+        "dt": 0.56661057472229
+      }
+    },
+    {
+      "q": "Who founded the maker of the Claude model family?",
+      "gold": "Amodei",
+      "src": "Anthropic",
+      "kind": "indirect",
+      "A": {
+        "answer": "The Claude model family was founded by ###",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.14702105522155762
+      },
+      "B": {
+        "answer": "Claude was founded by Anthropic.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.11653256416320801
+      },
+      "C": {
+        "answer": "Anthropic was founded by former members of OpenAI.",
+        "hit": false,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.4841017723083496
+      },
+      "C+": {
+        "answer": "The Claude model family was founded by Anthropic.",
+        "hit": false,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5405786037445068
+      }
+    },
+    {
+      "q": "Who founded the maker of the Amazon.com?",
+      "gold": "Bezos",
+      "src": "Amazon",
+      "kind": "indirect",
+      "A": {
+        "answer": "The maker of the Amazon.com was founded by a company called Mastadon.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.21604013442993164
+      },
+      "B": {
+        "answer": "Amazon was founded by Jeff Bezos.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.13903331756591797
+      },
+      "C": {
+        "answer": "Amazon.com was founded by Jeff Bezos and known for Amazon.com.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5205919742584229
+      },
+      "C+": {
+        "answer": "Amazon was founded by Jeff Bezos.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.3946044445037842
+      }
+    },
+    {
+      "q": "Who founded the maker of the Ryzen?",
+      "gold": "Sanders",
+      "src": "AMD",
+      "kind": "indirect",
+      "A": {
+        "answer": "The maker of the Ryzen is a company.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.13102984428405762
+      },
+      "B": {
+        "answer": "The maker of the Ryzen was AMD.",
+        "hit": false,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.13654518127441406
+      },
+      "C": {
+        "answer": "The maker of the Ryzen is known as AMD.",
+        "hit": false,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5330848693847656
+      },
+      "C+": {
+        "answer": "The Ryzen was founded by Jerry Sanders and others.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5055837631225586
+      }
+    },
+    {
+      "q": "Who founded the maker of the iPhone?",
+      "gold": "Jobs",
+      "src": "Apple",
+      "kind": "indirect",
+      "A": {
+        "answer": "The maker of the iPhone was founded by John O'Reilly.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.17304158210754395
+      },
+      "B": {
+        "answer": "Apple was founded by Steve Jobs, Steve Wozniak, and Ronald Wayne.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.22002434730529785
+      },
+      "C": {
+        "answer": "Apple was founded by Steve Jobs, Steve Wozniak, and Ronald Wayne.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5041205883026123
+      },
+      "C+": {
+        "answer": "Apple was founded by Steve Jobs, Steve Wozniak, and Ronald Wayne.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5460700988769531
+      }
+    },
+    {
+      "q": "Which company was founded first, BMW or Adobe?",
+      "gold": "BMW",
+      "src": "BMW",
+      "kind": "compare",
+      "A": {
+        "answer": "Adobe was founded by BMW, which is a German manufacturer of vehicles.",
+        "hit": true,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.16003632545471191
+      },
+      "B": {
+        "answer": "BMW was founded by John Warnock and Charles Geschke.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.19105291366577148
+      },
+      "C": {
+        "answer": "BMW was founded by Founded in Munich, Germany.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.3880608081817627
+      },
+      "C+": {
+        "answer": "BMW was founded by Founded in Munich, Germany.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.3945913314819336
+      }
+    },
+    {
+      "q": "Who founded the maker of the Vantage?",
+      "gold": "Martin",
+      "src": "Aston-Martin",
+      "kind": "indirect",
+      "A": {
+        "answer": "The maker of the Vantage is a company.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.12753772735595703
+      },
+      "B": {
+        "answer": "Aston Martin was founded by Lionel Martin and Robert Bamford.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.17502737045288086
+      },
+      "C": {
+        "answer": "The maker of the Vantage is not known.",
+        "hit": false,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.4920828342437744
+      },
+      "C+": {
+        "answer": "Aston Martin was founded by Lionel Martin and Robert Bamford.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.42461347579956055
+      }
+    },
+    {
+      "q": "Which company was founded first, Airbnb or Apple?",
+      "gold": "Apple",
+      "src": "Apple",
+      "kind": "compare",
+      "A": {
+        "answer": "Airbnb was founded by Amazon, while Apple was founded by Apple.",
+        "hit": true,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.16602873802185059
+      },
+      "B": {
+        "answer": "Airbnb was founded by Brian Chesky, Joe Gebbia, and Nathan Blecharczyk.",
+        "hit": false,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.2545340061187744
+      },
+      "C": {
+        "answer": "Airbnb was founded by Brian Chesky, Joe Gebbia, and Nathan Blecharczyk.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": true,
+        "dt": 0.551628828048706
+      },
+      "C+": {
+        "answer": "Airbnb was founded by Brian Chesky, Joe Gebbia, and Nathan Blecharczyk.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": true,
+        "dt": 0.4895908832550049
+      }
+    },
+    {
+      "q": "Who founded the maker of the 3 Series?",
+      "gold": "Rapp",
+      "src": "BMW",
+      "kind": "indirect",
+      "A": {
+        "answer": "The maker of the 3 Series was founded by John C. Reilly.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.16301751136779785
+      },
+      "B": {
+        "answer": "BMW was founded by Karl Rapp and Gustav Otto.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.14754486083984375
+      },
+      "C": {
+        "answer": "The 3 Series was founded by Claude 3 Opus.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": true,
+        "dt": 0.4861013889312744
+      },
+      "C+": {
+        "answer": "The maker of the 3 Series is Claude 3.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": true,
+        "dt": 0.3730616569519043
+      }
+    },
+    {
+      "q": "Who founded the maker of the athletic shoes?",
+      "gold": "Dassler",
+      "src": "Adidas",
+      "kind": "indirect",
+      "A": {
+        "answer": "The maker of the athletic shoes was founded by a user named @messenger.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.1990344524383545
+      },
+      "B": {
+        "answer": "the maker of the athletic shoes was Adidas.",
+        "hit": false,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.14703941345214844
+      },
+      "C": {
+        "answer": "Adidas was founded by Phil Knight and Bill Bowerman (as Blue Ribbon Sports).",
+        "hit": false,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.59908127784729
+      },
+      "C+": {
+        "answer": "The maker of the athletic shoes is Adidas.",
+        "hit": false,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5179789066314697
+      }
+    },
+    {
+      "q": "Which company was founded first, Aston Martin or Amazon?",
+      "gold": "Aston Martin",
+      "src": "Aston-Martin",
+      "kind": "compare",
+      "A": {
+        "answer": "Aston Martin was founded first, while Amazon was founded by Bainbridge M. Chase",
+        "hit": true,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.24854683876037598
+      },
+      "B": {
+        "answer": "Aston Martin was founded by Lionel Martin and Robert Bamford.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.21802473068237305
+      },
+      "C": {
+        "answer": "Aston Martin was founded by Lionel Martin and Robert Bamford.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5546875
+      },
+      "C+": {
+        "answer": "Aston Martin was founded by Lionel Martin and Robert Bamford.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.591383695602417
+      }
+    },
+    {
+      "q": "Who founded the maker of the Photoshop?",
+      "gold": "Warnock",
+      "src": "Adobe",
+      "kind": "indirect",
+      "A": {
+        "answer": "The maker of the Photoshop was founded by John B. Stallman.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.1830272674560547
+      },
+      "B": {
+        "answer": "Adobe was founded by John Warnock and Charles Geschke.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.1800389289855957
+      },
+      "C": {
+        "answer": "Adobe was founded by John Warnock and Charles Geschke.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5047061443328857
+      },
+      "C+": {
+        "answer": "The Rion persona is a company.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": true,
+        "dt": 0.4186122417449951
+      }
+    },
+    {
+      "q": "Which company was founded first, Alphabet (Google) or AMD?",
+      "gold": "AMD",
+      "src": "AMD",
+      "kind": "compare",
+      "A": {
+        "answer": "AMD was founded by Google, while Alphabet was founded by AWS.",
+        "hit": true,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.18135476112365723
+      },
+      "B": {
+        "answer": "Alphabet (Google) was founded by Jerry Sanders and others.",
+        "hit": false,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.19954371452331543
+      },
+      "C": {
+        "answer": "Alphabet (Google) was founded by Larry Page and Sergey Brin.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": true,
+        "dt": 0.6466250419616699
+      },
+      "C+": {
+        "answer": "Alphabet (Google) was founded by Larry Page and Sergey Brin.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": true,
+        "dt": 0.6266028881072998
+      }
+    },
+    {
+      "q": "Who founded the maker of the Google Search?",
+      "gold": "Page",
+      "src": "Alphabet-Google",
+      "kind": "indirect",
+      "A": {
+        "answer": "The Google Search was founded by John Elway.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.12904119491577148
+      },
+      "B": {
+        "answer": "Alphabet (Google) was founded by Larry Page and Sergey Brin.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.21206188201904297
+      },
+      "C": {
+        "answer": "Alphabet (Google) was founded by Larry Page and Sergey Brin.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5361127853393555
+      },
+      "C+": {
+        "answer": "Alphabet (Google) was founded by Larry Page and Sergey Brin.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.4749162197113037
+      }
+    },
+    {
+      "q": "Which company was founded first, BYD or Anthropic?",
+      "gold": "BYD",
+      "src": "BYD",
+      "kind": "compare",
+      "A": {
+        "answer": "BYD was founded by John O'Brien, while Anthropic was founded by John C. Reilly.",
+        "hit": true,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.24404358863830566
+      },
+      "B": {
+        "answer": "BYD was founded by Wang Chuanfu.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.13401412963867188
+      },
+      "C": {
+        "answer": "BYD was founded by Wang Chuanfu.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.42480039596557617
+      },
+      "C+": {
+        "answer": "BYD was founded by Wang Chuanfu.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.44176626205444336
+      }
+    }
+  ]
+}

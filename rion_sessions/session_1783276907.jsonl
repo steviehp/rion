@@ -1,0 +1,4 @@
+{"turn": 1, "q": "what do you know about ford", "answer": "I am not know. The context does not contain that information.", "route": "rag"}
+{"turn": 2, "q": "when was it founded", "answer": "Ford Motor Company was founded in 1903.", "route": "rag"}
+{"turn": 3, "q": "what is it known for", "answer": "Ford Motor Company is known for the Model T, Mustang, and F-150.", "route": "rag"}
+{"turn": 4, "q": "which was founded first, Adidas or Audi?", "answer": "Audi was founded in 1903.", "route": "rag"}

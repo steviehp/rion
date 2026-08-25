@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rion C-Suite Control Panel</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="glass-bg"></div>
+    <div class="app-layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar glass-panel">
+            <div class="logo-container">
+                <div class="logo-glow"></div>
+                <h1>RION <span class="accent-text">C-SUITE</span></h1>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-item active" id="btn-nav-csuite">
+                    <span class="nav-icon">🏢</span>
+                    <span>C-Suite Office</span>
+                </button>
+                <button class="nav-item" id="btn-nav-pretrain">
+                    <span class="nav-icon">⚡</span>
+                    <span>Pretrain Console</span>
+                </button>
+                <button class="nav-item" id="btn-nav-library">
+                    <span class="nav-icon">📚</span>
+                    <span>Library</span>
+                </button>
+                <button class="nav-item" id="btn-nav-research">
+                    <span class="nav-icon">🔬</span>
+                    <span>Deep Research</span>
+                </button>
+            </nav>
+            
+            <div class="system-status-sidebar">
+                <div class="status-item">
+                    <span class="status-dot green pulse"></span>
+                    <span class="status-label">GPU: NVIDIA Blackwell (0)</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-dot green"></span>
+                    <span class="status-label">Model: Rion-125M (Warm)</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-dot blue" id="server-status-dot"></span>
+                    <span class="status-label" id="server-status-text">Server: Connected</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN WINDOW -->
+        <div class="main-window">
+            <!-- VIEW 1: C-SUITE DASHBOARD -->
+            <div id="view-csuite" class="view-tab active">
+                <!-- GROUNDING STRIP (cycle61 P2) -->
+                <section id="grounding-strip" class="glass-panel grounding-strip collapsed">
+                    <div class="grounding-head" id="grounding-toggle">
+                        <span class="grounding-title">🧭 What Rion knows right now</span>
+                        <span class="grounding-chevron">▸</span>
+                    </div>
+                    <div class="grounding-body" id="grounding-body">
+                        <div class="grounding-northstar" id="grounding-northstar"></div>
+                        <div class="grounding-core" id="grounding-core"></div>
+                    </div>
+                </section>
+        <main class="dashboard-grid">
+            <!-- LEFT PANEL: HIRING BOARD -->
+            <section class="panel glass-panel" id="hiring-panel">
+                <div class="panel-header">
+                    <h2>Hiring Board</h2>
+                    <span class="badge blue-badge" id="employee-count">0 profiles</span>
+                </div>
+                <div class="panel-desc">Obsidian-style dynamic skill registry</div>
+                <div class="employee-list" id="employee-list">
+                    <!-- Cards will be populated here by JavaScript -->
+                    <div class="empty-state">No employee cards registered yet. Run a factor/math task to spawn specialists!</div>
+                </div>
+            </section>
+
+            <!-- CENTER PANEL: THE OFFICE DESKS -->
+            <section class="panel glass-panel" id="office-panel">
+                <div class="panel-header">
+                    <h2>Office Desks</h2>
+                    <span class="badge" id="board-state-badge">IDLE</span>
+                </div>
+                <div class="panel-desc">Visual worker process sandbox monitor</div>
+                
+                <div class="desks-grid">
+                    <!-- CEO DESK -->
+                    <div class="desk-card glass-card" id="desk-ceo">
+                        <div class="desk-glow"></div>
+                        <div class="desk-header">
+                            <span class="role-title">CEO (Parent Model)</span>
+                            <span class="desk-status" id="status-ceo">IDLE</span>
+                        </div>
+                        <div class="desk-body">
+                            <div class="desk-label">Orchestrates workflows & validates code</div>
+                            <div class="mini-console" id="console-ceo">CEO stands ready.</div>
+                        </div>
+                    </div>
+
+                    <!-- CIO DESK -->
+                    <div class="desk-card glass-card" id="desk-cio">
+                        <div class="desk-glow"></div>
+                        <div class="desk-header">
+                            <span class="role-title">CIO (Mouth Memory)</span>
+                            <span class="desk-status" id="status-cio">IDLE</span>
+                        </div>
+                        <div class="desk-body">
+                            <div class="desk-label">Digests params & manages compaction</div>
+                            <div class="mini-console" id="console-cio">CIO idle. Ready to retrieve.</div>
+                        </div>
+                    </div>
+
+                    <!-- CTO DESK -->
+                    <div class="desk-card glass-card" id="desk-cto">
+                        <div class="desk-glow"></div>
+                        <div class="desk-header">
+                            <span class="role-title">CTO (Stomach Coder)</span>
+                            <span class="desk-status" id="status-cto">IDLE</span>
+                        </div>
+                        <div class="desk-body">
+                            <div class="desk-label">Generates Python scripts in sandbox</div>
+                            <div class="mini-console" id="console-cto">CTO awaiting specifications.</div>
+                        </div>
+                    </div>
+
+                    <!-- CPO DESK -->
+                    <div class="desk-card glass-card" id="desk-cpo">
+                        <div class="desk-glow"></div>
+                        <div class="desk-header">
+                            <span class="role-title">CPO (Documentation)</span>
+                            <span class="desk-status" id="status-cpo">IDLE</span>
+                        </div>
+                        <div class="desk-body">
+                            <div class="desk-label">Formats deliverables & user notes</div>
+                            <div class="mini-console" id="console-cpo">CPO idle. Ready to write.</div>
+                        </div>
+                    </div>
+
+                    <!-- CRO DESK -->
+                    <div class="desk-card glass-card" id="desk-cro">
+                        <div class="desk-glow"></div>
+                        <div class="desk-header">
+                            <span class="role-title">CRO (Research)</span>
+                            <span class="desk-status" id="status-cro">IDLE</span>
+                        </div>
+                        <div class="desk-body">
+                            <div class="desk-label">Knowledge base & deep research</div>
+                            <div class="mini-console" id="console-cro">CRO idle. Standing by.</div>
+                        </div>
+                    </div>
+
+                    <!-- CFO DESK -->
+                    <div class="desk-card glass-card" id="desk-cfo">
+                        <div class="desk-glow"></div>
+                        <div class="desk-header">
+                            <span class="role-title">CFO (Token Usage)</span>
+                            <span class="desk-status" id="status-cfo">IDLE</span>
+                        </div>
+                        <div class="desk-body">
+                            <div class="desk-label">Output tokens spent per model query</div>
+                            <div class="mini-console" id="console-cfo">No queries yet.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FILE DISPLAY -->
+                <div class="code-sandbox-viewer glass-card">
+                    <div class="viewer-header">
+                        <span class="file-name" id="active-file-name">sandbox_output.py</span>
+                        <span class="file-badge" id="compilation-badge">NO CODE</span>
+                    </div>
+                    <pre class="code-editor"><code id="code-content"># No active code file generated in this session.
+# Run a C-Suite prompt below to watch the CTO write code.</code></pre>
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL: CONTEXT COMPACTION MONITOR -->
+            <section class="panel glass-panel" id="compaction-panel">
+                <div class="panel-header">
+                    <h2>Context Compaction Monitor</h2>
+                    <span class="badge green-badge" id="compaction-ratio">0% savings</span>
+                </div>
+                <div class="panel-desc">Sliding-resolution memory allocation</div>
+
+                <!-- TOKEN GRAPH -->
+                <div class="token-bars-container glass-card">
+                    <div class="bar-header">
+                        <span>Active Context Footprint</span>
+                        <span id="total-tokens">0 / 2048 tokens</span>
+                    </div>
+                    <div class="token-progress-bar">
+                        <div class="progress-segment segment-cold" id="seg-cold" style="width: 0%;"></div>
+                        <div class="progress-segment segment-warm" id="seg-warm" style="width: 0%;"></div>
+                        <div class="progress-segment segment-hot" id="seg-hot" style="width: 0%;"></div>
+                    </div>
+                    <div class="bar-legend">
+                        <span class="legend-item"><span class="legend-color color-cold"></span>Cold Backstory</span>
+                        <span class="legend-item"><span class="legend-color color-warm"></span>Warm Chronicle</span>
+                        <span class="legend-item"><span class="legend-color color-hot"></span>Hot Verbatim</span>
+                    </div>
+                </div>
+
+                <!-- CHRONICLE TEXT TABS -->
+                <div class="chronicle-viewer glass-card">
+                    <div class="tabs-header">
+                        <button class="tab-btn active" data-tab="tab-cold">Cold Backstory</button>
+                        <button class="tab-btn" data-tab="tab-warm">Warm Chronicle</button>
+                        <button class="tab-btn" data-tab="tab-hot">Hot Turns</button>
+                    </div>
+                    <div class="tab-content active" id="tab-cold">
+                        <div class="empty-state">Cold backstory is empty. Content compacts here after multiple turns.</div>
+                    </div>
+                    <div class="tab-content" id="tab-warm">
+                        <div class="empty-state">Warm chronicle is empty.</div>
+                    </div>
+                    <div class="tab-content" id="tab-hot">
+                        <div class="empty-state">No recent hot verbatim turns.</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- BOTTOM PANELS SYSTEM -->
+        <div class="bottom-panels-grid" style="display: grid; grid-template-columns: 1fr; gap: 20px; margin: 1.5rem 2rem;">
+            <!-- RION CHAT PANEL -->
+            <section class="panel glass-panel" id="rion-chat-panel" style="padding: 1.5rem; margin: 0; height: 100%;">
+                <div class="panel-header" style="margin-bottom:0.5rem;">🧠 Rion Chat <span style="font-size:0.75rem;opacity:0.5;margin-left:0.5rem;">retrieval-augmented generation</span></div>
+                <div id="rion-chat-log" style="min-height:160px;max-height:300px;overflow-y:auto;background:rgba(0,0,0,0.25);border-radius:8px;padding:1rem;font-family:monospace;font-size:0.85rem;margin-bottom:0;white-space:pre-wrap;"></div>
+            </section>
+        </div>
+
+        <!-- FOOTER: INTERACTIVE CONSOLE -->
+        <footer class="app-footer glass-panel">
+            <div class="console-log-header">
+                <h3>Execution Terminal Logs</h3>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <!-- MODE SELECTOR PILL -->
+                    <div class="mode-selector" style="display: flex; gap: 4px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 20px; padding: 2px;">
+                        <button type="button" class="mode-btn active" id="mode-btn-csuite" data-mode="csuite" style="background: rgba(255, 255, 255, 0.1); border: none; border-radius: 16px; padding: 4px 12px; color: var(--text-primary); font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.2s;">🚀 C-Suite</button>
+                        <button type="button" class="mode-btn" id="mode-btn-chat" data-mode="chat" style="background: transparent; border: none; border-radius: 16px; padding: 4px 12px; color: var(--text-muted); font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.2s;">💬 Rion Chat</button>
+                    </div>
+                    <button class="clear-btn" id="btn-clear-logs">Clear</button>
+                </div>
+            </div>
+            <div class="terminal-container" id="terminal-container">
+                <div class="terminal-line system-line">[SYSTEM] Control Panel initialized. Ready for instructions.</div>
+            </div>
+            <form class="input-container" id="prompt-form">
+                <input type="text" id="prompt-input" placeholder="Enter task directive for C-Suite (e.g. 'Compute prime factors of 105' or 'Write a function to check prime numbers')..." required autocomplete="off">
+                <button type="submit" class="submit-btn" id="btn-submit">
+                    <span class="btn-text">Execute C-Suite</span>
+                    <span class="btn-spinner hidden"></span>
+                </button>
+                <label id="chat-memory-label" style="display: none; align-items: center; gap: 0.3rem; font-size: 0.8rem; opacity: 0.7; cursor: pointer; white-space: nowrap; margin-left: 8px; color: var(--text-primary);">
+                    <input type="checkbox" id="rion-use-retrieval" checked> Memory
+                </label>
+            </form>
+        </footer>
+            </div> <!-- End of #view-csuite -->
+
+            <!-- VIEW 2: PRETRAINING CONSOLE -->
+            <div id="view-pretrain" class="view-tab hidden">
+                <div class="pretrain-dashboard">
+                    <!-- Active Pretraining Monitor & Control Panel -->
+                    <section class="panel glass-panel" id="pretrain-monitor-panel" style="padding: 1.5rem; margin: 0; display: flex; flex-direction: column;">
+                        <div class="panel-header" style="margin-bottom: 0.8rem;">
+                            <h2 style="font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                                ⚡ Rion-500M Pretrain Routine
+                            </h2>
+                            <span class="badge blue-badge" id="pretrain-status-badge">INACTIVE</span>
+                        </div>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 16px;">
+                            <!-- Stats Grid -->
+                            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; font-size: 13px;">
+                                <div class="glass-card" style="padding: 12px; background: rgba(0,0,0,0.15);">
+                                    <div style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; font-weight: 600;">Current Step</div>
+                                    <div id="pretrain-step-text" style="font-weight: 700; font-family: var(--font-mono); font-size: 16px; margin-top: 4px;">0 / 100,000</div>
+                                    <div id="pt-progress-pct" style="font-size: 11px; color: var(--text-dark); margin-top: 2px;">0.0% Complete</div>
+                                </div>
+                                <div class="glass-card" style="padding: 12px; background: rgba(0,0,0,0.15);">
+                                    <div style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; font-weight: 600;">Throughput</div>
+                                    <div id="pretrain-toks-text" style="font-weight: 700; font-family: var(--font-mono); font-size: 16px; margin-top: 4px;">0 tok/s</div>
+                                    <div id="pt-eta-val" style="font-size: 11px; color: var(--text-dark); margin-top: 2px;">ETA: Unknown</div>
+                                </div>
+                                <div class="glass-card" style="padding: 12px; background: rgba(0,0,0,0.15);">
+                                    <div style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; font-weight: 600;">Loss / PPL</div>
+                                    <div id="pretrain-loss-text" style="font-weight: 700; font-family: var(--font-mono); font-size: 16px; margin-top: 4px;">0.0000 / 0.0</div>
+                                    <div id="pt-val-loss-sub" style="font-size: 11px; color: var(--text-dark); margin-top: 2px;">Val Loss: Unverified</div>
+                                </div>
+                                <div class="glass-card" style="padding: 12px; background: rgba(0,0,0,0.15);">
+                                    <div style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; font-weight: 600;">Active GPU(s)</div>
+                                    <div id="pretrain-gpu-text" style="font-weight: 700; font-size: 13px; margin-top: 6px; text-transform: uppercase; color: var(--accent-cyan);">Blackwell</div>
+                                    <div id="pt-status-sub" style="font-size: 11px; color: var(--text-dark); margin-top: 4px;">Status: INACTIVE</div>
+                                </div>
+                            </div>
+
+                            <!-- Progress Bar -->
+                            <div style="width: 100%;">
+                                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">
+                                    <span>Training Progress</span>
+                                    <span id="pretrain-percent-text">0.0%</span>
+                                </div>
+                                <div style="height: 10px; background: rgba(255,255,255,0.05); border-radius: 5px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05);">
+                                    <div id="pretrain-progress-bar" style="height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan)); transition: width 0.5s ease;"></div>
+                                </div>
+                            </div>
+
+                            <!-- Controls -->
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 20px;">
+                                <!-- GPU Checkboxes -->
+                                <div style="display: flex; gap: 15px; font-size: 12px; align-items: center; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 8px 12px;">
+                                    <span style="color: var(--text-muted); font-weight: 600;">Hardware Allocation:</span>
+                                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--accent-yellow);">
+                                        <input type="checkbox" id="chk-gpu-5070" style="cursor: pointer; accent-color: var(--accent-yellow);">
+                                        <span>RTX 5070 Ti</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--accent-cyan);">
+                                        <input type="checkbox" id="chk-gpu-blackwell" style="cursor: pointer; accent-color: var(--accent-cyan);">
+                                        <span>Blackwell</span>
+                                    </label>
+                                    <label title="Muon optimizer (matrices->Muon, embed/norms->AdamW). Runs fresh in rion-500m-muon, Blackwell only." style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: #c0a7ff; border-left: 1px solid rgba(255,255,255,0.08); padding-left: 12px;">
+                                        <input type="checkbox" id="chk-muon" style="cursor: pointer; accent-color: #c0a7ff;">
+                                        <span>Muon</span>
+                                    </label>
+                                </div>
+
+                                <!-- Action Button -->
+                                <button id="btn-pretrain-action" class="submit-btn" style="padding: 10px 40px; font-size: 13px; height: 38px; min-width: 150px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); color: #fff;">
+                                    Resume
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Main Dashboard Section: Chart and Hyperparameters -->
+                    <div class="pretrain-main-grid">
+                        <!-- Loss History Chart Card -->
+                        <div class="panel glass-panel" id="pretrain-chart-card">
+                            <div class="panel-header">
+                                <h2>Training & Validation Loss History</h2>
+                                <span class="badge blue-badge" id="chart-data-points">0 evaluations</span>
+                            </div>
+                            <div class="panel-desc">Real-time learning curves computed from training logs</div>
+                            <div class="chart-container" style="flex: 1; display: flex; align-items: center; justify-content: center; position: relative; min-height: 250px;">
+                                <!-- SVG Graph -->
+                                <svg id="pretrain-loss-chart" viewBox="0 0 600 300" style="width: 100%; height: 100%; max-height: 300px;">
+                                    <!-- Dynamic contents generated by JS -->
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Hyperparameters Card -->
+                        <div class="panel glass-panel" id="pretrain-hyperparams-card">
+                            <div class="panel-header">
+                                <h2>Model & Pretrain Parameters</h2>
+                            </div>
+                            <div class="panel-desc">Pinned specifications for Rion-500M training runs</div>
+                            <div class="hyperparams-table-container">
+                                <table class="pretrain-table">
+                                    <tbody>
+                                        <tr>
+                                            <td class="param-name">Model Architecture</td>
+                                            <td class="param-val">RionTransformer (Rion-500M)</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="param-name">Context/Sequence Length</td>
+                                            <td class="param-val">1,024 tokens</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="param-name">Vocab Size / Tokenizer</td>
+                                            <td class="param-val">32,000 (v2 Byte-Fallback)</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="param-name">Micro Batch Size</td>
+                                            <td class="param-val">4 (per GPU)</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="param-name">Gradient Accumulation</td>
+                                            <td class="param-val">16 steps (Eff. Batch: 64)</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="param-name">Learning Rate Schedule</td>
+                                            <td class="param-val">2.5e-4 to 2.5e-5 (Cosine, 2k Warmup)</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="param-name">Optimizer Configurations</td>
+                                            <td class="param-val">AdamW (betas=[0.9, 0.95], wd=0.1)</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="param-name">Checkpoint / Eval Intervals</td>
+                                            <td class="param-val">2,500 steps / 500 steps</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Section: Live Logs and Checkpoint browser -->
+                    <div class="pretrain-bottom-grid">
+                        <!-- Live Logs Card -->
+                        <div class="panel glass-panel" id="pretrain-logs-panel" style="display: flex; flex-direction: column;">
+                            <div class="panel-header">
+                                <h2>Live Pretraining Logs</h2>
+                                <span class="badge green-badge" id="live-log-status">ACTIVE POLLING</span>
+                            </div>
+                            <div class="panel-desc">Real-time stdout/stderr from background pretraining child processes</div>
+                            <div class="pretrain-log-viewer" id="pretrain-log-viewer">
+                                <!-- Appends active lines here -->
+                            </div>
+                        </div>
+
+                        <!-- Checkpoint List Card -->
+                        <div class="panel glass-panel" id="pretrain-checkpoints-panel">
+                            <div class="panel-header">
+                                <h2>Checkpoint File Browser</h2>
+                            </div>
+                            <div class="panel-desc">Saved training state snapshots in checkpoints/rion-500m/</div>
+                            <div class="checkpoint-list-container">
+                                <table class="pretrain-table checkpoints-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Checkpoint Filename</th>
+                                            <th>File Size</th>
+                                            <th>Saved Timestamp</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="checkpoint-list-body">
+                                        <!-- Checkpoint rows dynamically loaded here -->
+                                        <tr>
+                                            <td colspan="3" class="empty-table-row">No checkpoints loaded.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div> <!-- End of #view-pretrain -->
+
+            <!-- VIEW 3: LIBRARY EXPLORER -->
+            <div id="view-library" class="view-tab hidden">
+                <div class="library-dashboard">
+                    <!-- Left Panel: Folder/File Navigation -->
+                    <aside class="panel glass-panel library-tree-panel" style="display: flex; flex-direction: column; height: 100%;">
+                        <div class="panel-header" style="margin-bottom: 0.5rem;">
+                            <h2 style="font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                                📚 Vault Library
+                            </h2>
+                        </div>
+                        <div class="panel-desc">Obsidian knowledge vault files</div>
+                        
+                        <!-- Search bar -->
+                        <div style="margin-bottom: 15px; position: relative;">
+                            <input type="text" id="library-search-input" placeholder="Search markdown contents..." autocomplete="off"
+                                style="width: 100%; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--panel-border); border-radius: 8px; padding: 10px 14px; color: inherit; font-size: 13px; outline: none; transition: border var(--transition-speed);">
+                        </div>
+                        
+                        <!-- Tree list -->
+                        <div class="library-tree" id="library-tree-container" style="flex: 1; overflow-y: auto;">
+                            <div class="empty-state">Loading notes...</div>
+                        </div>
+                    </aside>
+                    
+                    <!-- Right Panel: Note Viewer -->
+                    <section class="panel glass-panel library-viewer-panel" style="display: flex; flex-direction: column; height: 100%;">
+                        <div class="panel-header" style="margin-bottom: 0.5rem;">
+                            <h2 id="library-active-file-title" style="font-size: 18px; font-weight: 600;">Select a Note</h2>
+                            <span class="badge blue-badge" id="library-file-path-badge">No File Open</span>
+                            <div class="library-edit-controls">
+                                <button id="library-edit-btn" class="lib-btn" disabled>✏️ Edit</button>
+                                <button id="library-save-btn" class="lib-btn hidden">💾 Save</button>
+                                <button id="library-diff-btn" class="lib-btn hidden">🔍 Diff</button>
+                                <button id="library-cancel-btn" class="lib-btn hidden">Cancel</button>
+                                <span id="library-save-status" class="lib-save-status"></span>
+                            </div>
+                        </div>
+                        <div class="panel-desc" id="library-active-file-desc">Previewing raw markdown structure</div>
+                        <div class="lib-viewtabs">
+                            <button class="lv-tab active" data-lv="note">📄 Note</button>
+                            <button class="lv-tab" data-lv="graph">🕸 Graph</button>
+                            <button class="lv-tab" data-lv="thinking">🧠 Thinking</button>
+                        </div>
+                        
+                        <div id="library-graph" class="library-graph hidden"></div>
+                        <div id="library-thinking" class="library-thinking hidden"></div>
+                        <div class="library-file-content-wrapper glass-card" style="flex: 1; overflow-y: auto; background: rgba(0, 0, 0, 0.15); border: 1px solid var(--card-border); border-radius: 12px; padding: 20px; position: relative;">
+                            <pre id="library-file-content" style="white-space: pre-wrap; font-family: var(--font-sans); line-height: 1.6; font-size: 13.5px; margin: 0; color: var(--text-primary);"></pre>
+                            <textarea id="library-file-editor" class="hidden" spellcheck="false"></textarea>
+                            <div id="library-linked" class="library-linked"></div>
+                        </div>
+                    </section>
+                </div>
+            </div> <!-- End of #view-library -->
+            <div id="view-research" class="view-tab hidden">
+                <div class="research-dash">
+                    <section class="panel glass-panel">
+                        <div class="panel-header">
+                            <h2 style="font-size:18px;font-weight:600;display:flex;align-items:center;gap:8px;">🔬 Deep Research</h2>
+                            <span class="badge blue-badge" id="research-status">idle</span>
+                        </div>
+                        <div class="panel-desc">Multi-pass retrieval over your vault (FAISS) or the live web (SearXNG) with cited findings</div>
+                        <form id="research-form" class="research-form">
+                            <input type="text" id="research-q" placeholder="Ask a research question…" autocomplete="off" required>
+                            <select id="research-source" class="research-source" title="Where to research">
+                                <option value="vault">Vault</option>
+                                <option value="web">Web</option>
+                                <option value="both">Both</option>
+                            </select>
+                            <button type="submit" class="submit-btn" id="research-run"><span class="btn-text">Research</span></button>
+                        </form>
+                        <div class="research-meta" id="research-meta"></div>
+                        <div class="research-actions hidden" id="research-actions">
+                            <button class="lib-btn" id="research-save">💾 Save to vault</button>
+                            <span id="research-save-status" class="lib-save-status"></span>
+                        </div>
+                        <pre id="research-report" class="research-report"></pre>
+                    </section>
+                </div>
+            </div> <!-- End of #view-research -->
+        </div> <!-- End of .main-window -->
+    </div> <!-- End of .app-layout -->
+    <!-- COMMAND PALETTE (cycle61 P5) -->
+    <div id="cmd-palette" class="cmd-palette hidden">
+      <div class="cmd-box glass-panel">
+        <input type="text" id="cmd-search" class="cmd-field" placeholder="Run a command…   (Esc to close)" autocomplete="off">
+        <div id="cmd-list" class="cmd-list"></div>
+        <div id="cmd-run" class="cmd-run hidden">
+          <div class="cmd-run-name" id="cmd-run-name"></div>
+          <input type="text" id="cmd-input" class="cmd-field" placeholder="input… (Enter to run)" autocomplete="off">
+          <div class="cmd-row">
+            <button id="cmd-execute" class="lib-btn">Run</button>
+            <button id="cmd-back" class="lib-btn">Back</button>
+          </div>
+          <div id="cmd-result" class="cmd-result"></div>
+        </div>
+        <div id="cmd-new-form" class="cmd-new hidden">
+          <input type="text" id="cmd-new-name" class="cmd-field" placeholder="name" autocomplete="off">
+          <input type="text" id="cmd-new-desc" class="cmd-field" placeholder="description" autocomplete="off">
+          <select id="cmd-new-action" class="cmd-field"><option value="chat">chat</option><option value="csuite">csuite</option></select>
+          <textarea id="cmd-new-prompt" class="cmd-field cmd-ta" placeholder="prompt template — use {{input}}"></textarea>
+          <div class="cmd-row"><button id="cmd-new-save" class="lib-btn">Save</button><button id="cmd-new-cancel" class="lib-btn">Cancel</button></div>
+          <div id="cmd-new-status" class="cmd-result"></div>
+        </div>
+        <div class="cmd-foot"><span class="cmd-hint">Click or Enter to select</span><button id="cmd-new-btn" class="lib-btn">+ New</button></div>
+      </div>
+    </div>
+    <!-- DIFF REVIEW MODAL (cycle61 P6) -->
+    <div id="diff-modal" class="cmd-palette hidden">
+      <div class="cmd-box glass-panel">
+        <div class="cmd-run-name">Review changes — <span id="diff-path"></span></div>
+        <div id="diff-summary" class="cmd-hint"></div>
+        <pre id="diff-view" class="diff-view"></pre>
+        <div class="cmd-row"><button id="diff-approve" class="lib-btn">✓ Approve &amp; Save</button><button id="diff-close" class="lib-btn">Cancel</button></div>
+        <div id="diff-status" class="cmd-result"></div>
+      </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

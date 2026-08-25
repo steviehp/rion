@@ -1,0 +1,800 @@
+"""
+pretrain_500m.py  --  Pretrain Rion-500M on the v2 memmap corpus.
+
+Differences vs. train_1b.py (which is left untouched):
+  - Data comes from numpy.memmap uint16 bins (zero RAM, futureplans s3)
+    built by cycles/prepare_pretrain_data.py -- no DataLoader; batches are
+    sampled with np.random.randint (no O(N) permutation over 7B positions).
+  - v2 byte_fallback tokenizer (data/tokenizer_v2/tokenizer.model).
+  - Optional --compile flag for torch.compile (WSL2/Triton; futureplans s1).
+
+Defaults: 100k steps x eff. batch 64 x ctx 1024 ~= 6.6B tokens.
+
+Usage:
+  python cycles/prepare_pretrain_data.py                  # first
+  python cycles/pretrain_500m.py                          # fresh run
+  python cycles/pretrain_500m.py --resume checkpoints/rion-500m/step_20000.pt
+  python cycles/pretrain_500m.py --gpu 5070               # pick GPU by name
+  python cycles/pretrain_500m.py --gpu both               # run on both GPUs (Asymmetric DDP)
+"""
+
+import os
+import sys
+import math
+import time
+import json
+import argparse
+
+import builtins
+def print(*args, **kwargs):
+    kwargs.setdefault("flush", True)
+    builtins.print(*args, **kwargs)
+    
+    # If not running in GUI server environment (which redirects stdout),
+    # log to the pretrain.log file so the GUI can poll and display it.
+    if not os.environ.get("RION_GUI_RUNNING"):
+        try:
+            log_dir = "checkpoints/rion-500m"
+            os.makedirs(log_dir, exist_ok=True)
+            log_path = os.path.join(log_dir, "pretrain.log")
+            
+            sep = kwargs.get("sep", " ")
+            end = kwargs.get("end", "\n")
+            text = sep.join(map(str, args)) + end
+            
+            with open(log_path, "a", encoding="utf-8") as f:
+                f.write(text)
+        except Exception:
+            pass
+
+
+# ---------------------------------------------------------------------------
+# GPU selection — must run before `import torch` (same scheme as train_1b.py)
+# ---------------------------------------------------------------------------
+def _select_gpu():
+    import subprocess
+    os.environ.setdefault("CUDA_DEVICE_ORDER", "PCI_BUS_ID")
+    if os.environ.get("CUDA_VISIBLE_DEVICES"):
+        return
+    sel = None
+    for i, a in enumerate(sys.argv):
+        if a == "--gpu" and i + 1 < len(sys.argv):
+            sel = sys.argv[i + 1]
+        elif a.startswith("--gpu="):
+            sel = a.split("=", 1)[1]
+    if sel is None:
+        sel = os.environ.get("RION_GPU", "blackwell")
+        
+    try:
+        out = subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=index,uuid,name", "--format=csv,noheader"],
+            text=True,
+        )
+    except Exception:
+        return
+    gpus = [tuple(p.strip() for p in line.split(",", 2))
+            for line in out.strip().splitlines() if line.strip()]
+            
+    if sel == "both":
+        uuid_5070 = next((u for idx, u, n in gpus if "5070" in n.lower() or "5070" in u), None)
+        uuid_blackwell = next((u for idx, u, n in gpus if "blackwell" in n.lower() or "blackwell" in u or "pro 2000" in n.lower()), None)
+        if uuid_5070 and uuid_blackwell:
+            os.environ["CUDA_VISIBLE_DEVICES"] = f"{uuid_5070},{uuid_blackwell}"
+            print(f"[gpu-select] pinned to both GPUs: 5070 Ti ({uuid_5070}) [Rank 0] and Blackwell ({uuid_blackwell}) [Rank 1]")
+        else:
+            uuids = [u for idx, u, n in gpus]
+            os.environ["CUDA_VISIBLE_DEVICES"] = ",".join(uuids)
+            print(f"[gpu-select] pinned to all visible GPUs: {os.environ['CUDA_VISIBLE_DEVICES']}")
+        return
+
+    if sel.isdigit():
+        chosen = next(((u, n) for idx, u, n in gpus if idx == sel), None)
+    else:
+        chosen = next(((u, n) for idx, u, n in gpus
+                       if sel.lower() in n.lower() or sel == u), None)
+    if chosen is not None:
+        os.environ["CUDA_VISIBLE_DEVICES"] = chosen[0]
+        print(f"[gpu-select] pinned to {chosen[1]}  ({chosen[0]})")
+
+
+if __name__ == "__main__":
+    _select_gpu()
+
+import numpy as np
+import torch
+
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from src.rion_transformer import RionTransformer, RionConfig
+
+# Early-trajectory checkpoints for future Breathe Cycle / rewinding experiments.
+EARLY_T0_CHECKPOINTS = (1000, 2000, 4000)
+
+
+def get_lr(step, warmup, max_steps, max_lr, min_lr):
+    if step < warmup:
+        return max_lr * (step + 1) / warmup
+    if step >= max_steps:
+        return min_lr
+    progress = (step - warmup) / (max_steps - warmup)
+    return min_lr + 0.5 * (max_lr - min_lr) * (1.0 + math.cos(math.pi * progress))
+
+
+# ---------------------------------------------------------------------------
+# Muon optimizer (Keller Jordan, 2024) -- orthogonalize the Nesterov momentum of
+# 2D weight MATRICES via Newton-Schulz; AdamW handles embeddings/norms/biases.
+# Validated in pure-numpy on a gradient-checked mini-RION (cycles/lib/muon_numpy.py).
+# This is the torch port for the real 500M run.  Enable with --optimizer muon.
+# ---------------------------------------------------------------------------
+def _newton_schulz5(G, steps=5, eps=1e-7):
+    a, b, c = 3.4445, -4.7750, 2.0315
+    X = G.bfloat16()
+    X = X / (X.norm() + eps)
+    transpose = G.shape[0] > G.shape[1]
+    if transpose:
+        X = X.t()
+    for _ in range(steps):
+        A = X @ X.t()
+        X = a * X + (b * A + c * (A @ A)) @ X
+    if transpose:
+        X = X.t()
+    return X.to(G.dtype)
+
+
+class Muon(torch.optim.Optimizer):
+    def __init__(self, params, lr=0.02, momentum=0.95, ns_steps=5):
+        super().__init__(params, dict(lr=lr, momentum=momentum, ns_steps=ns_steps))
+
+    @torch.no_grad()
+    def step(self):
+        for group in self.param_groups:
+            lr, mom, ns = group["lr"], group["momentum"], group["ns_steps"]
+            for p in group["params"]:
+                if p.grad is None:
+                    continue
+                st = self.state[p]
+                if "buf" not in st:
+                    st["buf"] = torch.zeros_like(p.grad)
+                buf = st["buf"]
+                buf.mul_(mom).add_(p.grad)
+                g = p.grad.add(buf, alpha=mom)              # Nesterov
+                o = _newton_schulz5(g, ns)
+                scale = max(1.0, p.shape[0] / p.shape[1]) ** 0.5
+                p.add_(o, alpha=-lr * scale)
+
+
+class Optims:
+    """Thin wrapper so the train loop drives one (AdamW) or two (Muon+AdamW)
+    optimizers identically. set_lr applies the cosine schedule: AdamW groups on the
+    max_lr/min_lr track, Muon groups on the muon_lr track."""
+    def __init__(self, opts, kinds):
+        self.opts, self.kinds = opts, kinds
+
+    def zero_grad(self, set_to_none=True):
+        for o in self.opts:
+            o.zero_grad(set_to_none=set_to_none)
+
+    def step(self):
+        for o in self.opts:
+            o.step()
+
+    def set_lr(self, step, args):
+        disp = None
+        for o, kind in zip(self.opts, self.kinds):
+            if kind == "muon":
+                lr = get_lr(step, args.warmup, args.max_steps, args.muon_lr, args.muon_lr * 0.1)
+            else:
+                lr = get_lr(step, args.warmup, args.max_steps, args.max_lr, args.min_lr)
+                disp = lr
+            for g in o.param_groups:
+                g["lr"] = lr
+        return disp if disp is not None else lr
+
+    def state_dict(self):
+        return [o.state_dict() for o in self.opts]
+
+    def load_state_dict(self, sd):
+        if isinstance(sd, dict) and len(self.opts) == 1:   # back-compat: old single-AdamW ckpt
+            self.opts[0].load_state_dict(sd)
+        else:
+            for o, s in zip(self.opts, sd):
+                o.load_state_dict(s)
+
+
+def build_optimizers(model, args):
+    """--optimizer adamw -> single AdamW (unchanged default).
+    --optimizer muon -> 2D hidden matrices to Muon; embedding/norms/biases to AdamW."""
+    if args.optimizer == "adamw":
+        opt = torch.optim.AdamW(model.parameters(), lr=args.max_lr,
+                                betas=(0.9, 0.95), weight_decay=0.1)
+        return Optims([opt], ["adamw"])
+    muon_p, adam_p = [], []
+    for name, p in model.named_parameters():
+        if not p.requires_grad:
+            continue
+        if p.ndim == 2 and "tok_emb" not in name and "lm_head" not in name:
+            muon_p.append(p)
+        else:
+            adam_p.append(p)
+    print(f"[muon] {len(muon_p)} matrices -> Muon(lr={args.muon_lr}) ; "
+          f"{len(adam_p)} other -> AdamW(lr={args.max_lr})")
+    muon = Muon(muon_p, lr=args.muon_lr, momentum=args.muon_momentum)
+    adam = torch.optim.AdamW(adam_p, lr=args.max_lr, betas=(0.9, 0.95), weight_decay=0.1)
+    return Optims([muon, adam], ["muon", "adamw"])
+
+
+def get_batch(mm, batch_size, ctx, device):
+    """Sample a random batch of (x, y) windows from a uint16 memmap."""
+    ix = np.random.randint(0, len(mm) - ctx - 1, size=batch_size, dtype=np.int64)
+    x = np.stack([np.asarray(mm[i: i + ctx], dtype=np.int64) for i in ix])
+    y = np.stack([np.asarray(mm[i + 1: i + ctx + 1], dtype=np.int64) for i in ix])
+    x = torch.from_numpy(x)
+    y = torch.from_numpy(y)
+    if device.type == "cuda":
+        x = x.pin_memory().to(device, non_blocking=True)
+        y = y.pin_memory().to(device, non_blocking=True)
+    return x, y
+
+
+@torch.no_grad()
+def estimate_loss(model, train_mm, val_mm, eval_steps, batch_size, ctx, device, use_amp):
+    model.eval()
+    losses = {}
+    for name, mm in [("train", train_mm), ("val", val_mm)]:
+        total = 0.0
+        for _ in range(eval_steps):
+            x, y = get_batch(mm, batch_size, ctx, device)
+            if use_amp:
+                with torch.amp.autocast(device_type="cuda", dtype=torch.bfloat16):
+                    _, loss = model(x, y)
+            else:
+                _, loss = model(x, y)
+            total += loss.item()
+        losses[name] = total / eval_steps
+    model.train()
+    return losses
+
+
+@torch.no_grad()
+def sample_text(model, sp, device, prompt="Once upon a time", max_new=60):
+    ids = sp.Encode(prompt)
+    x = torch.tensor([ids], dtype=torch.long, device=device)
+    model.eval()
+    out = model.generate(x, max_new_tokens=max_new, temperature=0.8, top_k=50)
+    model.train()
+    return sp.Decode(out[0].tolist())
+
+
+def train_single(args):
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    use_amp = device.type == "cuda"
+    print(f"Device: {device}")
+
+    meta = json.load(open(os.path.join(args.data, "meta.json")))
+    train_mm = np.memmap(os.path.join(args.data, "train.bin"),
+                         dtype=np.uint16, mode="r")
+    val_mm = np.memmap(os.path.join(args.data, "val.bin"),
+                       dtype=np.uint16, mode="r")
+    print(f"Corpus: {len(train_mm):,} train / {len(val_mm):,} val tokens "
+          f"(vocab {meta['vocab_size']})")
+
+    import sentencepiece as spm
+    sp = spm.SentencePieceProcessor()
+    sp.Load(args.tokenizer)
+
+    cfg = RionConfig.rion_500m(
+        vocab_size=meta["vocab_size"],
+        use_gradient_checkpointing=not args.no_checkpoint,
+    )
+    model = RionTransformer(cfg).to(device)
+    params = sum(p.numel() for p in model.parameters())
+    print(f"Rion-500M parameters: {params:,}")
+
+    optimizer = build_optimizers(model, args)
+
+    start_step = 0
+    if args.resume:
+        print(f"Resuming from {args.resume}")
+        ckpt = torch.load(args.resume, map_location=device, weights_only=False)
+        model.load_state_dict(ckpt["model"])
+        if "optimizer" in ckpt:
+            optimizer.load_state_dict(ckpt["optimizer"])
+        start_step = ckpt.get("step", 0)
+
+    raw_model = model
+    if args.compile:
+        print("Compiling model (first step will be slow) ...")
+        model = torch.compile(model)
+
+    os.makedirs(args.out, exist_ok=True)
+    log_path = os.path.join(args.out, "training_log.json")
+    log = json.load(open(log_path)) if os.path.exists(log_path) else \
+        {"steps": [], "train_loss": [], "val_loss": []}
+    
+    # If resuming, truncate log lists to only keep entries up to start_step
+    if args.resume and log.get("steps"):
+        valid_indices = [i for i, step in enumerate(log["steps"]) if step <= start_step]
+        log["steps"] = [log["steps"][i] for i in valid_indices]
+        if "train_loss" in log:
+            log["train_loss"] = [log["train_loss"][i] for i in valid_indices]
+        if "val_loss" in log:
+            log["val_loss"] = [log["val_loss"][i] for i in valid_indices]
+        with open(log_path, "w", encoding="utf-8") as f:
+            json.dump(log, f, indent=2)
+
+    best_val = min(log["val_loss"]) if log["val_loss"] else float("inf")
+
+    ctx = cfg.context_length
+    print(f"Max steps: {args.max_steps:,}")
+
+    # Write initial pretrain_status.json
+    status_path = os.path.join(args.out, "pretrain_status.json")
+    status = {
+        "pid": os.getpid(),
+        "gpu_mode": args.gpu or "blackwell",
+        "step": start_step,
+        "status": "running",
+        "timestamp": time.time(),
+        "tok_s": 0,
+        "loss": 0.0
+    }
+    with open(status_path, "w") as f:
+        json.dump(status, f, indent=2)
+
+    model.train()
+    t0 = time.time()
+    tokens_seen = 0
+
+    for step in range(start_step, args.max_steps):
+        # Check for pause flag file
+        pause_flag_file = os.path.join(args.out, "PAUSE")
+        if os.path.exists(pause_flag_file):
+            print(f"\n[pause] Pause flag detected. Saving checkpoint at step {step}...")
+            torch.save({
+                "model": raw_model.state_dict(),
+                "optimizer": optimizer.state_dict(),
+                "step": step
+            }, os.path.join(args.out, "pause.pt"))
+            print(f"[pause] Checkpoint saved -> pause.pt. Exiting.")
+            try:
+                os.remove(pause_flag_file)
+            except Exception:
+                pass
+            status["status"] = "paused"
+            status["step"] = step
+            status["timestamp"] = time.time()
+            with open(status_path, "w") as f:
+                json.dump(status, f, indent=2)
+            return
+
+        lr = optimizer.set_lr(step, args)
+
+        optimizer.zero_grad(set_to_none=True)
+        accum_loss_t = None
+        for _ in range(args.accum):
+            x, y = get_batch(train_mm, args.batch_size, ctx, device)
+            tokens_seen += x.numel()
+            if use_amp:
+                with torch.amp.autocast(device_type="cuda", dtype=torch.bfloat16):
+                    _, loss = model(x, y)
+            else:
+                _, loss = model(x, y)
+            (loss / args.accum).backward()
+            ld = loss.detach()
+            accum_loss_t = ld if accum_loss_t is None else accum_loss_t + ld
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        optimizer.step()
+
+        if (step + 1) % 10 == 0:
+            accum_loss = (accum_loss_t / args.accum).item()
+            dt = time.time() - t0
+            tps = int(tokens_seen / dt) if dt > 0 else 0
+            print(f"Step {step + 1} | Loss: {accum_loss:.4f} | "
+                  f"PPL: {math.exp(min(accum_loss, 20)):.2f} | "
+                  f"LR: {lr:.2e} | {tps:,} tok/s")
+            
+            # Update status JSON
+            status["step"] = step + 1
+            status["tok_s"] = tps
+            status["loss"] = round(accum_loss, 4)
+            status["timestamp"] = time.time()
+            with open(status_path, "w") as f:
+                json.dump(status, f, indent=2)
+
+        if (step + 1) in EARLY_T0_CHECKPOINTS:
+            torch.save({"model": raw_model.state_dict(),
+                        "optimizer": optimizer.state_dict(),
+                        "step": step + 1},
+                       os.path.join(args.out, f"t0_step_{step + 1}.pt"))
+            print(f"[ckpt] early t0 coordinate saved (step {step + 1})")
+
+        if (step + 1) % args.eval_interval == 0:
+            losses = estimate_loss(model, train_mm, val_mm, args.eval_steps,
+                                   args.batch_size, ctx, device, use_amp)
+            print(f"[eval] step {step + 1} | train {losses['train']:.4f} | "
+                  f"val {losses['val']:.4f} | "
+                  f"val_ppl {math.exp(min(losses['val'], 20)):.2f}")
+            log["steps"].append(step + 1)
+            log["train_loss"].append(losses["train"])
+            log["val_loss"].append(losses["val"])
+            with open(log_path, "w") as f:
+                json.dump(log, f, indent=2)
+            if losses["val"] < best_val:
+                best_val = losses["val"]
+                torch.save({"model": raw_model.state_dict(), "step": step + 1,
+                            "val_loss": losses["val"]},
+                           os.path.join(args.out, "best.pt"))
+                print(f"[ckpt] new best (val {losses['val']:.4f}) -> best.pt")
+
+        if (step + 1) % args.ckpt_interval == 0:
+            torch.save({"model": raw_model.state_dict(),
+                        "optimizer": optimizer.state_dict(),
+                        "step": step + 1},
+                       os.path.join(args.out, f"step_{step + 1}.pt"))
+
+        if (step + 1) % args.gen_interval == 0:
+            print(f"[sample] {sample_text(model, sp, device)!r}")
+
+    torch.save({"model": raw_model.state_dict(), "step": args.max_steps},
+               os.path.join(args.out, "final.pt"))
+    print(f"\nDone. Best val loss: {best_val:.4f}. Checkpoints in {args.out}/")
+    status["status"] = "completed"
+    status["step"] = args.max_steps
+    status["timestamp"] = time.time()
+    with open(status_path, "w") as f:
+        json.dump(status, f, indent=2)
+
+
+def train_ddp(rank, world_size, args):
+    if os.environ.get("RION_GUI_RUNNING"):
+        log_path = os.path.join(args.out, "pretrain.log")
+        sys.stdout = open(log_path, "a", encoding="utf-8", buffering=1)
+        sys.stderr = sys.stdout
+
+    os.environ["MASTER_ADDR"] = "127.0.0.1"
+    os.environ["MASTER_PORT"] = "29571"
+    os.environ["GLOO_SOCKET_IFNAME"] = "Loopback Pseudo-Interface 1"
+    os.environ["TP_SOCKET_IFNAME"] = "Loopback Pseudo-Interface 1"
+    
+    import torch.distributed as dist
+    dist.init_process_group("gloo", init_method="tcp://127.0.0.1:29571", rank=rank, world_size=world_size)
+    
+    device = torch.device(f"cuda:{rank}")
+    torch.cuda.set_device(device)
+    use_amp = True
+    
+    meta = json.load(open(os.path.join(args.data, "meta.json")))
+    train_mm = np.memmap(os.path.join(args.data, "train.bin"),
+                         dtype=np.uint16, mode="r")
+    val_mm = np.memmap(os.path.join(args.data, "val.bin"),
+                       dtype=np.uint16, mode="r")
+    
+    np.random.seed(42 + rank)
+    
+    import sentencepiece as spm
+    sp = spm.SentencePieceProcessor()
+    sp.Load(args.tokenizer)
+
+    cfg = RionConfig.rion_500m(
+        vocab_size=meta["vocab_size"],
+        use_gradient_checkpointing=not args.no_checkpoint,
+    )
+    model = RionTransformer(cfg).to(device)
+    
+    with torch.no_grad():
+        for p in model.parameters():
+            p_cpu = p.cpu()
+            dist.broadcast(p_cpu, src=0)
+            p.copy_(p_cpu)
+            
+    optimizer = torch.optim.AdamW(model.parameters(), lr=args.max_lr,
+                                  betas=(0.9, 0.95), weight_decay=0.1)
+
+    start_step = 0
+    if args.resume:
+        if rank == 0:
+            print(f"Resuming from {args.resume}")
+        ckpt = torch.load(args.resume, map_location=device, weights_only=False)
+        model.load_state_dict(ckpt["model"])
+        if "optimizer" in ckpt:
+            optimizer.load_state_dict(ckpt["optimizer"])
+        start_step = ckpt.get("step", 0)
+
+    with torch.no_grad():
+        for p in model.parameters():
+            p_cpu = p.cpu()
+            dist.broadcast(p_cpu, src=0)
+            p.copy_(p_cpu)
+
+    raw_model = model
+    if args.compile:
+        if rank == 0:
+            print("Compiling model (first step will be slow) ...")
+        model = torch.compile(model)
+
+    os.makedirs(args.out, exist_ok=True)
+    log_path = os.path.join(args.out, "training_log.json")
+    
+    if rank == 0:
+        log = json.load(open(log_path)) if os.path.exists(log_path) else \
+            {"steps": [], "train_loss": [], "val_loss": []}
+        
+        # If resuming, truncate log lists to only keep entries up to start_step
+        if args.resume and log.get("steps"):
+            valid_indices = [i for i, step in enumerate(log["steps"]) if step <= start_step]
+            log["steps"] = [log["steps"][i] for i in valid_indices]
+            if "train_loss" in log:
+                log["train_loss"] = [log["train_loss"][i] for i in valid_indices]
+            if "val_loss" in log:
+                log["val_loss"] = [log["val_loss"][i] for i in valid_indices]
+            with open(log_path, "w", encoding="utf-8") as f:
+                json.dump(log, f, indent=2)
+
+        best_val = min(log["val_loss"]) if log["val_loss"] else float("inf")
+    else:
+        best_val = float("inf")
+
+    ctx = cfg.context_length
+    if rank == 0:
+        print(f"Max steps: {args.max_steps:,}")
+        
+    status_path = os.path.join(args.out, "pretrain_status.json")
+
+    total_accum = args.accum
+    if rank == 0:
+        local_accum = max(1, round(total_accum * 11 / 16))
+    else:
+        local_accum = max(1, total_accum - max(1, round(total_accum * 11 / 16)))
+
+    model.train()
+    t0 = time.time()
+    tokens_seen = 0
+
+    for step in range(start_step, args.max_steps):
+        # Check for pause flag file on rank 0 and broadcast to all ranks to prevent deadlock
+        pause_tensor = torch.tensor([0], dtype=torch.int, device="cpu")
+        if rank == 0:
+            pause_flag_file = os.path.join(args.out, "PAUSE")
+            if os.path.exists(pause_flag_file):
+                pause_tensor[0] = 1
+        dist.broadcast(pause_tensor, src=0)
+
+        if pause_tensor[0] == 1:
+            if rank == 0:
+                pause_flag_file = os.path.join(args.out, "PAUSE")
+                print(f"\n[pause] Pause flag detected. Saving checkpoint at step {step}...")
+                torch.save({
+                    "model": raw_model.state_dict(),
+                    "optimizer": optimizer.state_dict(),
+                    "step": step
+                }, os.path.join(args.out, "pause.pt"))
+                print(f"[pause] Checkpoint saved -> pause.pt. Exiting.")
+                try:
+                    os.remove(pause_flag_file)
+                except Exception:
+                    pass
+                with open(status_path, "r") as f:
+                    status = json.load(f)
+                status["status"] = "paused"
+                status["step"] = step
+                status["timestamp"] = time.time()
+                with open(status_path, "w") as f:
+                    json.dump(status, f, indent=2)
+            dist.barrier()
+            dist.destroy_process_group()
+            return
+
+        lr = get_lr(step, args.warmup, args.max_steps, args.max_lr, args.min_lr)
+        for g in optimizer.param_groups:
+            g["lr"] = lr
+
+        optimizer.zero_grad(set_to_none=True)
+        accum_loss_t = None
+        for _ in range(local_accum):
+            x, y = get_batch(train_mm, args.batch_size, ctx, device)
+            tokens_seen += x.numel()
+            if use_amp:
+                with torch.amp.autocast(device_type="cuda", dtype=torch.bfloat16):
+                    _, loss = model(x, y)
+            else:
+                _, loss = model(x, y)
+            (loss / total_accum).backward()
+            ld = loss.detach()
+            accum_loss_t = ld if accum_loss_t is None else accum_loss_t + ld
+
+        # Synchronize gradients via CPU Gloo using a flat tensor (much faster)
+        with torch.no_grad():
+            grads = [p.grad for p in model.parameters() if p.grad is not None]
+            if grads:
+                # Concatenate all gradients into a single flat tensor on GPU
+                flat_grad_gpu = torch.cat([g.flatten() for g in grads])
+                # Copy to CPU (Gloo on Windows requires CPU tensors)
+                flat_grad_cpu = flat_grad_gpu.cpu()
+                # All-reduce SUM
+                dist.all_reduce(flat_grad_cpu, op=dist.ReduceOp.SUM)
+                # Copy back to GPU
+                flat_grad_gpu.copy_(flat_grad_cpu, non_blocking=True)
+                # Unpack flat tensor back into original gradients
+                offset = 0
+                for g in grads:
+                    numel = g.numel()
+                    g.copy_(flat_grad_gpu[offset:offset+numel].view_as(g), non_blocking=True)
+                    offset += numel
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        optimizer.step()
+
+        if (step + 1) % 10 == 0:
+            loss_cpu = torch.tensor([accum_loss_t.item()], device="cpu")
+            dist.all_reduce(loss_cpu, op=dist.ReduceOp.SUM)
+            accum_loss = loss_cpu.item() / total_accum
+            
+            tokens_cpu = torch.tensor([float(tokens_seen)], device="cpu")
+            dist.all_reduce(tokens_cpu, op=dist.ReduceOp.SUM)
+            global_tokens_seen = int(tokens_cpu.item())
+            
+            dt = time.time() - t0
+            tps = int(global_tokens_seen / dt) if dt > 0 else 0
+            
+            if rank == 0:
+                print(f"Step {step + 1} | Loss: {accum_loss:.4f} | "
+                      f"PPL: {math.exp(min(accum_loss, 20)):.2f} | "
+                      f"LR: {lr:.2e} | {tps:,} tok/s")
+                
+                with open(status_path, "r") as f:
+                    status = json.load(f)
+                status["step"] = step + 1
+                status["tok_s"] = tps
+                status["loss"] = round(accum_loss, 4)
+                status["timestamp"] = time.time()
+                with open(status_path, "w") as f:
+                    json.dump(status, f, indent=2)
+
+        if (step + 1) in EARLY_T0_CHECKPOINTS:
+            if rank == 0:
+                torch.save({"model": raw_model.state_dict(),
+                            "optimizer": optimizer.state_dict(),
+                            "step": step + 1},
+                           os.path.join(args.out, f"t0_step_{step + 1}.pt"))
+                print(f"[ckpt] early t0 coordinate saved (step {step + 1})")
+
+        if (step + 1) % args.eval_interval == 0:
+            losses = estimate_loss(model, train_mm, val_mm, args.eval_steps,
+                                   args.batch_size, ctx, device, use_amp)
+            train_loss_t = torch.tensor([losses["train"]], device="cpu")
+            val_loss_t = torch.tensor([losses["val"]], device="cpu")
+            dist.all_reduce(train_loss_t, op=dist.ReduceOp.SUM)
+            dist.all_reduce(val_loss_t, op=dist.ReduceOp.SUM)
+            
+            mean_train_loss = train_loss_t.item() / world_size
+            mean_val_loss = val_loss_t.item() / world_size
+            
+            if rank == 0:
+                print(f"[eval] step {step + 1} | train {mean_train_loss:.4f} | "
+                      f"val {mean_val_loss:.4f} | "
+                      f"val_ppl {math.exp(min(mean_val_loss, 20)):.2f}")
+                log["steps"].append(step + 1)
+                log["train_loss"].append(mean_train_loss)
+                log["val_loss"].append(mean_val_loss)
+                with open(log_path, "w") as f:
+                    json.dump(log, f, indent=2)
+                if mean_val_loss < best_val:
+                    best_val = mean_val_loss
+                    torch.save({"model": raw_model.state_dict(), "step": step + 1,
+                                "val_loss": mean_val_loss},
+                               os.path.join(args.out, "best.pt"))
+                    print(f"[ckpt] new best (val {mean_val_loss:.4f}) -> best.pt")
+
+        if (step + 1) % args.ckpt_interval == 0:
+            if rank == 0:
+                torch.save({"model": raw_model.state_dict(),
+                            "optimizer": optimizer.state_dict(),
+                            "step": step + 1},
+                           os.path.join(args.out, f"step_{step + 1}.pt"))
+
+        if (step + 1) % args.gen_interval == 0:
+            if rank == 0:
+                print(f"[sample] {sample_text(model, sp, device)!r}")
+
+    if rank == 0:
+        torch.save({"model": raw_model.state_dict(), "step": args.max_steps},
+                   os.path.join(args.out, "final.pt"))
+        print(f"\nDone. Best val loss: {best_val:.4f}. Checkpoints in {args.out}/")
+        
+        with open(status_path, "r") as f:
+            status = json.load(f)
+        status["status"] = "completed"
+        status["step"] = args.max_steps
+        status["timestamp"] = time.time()
+        with open(status_path, "w") as f:
+            json.dump(status, f, indent=2)
+            
+    dist.barrier()
+    dist.destroy_process_group()
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Pretrain Rion-500M (memmap corpus)")
+    parser.add_argument("--data", default="data/pretrain_v2")
+    parser.add_argument("--tokenizer", default="data/tokenizer_v2/tokenizer.model")
+    parser.add_argument("--out", default="checkpoints/rion-500m")
+    parser.add_argument("--max-steps", type=int, default=100000)
+    parser.add_argument("--batch-size", type=int, default=4)
+    parser.add_argument("--accum", type=int, default=16)
+    parser.add_argument("--max-lr", type=float, default=2.5e-4)
+    parser.add_argument("--min-lr", type=float, default=2.5e-5)
+    parser.add_argument("--warmup", type=int, default=2000)
+    parser.add_argument("--eval-interval", type=int, default=500)
+    parser.add_argument("--eval-steps", type=int, default=40)
+    parser.add_argument("--ckpt-interval", type=int, default=2500)
+    parser.add_argument("--gen-interval", type=int, default=2500)
+    parser.add_argument("--resume", type=str, default=None)
+    parser.add_argument("--compile", action="store_true",
+                        help="torch.compile (WSL2/Triton required on Windows)")
+    parser.add_argument("--no-checkpoint", action="store_true",
+                        help="disable gradient checkpointing (~30 percent faster "
+                             "if activations fit in VRAM)")
+    parser.add_argument("--gpu", type=str, default=None, help="(consumed pre-torch)")
+    parser.add_argument("--optimizer", choices=["adamw", "muon"], default="adamw",
+                        help="adamw (default) or muon (2D matrices->Muon, embed/norms->AdamW)")
+    parser.add_argument("--muon-lr", type=float, default=0.02,
+                        help="Muon learning rate for weight matrices (sanity-check vs AdamW early loss)")
+    parser.add_argument("--muon-momentum", type=float, default=0.95)
+    args = parser.parse_args()
+
+    # Determine start step to write initial status accurately
+    start_step = 0
+    if args.resume:
+        try:
+            ckpt = torch.load(args.resume, map_location="cpu", weights_only=False)
+            start_step = ckpt.get("step", 0)
+        except Exception:
+            pass
+
+    is_ddp = False
+    sel = args.gpu
+    if sel is None:
+        sel = os.environ.get("RION_GPU", "blackwell")
+    if sel == "both":
+        is_ddp = True
+        if args.optimizer == "muon":
+            raise SystemExit("[muon] DDP/both-GPU path not wired yet -- "
+                             "run single-GPU, e.g. --gpu blackwell or --gpu 5070")
+
+    os.makedirs(args.out, exist_ok=True)
+    status_path = os.path.join(args.out, "pretrain_status.json")
+
+    # Clear the old log file on fresh runs (if not resuming) and not run under GUI redirection
+    if not args.resume and not os.environ.get("RION_GUI_RUNNING"):
+        log_path = os.path.join(args.out, "pretrain.log")
+        if os.path.exists(log_path):
+            try:
+                os.remove(log_path)
+            except Exception:
+                pass
+
+    # Update state file prior to starting process
+    status = {
+        "pid": os.getpid(),
+        "gpu_mode": "both" if is_ddp else sel,
+        "step": start_step,
+        "status": "running",
+        "timestamp": time.time(),
+        "tok_s": 0,
+        "loss": 0.0
+    }
+    with open(status_path, "w") as f:
+        json.dump(status, f, indent=2)
+
+    if is_ddp:
+        import torch.multiprocessing as mp
+        print("Launching Asymmetric DDP pretraining on both GPUs...")
+        try:
+            mp.set_start_method("spawn", force=True)
+        except RuntimeError:
+            pass
+        mp.spawn(train_ddp, args=(2, args), nprocs=2, join=True)
+    else:
+        train_single(args)
+
+
+if __name__ == "__main__":
+    main()

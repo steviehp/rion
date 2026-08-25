@@ -1,0 +1,7 @@
+{"turn": 1, "q": "what do you know about ford", "answer": "Ford Motor Company was founded by Henry Ford, and is headquartered in Dearborn, Michigan, USA. An American automaker that pioneered assembly-line production. It is best known for the Model T, Mustang, and F-150.", "route": "rag"}
+{"turn": 2, "q": "how about a ferrari", "answer": "Ferrari was founded in 1947 by Enzo Ferrari, and is headquartered in Maranello, Italy. An Italian maker of high-performance sports cars. It is best known for luxury sports cars and Formula 1 racing.", "route": "rag"}
+{"turn": 3, "q": "when was it founded", "answer": "Ferrari was founded in 1947.", "route": "rag"}
+{"turn": 4, "q": "what is it known for", "answer": "Ferrari was founded in 1947.", "route": "rag"}
+{"turn": 5, "q": "which was founded first, Adidas or Audi?", "answer": "Adidas was founded by Adi Sapochnik.", "route": "rag"}
+{"turn": 6, "q": "what do you know about ferrari", "answer": "Ferrari was founded by Enzo Ferrari, and is headquartered in Maranello, Italy. An Italian maker of high-performance sports cars.", "route": "rag"}
+{"turn": 7, "q": "what do you know about mclauren", "answer": "Ferrari was founded by Enzo Ferrari, and is headquartered in Maranello, Italy.", "route": "rag"}

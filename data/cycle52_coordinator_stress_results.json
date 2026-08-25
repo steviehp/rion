@@ -1,0 +1,38 @@
+{
+  "4agents|ceo_routed": {
+    "makespan_s": 0.584,
+    "ceo_busy_s": 0.48,
+    "ceo_busy_frac": 0.822,
+    "mean_unlock_delay_s": 0.0707
+  },
+  "4agents|blackboard": {
+    "makespan_s": 0.267,
+    "ceo_busy_s": 0.04,
+    "ceo_busy_frac": 0.15,
+    "mean_unlock_delay_s": 0.0
+  },
+  "8agents|ceo_routed": {
+    "makespan_s": 1.019,
+    "ceo_busy_s": 0.96,
+    "ceo_busy_frac": 0.942,
+    "mean_unlock_delay_s": 0.1959
+  },
+  "8agents|blackboard": {
+    "makespan_s": 0.292,
+    "ceo_busy_s": 0.04,
+    "ceo_busy_frac": 0.137,
+    "mean_unlock_delay_s": 0.0
+  },
+  "12agents|ceo_routed": {
+    "makespan_s": 1.503,
+    "ceo_busy_s": 1.44,
+    "ceo_busy_frac": 0.958,
+    "mean_unlock_delay_s": 0.3116
+  },
+  "12agents|blackboard": {
+    "makespan_s": 0.296,
+    "ceo_busy_s": 0.04,
+    "ceo_busy_frac": 0.135,
+    "mean_unlock_delay_s": 0.0
+  }
+}

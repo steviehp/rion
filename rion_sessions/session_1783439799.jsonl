@@ -1,0 +1,4 @@
+{"turn": 1, "q": "what do you know about ford", "answer": "Ford Motor Company was founded in 1903 by Henry Ford, and is headquartered in Dearborn, Michigan, USA. An American automaker that pioneered assembly-line production. It is best known for the Model T, Mustang, and F-150.", "route": "rag"}
+{"turn": 2, "q": "how about a ferrari", "answer": "The user is asking about a Ferrari. I should describe a Ferrari from the notes.", "route": "rag"}
+{"turn": 3, "q": "when was it founded", "answer": "Ferrari was founded in 1947.", "route": "rag"}
+{"turn": 4, "q": "what is it known for", "answer": "The user is asking about a Ferrari. I should describe a Ferrari from the notes.", "route": "rag"}

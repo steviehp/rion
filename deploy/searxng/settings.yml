@@ -1,0 +1,15 @@
+# Minimal SearXNG override for RION deep research.
+# Inherits all upstream defaults, then enables the JSON API (off by default)
+# and relaxes the bot limiter so the research server can query it.
+use_default_settings: true
+
+server:
+  # Replace with a random value: `openssl rand -hex 32`
+  secret_key: "CHANGE_ME_run_openssl_rand_hex_32"
+  limiter: false
+  image_proxy: true
+
+search:
+  formats:
+    - html
+    - json

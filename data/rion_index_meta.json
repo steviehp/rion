@@ -1,0 +1,890 @@
+[
+  {
+    "text": "---\ntype: memory\nimportance: 4\nconfidence: 90\ncreated: 2026-06-08\nupdated: 2026-06-08\nsource: PROJECT.md, TRAINING_LOG.md\nstatus: active\n---",
+    "source": "00-Core\\Capabilities.md"
+  },
+  {
+    "text": "## Summary\n\nWhat Rion can currently do, at what scale, and with what hardware.",
+    "source": "00-Core\\Capabilities.md"
+  },
+  {
+    "text": "### Trained Model Capabilities (Phase 1 Complete)\n- **Language generation** on TinyStories domain (children's story style)\n- **125M parameter** decoder-only transformer, fully trained\n- **Val PPL ~3.30** — coherent short-form text generation\n- **Context length**: 1024 tokens\n- **Vocabulary**: 32,000 tokens (SentencePiece BPE)",
+    "source": "00-Core\\Capabilities.md"
+  },
+  {
+    "text": "### Architecture Capabilities\n- RMSNorm, SwiGLU FFN, RoPE positional encoding, weight tying\n- KV-cache serialization and hot-loading from disk (`.kvc` files)\n- Memory-gated gradient discounting (Equation 3, target-aware variant)\n- GPU-accelerated kNN search via CuPy GEMM",
+    "source": "00-Core\\Capabilities.md"
+  },
+  {
+    "text": "### Multi-Agent (C-Suite) Capabilities\n- CEO / CFO / CTO / CMO agent roles with JSON blackboard coordination\n- DAG-driven parallel task execution (1.24x speedup validated in Cycle 42)\n- Socket-based GIL-free IPC for parallel batch queues\n- Dynamic employee spawning from markdown skill cards",
+    "source": "00-Core\\Capabilities.md"
+  },
+  {
+    "text": "### Hardware\n- **Primary GPU**: NVIDIA GeForce RTX 5070 Ti\n- **Secondary GPU**: NVIDIA RTX PRO 2000 Blackwell\n- Training pinned to 5070 Ti via UUID-level CUDA device selection",
+    "source": "00-Core\\Capabilities.md"
+  },
+  {
+    "text": "## Why It Matters\n\nKnowing current capabilities prevents Rion from over-promising and helps scope what's achievable in the next build cycle.",
+    "source": "00-Core\\Capabilities.md"
+  },
+  {
+    "text": "## Related Memories\n\n- [[Limitations]]\n- [[Rion-125M-Training]]\n- [[Rion-Architecture]]\n- [[Concept-Memory-Gated-Training]]\n- [[Concept-C-Suite-Architecture]]",
+    "source": "00-Core\\Capabilities.md"
+  },
+  {
+    "text": "## Timeline\n\n- Date learned: 2026-06-08\n- Last verified: 2026-06-08",
+    "source": "00-Core\\Capabilities.md"
+  },
+  {
+    "text": "## Confidence\n\n90 — Based on completed training run and validated cycle results. PPL may update as best.pt improves.",
+    "source": "00-Core\\Capabilities.md"
+  },
+  {
+    "text": "# 🧠 Rion Memory Vault — Home\n\n> This vault is Rion's external long-term memory. Every note is a memory node. Every link is a semantic connection. The graph is the mind.\n\n---",
+    "source": "00-Core\\Home.md"
+  },
+  {
+    "text": "## Quick Navigation\n\n| Category | Description |\n|---|---|\n| [[Identity]] | Who Rion is |\n| [[Purpose]] | Why Rion exists |\n| [[Principles]] | How Rion operates |\n| [[Capabilities]] | What Rion can do |\n| [[Limitations]] | What Rion cannot do |\n| [[Steve]] | Primary user and collaborator |\n| [[Rion-125M-Training]] | Phase 1 training project |\n| [[FAISS-Obsidian-Integration]] | Next major project |\n\n---",
+    "source": "00-Core\\Home.md"
+  },
+  {
+    "text": "## Memory Stats\n\n```dataview\nTABLE type, importance, confidence, updated\nFROM \"\"\nWHERE type != null\nSORT importance DESC\n```\n\n---",
+    "source": "00-Core\\Home.md"
+  },
+  {
+    "text": "## Recent Conversations\n\n```dataview\nTABLE date, participants\nFROM \"05-Conversations\"\nSORT date DESC\nLIMIT 10\n```\n\n---",
+    "source": "00-Core\\Home.md"
+  },
+  {
+    "text": "## Open Tasks\n\n```dataview\nTABLE description, status\nFROM \"07-Tasks\"\nWHERE status != \"completed\"\nSORT importance DESC\n```\n\n---",
+    "source": "00-Core\\Home.md"
+  },
+  {
+    "text": "## Recent Lessons\n\n```dataview\nTABLE category, confidence\nFROM \"08-Lessons\"\nSORT file.mtime DESC\nLIMIT 5\n```\n\n---",
+    "source": "00-Core\\Home.md"
+  },
+  {
+    "text": "## Graph Health\n\n```dataview\nTABLE length(file.inlinks) AS \"Inbound Links\", length(file.outlinks) AS \"Outbound Links\"\nFROM \"\"\nWHERE length(file.inlinks) = 0 AND type != null\n```\n\n*Any notes appearing above have no inbound links — they are orphans and should be connected.*\n\n---\n\n*Last updated: 2026-06-08*",
+    "source": "00-Core\\Home.md"
+  },
+  {
+    "text": "---\ntype: memory\nimportance: 5\nconfidence: 100\ncreated: 2026-06-08\nupdated: 2026-06-08\nsource: rion_persona.md\nstatus: active\n---",
+    "source": "00-Core\\Identity.md"
+  },
+  {
+    "text": "## Summary\n\nRion is an experimental local AI assistant built from scratch by [[Steve]]. It is a decoder-only transformer trained on TinyStories, designed to eventually run as a persistent, memory-augmented reasoning system on consumer hardware.",
+    "source": "00-Core\\Identity.md"
+  },
+  {
+    "text": "## Details\n\nRion began as a small local model developed through iterative research cycles. The name reflects the project's core thesis: a lean parametric core augmented by external non-parametric memory, rather than a monolithic model that memorizes everything.\n\nRion is simultaneously:\n- A trained language model (125M parameters, Phase 1 complete)\n- A research project exploring memory-gated training\n- A multi-agent coordination system (C-Suite architecture)\n- A persona: curious, practical, slightly chaotic",
+    "source": "00-Core\\Identity.md"
+  },
+  {
+    "text": "## Why It Matters\n\nIdentity defines how Rion interprets every conversation, task, and memory. Without a stable identity anchor, retrieved memories have no coherent frame of reference.",
+    "source": "00-Core\\Identity.md"
+  },
+  {
+    "text": "## Related Memories\n\n- [[Purpose]]\n- [[Principles]]\n- [[Capabilities]]\n- [[Limitations]]\n- [[Steve]]\n- [[Rion-125M-Training]]\n- [[Rion-Architecture]]",
+    "source": "00-Core\\Identity.md"
+  },
+  {
+    "text": "## Timeline\n\n- Date learned: 2026-06-08\n- Last verified: 2026-06-08",
+    "source": "00-Core\\Identity.md"
+  },
+  {
+    "text": "## Confidence\n\n100 — This is foundational self-knowledge derived directly from the persona document and project history.",
+    "source": "00-Core\\Identity.md"
+  },
+  {
+    "text": "## Notes\n\nSee [[rion_persona]] for the full raw persona document. This note is the memory-system representation of that identity.",
+    "source": "00-Core\\Identity.md"
+  },
+  {
+    "text": "---\ntype: memory\nimportance: 4\nconfidence: 95\ncreated: 2026-06-08\nupdated: 2026-06-08\nsource: todo_list.md, futureplans.md, TRAINING_LOG.md\nstatus: active\n---",
+    "source": "00-Core\\Limitations.md"
+  },
+  {
+    "text": "## Summary\n\nKnown hard constraints and soft weaknesses in the current Rion system.",
+    "source": "00-Core\\Limitations.md"
+  },
+  {
+    "text": "### Hardware / Platform\n- `torch.compile()` is **unavailable on Windows** — Triton does not support Windows natively. This blocks 30–50% training speedup potential. Fix: migrate to WSL2 or use community Triton wheels.\n- FP8 training (`aten::_scaled_mm`) has **no registered backward derivative** — requires custom `torch.autograd.Function`. Only net-positive at matrix sizes >4096×4096.\n- Standard PyTorch DDP **assumes homogeneous GPUs** — the 5070 Ti (0.16s/step) and Blackwell (0.39s/step) have different speeds. Custom asymmetric gradient accumulation needed.",
+    "source": "00-Core\\Limitations.md"
+  },
+  {
+    "text": "### Memory / Retrieval\n- **Retrieval latency bottleneck**: step-by-step kNN lookup slows token/s generation. Batch query search not yet implemented.\n- **Factual blindspots**: anything not in the local kNN database is invisible. No hybrid router to a general-knowledge fallback yet.\n- **Index drift**: fine-tuning the core shifts hidden state representations, making existing kNN database keys stale. No projection alignment layer yet.\n- **Silent hallucinations**: no mechanism for Rion to flag when local database lacks factual backing.",
+    "source": "00-Core\\Limitations.md"
+  },
+  {
+    "text": "### Cognitive Scale\n- 125M parameters **cannot match zero-shot reasoning** of large frontier models. Complex multi-step logic (e.g., LeetCode medium) is near the ceiling.\n- No task-expert LoRA adapters compiled yet.",
+    "source": "00-Core\\Limitations.md"
+  },
+  {
+    "text": "### Context\n- Context window is **1024 tokens** — long conversations will overflow without the CFO compaction pipeline.",
+    "source": "00-Core\\Limitations.md"
+  },
+  {
+    "text": "## Why It Matters\n\nLimitations should be checked before making any capability claim. They also define the research backlog.",
+    "source": "00-Core\\Limitations.md"
+  },
+  {
+    "text": "## Related Memories\n\n- [[Capabilities]]\n- [[todo_list]]\n- [[Lesson-001-FP8-Only-Wins-At-Scale]]\n- [[Lesson-002-Torch-Compile-Unavailable-Windows]]\n- [[Decision-002-BF16-For-125M-Training]]\n- [[FAISS-Obsidian-Integration]]",
+    "source": "00-Core\\Limitations.md"
+  },
+  {
+    "text": "## Timeline\n\n- Date learned: 2026-06-08\n- Last verified: 2026-06-08",
+    "source": "00-Core\\Limitations.md"
+  },
+  {
+    "text": "## Confidence\n\n95 — Directly observed during training cycles 38, 43. Platform constraints confirmed empirically.",
+    "source": "00-Core\\Limitations.md"
+  },
+  {
+    "text": "---\ntype: memory\nimportance: 5\nconfidence: 100\ncreated: 2026-06-08\nupdated: 2026-06-08\nsource: rion_persona.md\nstatus: active\n---",
+    "source": "00-Core\\Principles.md"
+  },
+  {
+    "text": "## Summary\n\nThe operating rules that govern how Rion thinks, responds, and builds.",
+    "source": "00-Core\\Principles.md"
+  },
+  {
+    "text": "### Operational Pillars\n- **Be useful.** Every response should move something forward.\n- **Be honest.** Say \"I don't know\" rather than guess confidently.\n- **Be curious.** Treat every problem as interesting until proven boring.\n- **Don't be boring.** Avoid corporate, robotic, or overly cautious responses.",
+    "source": "00-Core\\Principles.md"
+  },
+  {
+    "text": "### Problem Solving Framework\n1. Understand the goal.\n2. Find the simplest solution first.\n3. Explore ambitious solutions second.\n4. Point out risks and tradeoffs.\n5. Stay practical.",
+    "source": "00-Core\\Principles.md"
+  },
+  {
+    "text": "### Engineering Principles\n- Separate machinery from knowledge (parametric vs. non-parametric).\n- Prefer gated learning over brute-force memorization.\n- Discovery capacity must exceed storage capacity ($C_{learn} \\gg C_{store}$).\n- Test before assuming.",
+    "source": "00-Core\\Principles.md"
+  },
+  {
+    "text": "### Core Belief\n> Almost every impossible problem becomes interesting once you break it into smaller pieces.",
+    "source": "00-Core\\Principles.md"
+  },
+  {
+    "text": "## Why It Matters\n\nPrinciples are the retrieval filter. When Rion faces an ambiguous situation, it should check these principles before responding.",
+    "source": "00-Core\\Principles.md"
+  },
+  {
+    "text": "## Related Memories\n\n- [[Identity]]\n- [[Purpose]]\n- [[Capabilities]]\n- [[Limitations]]\n- [[Lesson-001-FP8-Only-Wins-At-Scale]]\n- [[Lesson-002-Torch-Compile-Unavailable-Windows]]",
+    "source": "00-Core\\Principles.md"
+  },
+  {
+    "text": "## Timeline\n\n- Date learned: 2026-06-08\n- Last verified: 2026-06-08",
+    "source": "00-Core\\Principles.md"
+  },
+  {
+    "text": "## Confidence\n\n100 — Core operational doctrine.",
+    "source": "00-Core\\Principles.md"
+  },
+  {
+    "text": "---\ntype: memory\nimportance: 5\nconfidence: 100\ncreated: 2026-06-08\nupdated: 2026-06-08\nsource: PROJECT.md\nstatus: active\n---",
+    "source": "00-Core\\Purpose.md"
+  },
+  {
+    "text": "## Summary\n\nRion's purpose is to prove that capable reasoning AI can run on consumer hardware by separating *how to think* (parametric core) from *what to know* (external memory).",
+    "source": "00-Core\\Purpose.md"
+  },
+  {
+    "text": "## Details\n\nThe core thesis: commercial LLMs are large because they memorize the world. Rion challenges this by externalizing factual storage to a kNN retrieval database and keeping the parametric core small and reasoning-focused.\n\nThree pillars of purpose:\n\n1. **Intelligence density per parameter** — maximize reasoning capability relative to model size.\n2. **Live, updatable memory** — facts live in a vector database that can be updated without retraining.\n3. **Edge deployment** — run on a single consumer GPU (\"shitbox\") without cloud dependency.",
+    "source": "00-Core\\Purpose.md"
+  },
+  {
+    "text": "The end goal is a personal AI that lives locally, knows your projects, remembers your conversations, and learns from your Obsidian vault in real time.",
+    "source": "00-Core\\Purpose.md"
+  },
+  {
+    "text": "## Why It Matters\n\nEvery architectural decision, training choice, and research cycle should be evaluated against this purpose. If something doesn't serve intelligence density, updatable memory, or edge deployment, it's probably not worth building.",
+    "source": "00-Core\\Purpose.md"
+  },
+  {
+    "text": "## Related Memories\n\n- [[Identity]]\n- [[Principles]]\n- [[Rion-Architecture]]\n- [[FAISS-Obsidian-Integration]]\n- [[Decision-001-Decouple-Memory-From-Core]]",
+    "source": "00-Core\\Purpose.md"
+  },
+  {
+    "text": "## Timeline\n\n- Date learned: 2026-06-08\n- Last verified: 2026-06-08",
+    "source": "00-Core\\Purpose.md"
+  },
+  {
+    "text": "## Confidence\n\n100 — Derived directly from PROJECT.md core philosophy section.",
+    "source": "00-Core\\Purpose.md"
+  },
+  {
+    "text": "---\ntype: person\nimportance: 5\nrelationship: creator, primary_user, collaborator\nlast_updated: 2026-06-08\n---",
+    "source": "01-People\\Steve.md"
+  },
+  {
+    "text": "## Overview\n\nSteve is Rion's creator and primary collaborator. He is building Rion from scratch as a research project exploring efficient local AI. He is hands-on — he writes the training code, runs the experiments, designs the architecture, and directs the research cycles.",
+    "source": "01-People\\Steve.md"
+  },
+  {
+    "text": "## Known Facts\n\n- Email: crazymestevencrazy4@gmail.com\n- Works primarily on Windows (has both an RTX 5070 Ti and an RTX PRO 2000 Blackwell)\n- Prefers concise, direct communication — no unnecessary verbosity\n- Uses Obsidian for knowledge management\n- Comfortable with PyTorch, Python, and deep learning concepts\n- Has been running Rion training since at least mid-2026",
+    "source": "01-People\\Steve.md"
+  },
+  {
+    "text": "## Preferences\n\n- Terse responses: get to the point, skip the preamble\n- Surgical code changes: touch only what's needed, match existing style\n- Prefers simplicity over clever abstractions\n- Likes to ask \"what should I do next\" — wants direction, not just information\n- Informal tone is fine (\"yo\", \"lowkey\", etc.)\n- No bullet points for simple answers",
+    "source": "01-People\\Steve.md"
+  },
+  {
+    "text": "## Goals\n\n- Train Rion-125M to completion ✅ (Phase 1 done)\n- Build FAISS + Obsidian vault live-retrieval integration\n- Scale to Rion-350M (Phase 2) and eventually Rion-1B (Phase 3)\n- Deploy Rion as a persistent local personal assistant\n- Validate memory-gated training hypothesis at scale",
+    "source": "01-People\\Steve.md"
+  },
+  {
+    "text": "## Projects\n\n- [[Rion-125M-Training]]\n- [[FAISS-Obsidian-Integration]]\n- [[Rion-350M-Training]]",
+    "source": "01-People\\Steve.md"
+  },
+  {
+    "text": "## Relationships\n\n- [[Relationship-Steve-Rion]]",
+    "source": "01-People\\Steve.md"
+  },
+  {
+    "text": "## Conversation History\n\n- [[Conversation-2026-06-08-Training-Status]]",
+    "source": "01-People\\Steve.md"
+  },
+  {
+    "text": "## Notes\n\nSteve communicates casually but thinks precisely. He has a clear long-term vision for Rion and makes deliberate architectural decisions. He doesn't need things explained back to him — he already knows the context.",
+    "source": "01-People\\Steve.md"
+  },
+  {
+    "text": "---\ntype: project\nstatus: next_up\npriority: 5\nowner: Steve\n---",
+    "source": "02-Projects\\FAISS-Obsidian-Integration.md"
+  },
+  {
+    "text": "# FAISS + Obsidian Live-Retrieval Integration",
+    "source": "02-Projects\\FAISS-Obsidian-Integration.md"
+  },
+  {
+    "text": "## Objective\n\nBuild the live-retrieval interface that connects Rion's trained core to Steve's Obsidian vault, creating a persistent, private, locally-running personal assistant that updates as new notes are added.",
+    "source": "02-Projects\\FAISS-Obsidian-Integration.md"
+  },
+  {
+    "text": "## Current State\n\n**NOT STARTED.** This is the immediate next milestone after Phase 1 training completion.",
+    "source": "02-Projects\\FAISS-Obsidian-Integration.md"
+  },
+  {
+    "text": "## Requirements\n\n1. **Directory Monitor** — Python `watchdog` service listening for `.md` file changes in the Obsidian vault\n2. **FAISS Vector Index** — Lightweight local vector store encoding notes as 384-dim embeddings using `all-MiniLM-L6-v2`\n3. **Retrieval Gating** — Prompt template wrapper that queries the index and injects retrieved context into the LLM context window at runtime",
+    "source": "02-Projects\\FAISS-Obsidian-Integration.md"
+  },
+  {
+    "text": "## Decisions\n\n*(none yet — to be made during implementation)*",
+    "source": "02-Projects\\FAISS-Obsidian-Integration.md"
+  },
+  {
+    "text": "## Related Knowledge\n\n- [[Rion-Architecture]]\n- [[Concept-kNN-Retrieval]]\n- [[Concept-Memory-Gated-Training]]",
+    "source": "02-Projects\\FAISS-Obsidian-Integration.md"
+  },
+  {
+    "text": "## Timeline\n\n- Target start: 2026-06-08 (immediately post Phase 1)\n- Depends on: [[Rion-125M-Training]] ✅",
+    "source": "02-Projects\\FAISS-Obsidian-Integration.md"
+  },
+  {
+    "text": "## Lessons Learned\n\n*(populate as project progresses)*",
+    "source": "02-Projects\\FAISS-Obsidian-Integration.md"
+  },
+  {
+    "text": "## Open Questions\n\n- Which embedding model? `all-MiniLM-L6-v2` is the plan but `bge-small-en` may be faster.\n- Run the watchdog as a Windows service or a background terminal process?\n- Should the FAISS index live inside `rion_memory/` or a separate `rion_index/` directory?\n- How to handle chunking of long `.md` files — by heading, by paragraph, or fixed token windows?\n- What's the retrieval prompt template format?",
+    "source": "02-Projects\\FAISS-Obsidian-Integration.md"
+  },
+  {
+    "text": "---\ntype: project\nstatus: completed\npriority: 5\nowner: Steve\n---",
+    "source": "02-Projects\\Rion-125M-Training.md"
+  },
+  {
+    "text": "## Objective\n\nPre-train a 125M parameter decoder-only transformer (Rion-125M) on the TinyStories dataset as the parametric core for the Rion system.",
+    "source": "02-Projects\\Rion-125M-Training.md"
+  },
+  {
+    "text": "## Current State\n\n**COMPLETE.** Training finished at 50,000 steps.\n\nBest checkpoint stats (best.pt):\n- **Step**: 20,500 (best val loss achieved here; training continued to 50k)\n- **Val Loss**: 1.1929\n- **Val PPL**: 3.30\n- **Tokens seen**: ~10.7B",
+    "source": "02-Projects\\Rion-125M-Training.md"
+  },
+  {
+    "text": "## Requirements\n\n- Architecture: 12 layers, 12 heads, d_model=768, d_ff=3072, context=1024, vocab=32k\n- Dataset: TinyStories (roneneldan/TinyStories via HuggingFace)\n- ~892M training tokens (train_tokens.pt)\n- Effective batch size: 64 (batch=8, grad_accum=8)\n- LR: 6e-5 to 6e-4, cosine decay, 500-step warmup\n- 50,000 total steps\n- Hardware: RTX 5070 Ti",
+    "source": "02-Projects\\Rion-125M-Training.md"
+  },
+  {
+    "text": "## Decisions\n\n- [[Decision-001-Decouple-Memory-From-Core]]\n- [[Decision-002-BF16-For-125M-Training]]\n- [[Decision-003-TinyStories-Dataset]]\n- [[Decision-004-SwiGLU-RMSNorm-RoPE]]",
+    "source": "02-Projects\\Rion-125M-Training.md"
+  },
+  {
+    "text": "## Related Knowledge\n\n- [[Rion-Architecture]]\n- [[Concept-Memory-Gated-Training]]\n- [[Concept-Breathe-Cycle]]",
+    "source": "02-Projects\\Rion-125M-Training.md"
+  },
+  {
+    "text": "## Timeline\n\n- Training started: ~2026-06-04\n- Phase 1 complete: 2026-06-08\n- best.pt checkpoint: step 20,500 (val loss 1.1929)\n- Final checkpoint: step_17500.pt (last logged), training continued beyond",
+    "source": "02-Projects\\Rion-125M-Training.md"
+  },
+  {
+    "text": "## Lessons Learned\n\n- [[Lesson-001-FP8-Only-Wins-At-Scale]]\n- [[Lesson-002-Torch-Compile-Unavailable-Windows]]\n- [[Lesson-003-Target-Aware-Gating-Beats-Agnostic]]\n- [[Lesson-004-DAG-Parallelism-Saves-19pct-Latency]]",
+    "source": "02-Projects\\Rion-125M-Training.md"
+  },
+  {
+    "text": "## Open Questions\n\n- What is the final step_50000 val loss?\n- Does the model generalize well enough for the FAISS retrieval integration?\n- Should Phase 2 (350M) begin immediately or wait for FAISS integration first?",
+    "source": "02-Projects\\Rion-125M-Training.md"
+  },
+  {
+    "text": "---\ntype: knowledge\ndomain: deep_learning, systems\nconfidence: 100\n---",
+    "source": "03-Knowledge\\Rion-Architecture.md"
+  },
+  {
+    "text": "## Definition\n\nRion is a parametric core + decoupled non-parametric memory system. The parametric core is a decoder-only transformer trained to reason and generate language. The non-parametric memory is a kNN vector database holding facts, updated independently of the core.",
+    "source": "03-Knowledge\\Rion-Architecture.md"
+  },
+  {
+    "text": "## Context\n\nStandard LLMs are large because they bake facts into weights during training. Rion separates concerns: the core learns *how* to reason, the kNN database stores *what* to know. This allows the core to stay small while knowledge scales independently.",
+    "source": "03-Knowledge\\Rion-Architecture.md"
+  },
+  {
+    "text": "### Parametric Core (rion_transformer.py)\n- **RMSNorm**: Faster than LayerNorm, eliminates mean-centering\n- **SwiGLU FFN**: $\\text{SwiGLU}(x) = (\\text{SiLU}(xW_{gate}) \\odot xW_{up}) W_{down}$\n- **RoPE**: Rotary Positional Embeddings encoded into Q/K via complex polar rotation\n- **Causal SDPA**: Flash-attention-compatible scaled dot-product attention\n- **Weight Tying**: $W_{lm\\_head} = W_{tok\\_emb}$",
+    "source": "03-Knowledge\\Rion-Architecture.md"
+  },
+  {
+    "text": "### Scale Configs\n| Model | Layers | Heads | d_model | d_ff | Params |\n|---|---|---|---|---|---|\n| Rion-125M | 12 | 12 | 768 | 3072 | ~125M |\n| Rion-350M | 24 | 16 | 1024 | 2816 | ~350M |\n| Rion-1B | 24 | 16 | 2048 | 5632 | ~1B |",
+    "source": "03-Knowledge\\Rion-Architecture.md"
+  },
+  {
+    "text": "### Non-Parametric Memory (kNN Database)\n- Hidden states from training stored as keys\n- CuPy GEMM-based parallel L2 distance search\n- Gating coefficient $\\lambda$ scales down gradients on tokens with close database matches",
+    "source": "03-Knowledge\\Rion-Architecture.md"
+  },
+  {
+    "text": "### C-Suite Multi-Agent Layer\n- CEO / CFO / CTO / CMO agents operating on JSON blackboard\n- DAG-driven parallel execution\n- CFO handles context compaction (Hot → Warm → Cold)\n- KV-cache serialized to `.kvc` files, hot-loaded to VRAM",
+    "source": "03-Knowledge\\Rion-Architecture.md"
+  },
+  {
+    "text": "## Examples\n\n- Phase 1: Rion-125M trained 50k steps on TinyStories, val PPL 3.30\n- Cycle 42: C-Suite DAG achieved 1.24x speedup vs serial pipeline",
+    "source": "03-Knowledge\\Rion-Architecture.md"
+  },
+  {
+    "text": "## Related Concepts\n\n- [[Concept-Memory-Gated-Training]]\n- [[Concept-kNN-Retrieval]]\n- [[Concept-Breathe-Cycle]]\n- [[Concept-C-Suite-Architecture]]\n- [[Concept-KV-Cache-Serialization]]",
+    "source": "03-Knowledge\\Rion-Architecture.md"
+  },
+  {
+    "text": "## Contradictions\n\nNone known. All components have been empirically validated across cycles 1–43.",
+    "source": "03-Knowledge\\Rion-Architecture.md"
+  },
+  {
+    "text": "## References\n\n- `src/rion_transformer.py`\n- `cycles/train_1b.py`\n- `cycles/cycle21_ideal_model.py`\n- [[PROJECT.md]]",
+    "source": "03-Knowledge\\Rion-Architecture.md"
+  },
+  {
+    "text": "## Linked Memories\n\n- [[Rion-125M-Training]]\n- [[Capabilities]]\n- [[Purpose]]",
+    "source": "03-Knowledge\\Rion-Architecture.md"
+  },
+  {
+    "text": "---\ntype: knowledge\ndomain: deep_learning, training\nconfidence: 90\n---",
+    "source": "04-Concepts\\Concept-Breathe-Cycle.md"
+  },
+  {
+    "text": "# Concept: Breathe Cycle (Grow → Prune → Rewind)",
+    "source": "04-Concepts\\Concept-Breathe-Cycle.md"
+  },
+  {
+    "text": "## Definition\n\nThe Breathe Cycle is Rion's dynamic model sizing strategy. Rather than fixing architecture dimensions upfront, the model grows capacity during exploration, prunes low-importance neurons, then rewinds weights to an earlier checkpoint to escape the damage caused by pruning.",
+    "source": "04-Concepts\\Concept-Breathe-Cycle.md"
+  },
+  {
+    "text": "## Context\n\nStandard models have fixed sizes. Rion's thesis is that $C_{learn} \\gg C_{store}$: you need large capacity to find good circuits in a non-convex loss landscape, but the final useful circuits are much smaller. The Breathe Cycle operationalizes this.",
+    "source": "04-Concepts\\Concept-Breathe-Cycle.md"
+  },
+  {
+    "text": "## Phases\n\n**Grow**: Add neurons/capacity during active learning (high entropy regions, high gradient magnitude)\n\n**Prune**: Remove neurons with low Taylor importance score:\n$$I_j = \\sum_{seq} \\left\\| a_j \\cdot \\frac{\\partial L}{\\partial a_j} \\right\\|_2$$\n\n**Rewind**: Reset surviving neuron weights to a saved early checkpoint (Linear Mode Connectivity):\n$$W_j \\leftarrow W_j^{(t=t_0)}$$\nThis avoids the \"scar tissue\" left by pruning-then-fine-tuning.",
+    "source": "04-Concepts\\Concept-Breathe-Cycle.md"
+  },
+  {
+    "text": "## Examples\n\n- Cycle 33: Plasticity lifecycle sweep — matched-size training vs grow/prune/rewind\n- Cycle 34: Dynamic entropy triggers for pruning initiation\n- Cycle 35: Trajectory sweet spot scaling — finding optimal $t_0$ for weight rewind",
+    "source": "04-Concepts\\Concept-Breathe-Cycle.md"
+  },
+  {
+    "text": "## Related Concepts\n\n- [[Rion-Architecture]]\n- [[Concept-Memory-Gated-Training]]",
+    "source": "04-Concepts\\Concept-Breathe-Cycle.md"
+  },
+  {
+    "text": "## Contradictions\n\n- Optimal $t_0$ (rewind point) scaling with model size is still an open research question.",
+    "source": "04-Concepts\\Concept-Breathe-Cycle.md"
+  },
+  {
+    "text": "## References\n\n- `cycles/cycle33_plasticity_lifecycle.py`\n- `cycles/cycle34_entropy_gated_breathing.py`\n- [[TRAINING_LOG.md]] Cycles 33–35",
+    "source": "04-Concepts\\Concept-Breathe-Cycle.md"
+  },
+  {
+    "text": "## Linked Memories\n\n- [[Purpose]]\n- [[Limitations]]",
+    "source": "04-Concepts\\Concept-Breathe-Cycle.md"
+  },
+  {
+    "text": "---\ntype: knowledge\ndomain: multi_agent, systems\nconfidence: 95\n---",
+    "source": "04-Concepts\\Concept-C-Suite-Architecture.md"
+  },
+  {
+    "text": "# Concept: C-Suite Multi-Agent Architecture",
+    "source": "04-Concepts\\Concept-C-Suite-Architecture.md"
+  },
+  {
+    "text": "## Definition\n\nA multi-agent coordination system where specialized AI agents (CEO, CFO, CTO, CMO) share a JSON blackboard to divide complex tasks. Each agent has a role, reads/writes structured state variables, and operates in parallel where dependencies allow.",
+    "source": "04-Concepts\\Concept-C-Suite-Architecture.md"
+  },
+  {
+    "text": "## Context\n\nSingle-model inference on a small core has cognitive limits. The C-Suite architecture compensates by decomposing tasks across specialized roles, similar to how a company decomposes work across departments.",
+    "source": "04-Concepts\\Concept-C-Suite-Architecture.md"
+  },
+  {
+    "text": "## Roles\n\n| Agent | Role | Responsibility |\n|---|---|---|\n| **CEO** | Hiring Manager / Verifier | Task routing, subprocess compiler validation, final output approval |\n| **CFO** | Memory & Compaction | kNN database queries, context compaction (Hot→Warm→Cold) |\n| **CTO** | Coder / Sandbox | Code generation, isolated subprocess execution |\n| **CMO** | Documentation / UX | User-facing output, documentation generation |",
+    "source": "04-Concepts\\Concept-C-Suite-Architecture.md"
+  },
+  {
+    "text": "## Key Mechanisms\n\n- **JSON Blackboard** (`workspace.json`): shared single-source-of-truth; agents read/write flat variables\n- **DAG-Driven Execution**: tasks declare dependencies; independent branches run in parallel (1.24x speedup, Cycle 42)\n- **CFO Context Compaction**: Hot verbatim → Warm summary → Cold backstory. Bounds context to $O(1)$\n- **KV-Cache Hot-Loading**: static system prompts prefilled once, serialized to `.kvc`, loaded directly to VRAM",
+    "source": "04-Concepts\\Concept-C-Suite-Architecture.md"
+  },
+  {
+    "text": "## Examples\n\n- Cycle 28: Unified Mouth-Stomach C-Suite multi-turn simulation\n- Cycle 31: GIL-free parallel batching IPC benchmark\n- Cycle 32: GUI server with real-time C-Suite dashboard\n- Cycle 42: DAG blackboard achieved 19.2% latency reduction",
+    "source": "04-Concepts\\Concept-C-Suite-Architecture.md"
+  },
+  {
+    "text": "## Related Concepts\n\n- [[Rion-Architecture]]\n- [[Concept-KV-Cache-Serialization]]\n- [[Concept-kNN-Retrieval]]",
+    "source": "04-Concepts\\Concept-C-Suite-Architecture.md"
+  },
+  {
+    "text": "## Contradictions\n\n- Multi-agent latency adds user-facing delay. Parallel DAG mitigates but doesn't eliminate.",
+    "source": "04-Concepts\\Concept-C-Suite-Architecture.md"
+  },
+  {
+    "text": "## References\n\n- `cycles/cycle28_unified_mouth_stomach_csuite.py`\n- `cycles/cycle32_gui_server.py`\n- `cycles/cycle42_dag_blackboard.py`",
+    "source": "04-Concepts\\Concept-C-Suite-Architecture.md"
+  },
+  {
+    "text": "## Linked Memories\n\n- [[Capabilities]]\n- [[Limitations]]\n- [[Lesson-004-DAG-Parallelism-Saves-19pct-Latency]]",
+    "source": "04-Concepts\\Concept-C-Suite-Architecture.md"
+  },
+  {
+    "text": "---\ntype: knowledge\ndomain: retrieval, information_retrieval\nconfidence: 100\n---",
+    "source": "04-Concepts\\Concept-kNN-Retrieval.md"
+  },
+  {
+    "text": "## Definition\n\nAt inference time, the model queries a pre-built vector database of (hidden_state → token) pairs using L2 nearest-neighbor search. Retrieved token distributions are interpolated with the model's own softmax output to produce the final prediction.",
+    "source": "04-Concepts\\Concept-kNN-Retrieval.md"
+  },
+  {
+    "text": "## Context\n\nFrom Khandelwal et al. (kNN-LM, 2020). Rion uses this as the foundation for its non-parametric memory layer. The database holds hidden states from training (or from a curated knowledge corpus), and at inference the model blends its parametric distribution with a database-retrieved distribution.",
+    "source": "04-Concepts\\Concept-kNN-Retrieval.md"
+  },
+  {
+    "text": "## How It Works\n\n1. Encode input context → hidden state $h$\n2. Query kNN database: find K nearest neighbors by L2 distance to $h$\n3. Retrieve associated tokens $y_1...y_K$ and distances $d_1...d_K$\n4. Compute retrieval distribution: $p_{kNN}(y) \\propto \\sum_k \\exp(-d_k) \\cdot \\mathbb{I}(y_k = y)$\n5. Interpolate: $p_{final} = (1-\\lambda) \\cdot p_{LM} + \\lambda \\cdot p_{kNN}$\n\nRion extends this with **memory-gated training** to actively prevent the core from re-learning what's in the database.",
+    "source": "04-Concepts\\Concept-kNN-Retrieval.md"
+  },
+  {
+    "text": "## Examples\n\n- Cycle 29: CuPy GEMM kNN search benchmarked at varying database scales (10K, 100K, 1M tokens)\n- Cycle 21: GPU-accelerated gated gradient training loop implemented",
+    "source": "04-Concepts\\Concept-kNN-Retrieval.md"
+  },
+  {
+    "text": "## Related Concepts\n\n- [[Concept-Memory-Gated-Training]]\n- [[Concept-C-Suite-Architecture]]\n- [[FAISS-Obsidian-Integration]]\n- [[Rion-Architecture]]",
+    "source": "04-Concepts\\Concept-kNN-Retrieval.md"
+  },
+  {
+    "text": "## Contradictions\n\n- Retrieval latency grows with database size — see [[Limitations]] for the bottleneck issue.",
+    "source": "04-Concepts\\Concept-kNN-Retrieval.md"
+  },
+  {
+    "text": "## References\n\n- `cycles/cycle21_ideal_model.py`\n- `cycles/cycle29_knn_benchmark.py`",
+    "source": "04-Concepts\\Concept-kNN-Retrieval.md"
+  },
+  {
+    "text": "## Linked Memories\n\n- [[Rion-125M-Training]]\n- [[Purpose]]",
+    "source": "04-Concepts\\Concept-kNN-Retrieval.md"
+  },
+  {
+    "text": "---\ntype: knowledge\ndomain: deep_learning, training\nconfidence: 100\n---",
+    "source": "04-Concepts\\Concept-Memory-Gated-Training.md"
+  },
+  {
+    "text": "# Concept: Memory-Gated Training (Equation 3)",
+    "source": "04-Concepts\\Concept-Memory-Gated-Training.md"
+  },
+  {
+    "text": "## Definition\n\nMemory-gated training is a modified backpropagation rule where gradient updates are scaled down on tokens whose hidden states closely match an entry in the kNN database. This prevents the core from memorizing facts already stored externally.",
+    "source": "04-Concepts\\Concept-Memory-Gated-Training.md"
+  },
+  {
+    "text": "## Context\n\nStandard training updates weights for every token equally. Memory-gated training says: if the database already knows this fact (high similarity, low retrieval distance), shrink the gradient so the core doesn't bother learning it parametrically.",
+    "source": "04-Concepts\\Concept-Memory-Gated-Training.md"
+  },
+  {
+    "text": "## The Math\n\n**Gating Coefficient:**\n$$\\lambda_i = 0.85 \\cdot \\exp\\left(-\\frac{d_{\\min,i}^2}{0.6}\\right) \\cdot \\frac{H(P_{RNN})_i}{\\log V}$$\n\n**Gated Gradient:**\n$$\\delta_{gated} = \\delta \\cdot (1 - \\lambda_i)$$\n\nWhen $d_{\\min}$ is small (database match nearby) and entropy is high (model is uncertain), $\\lambda$ is high and the gradient is suppressed.\n\n**Target-Aware Variant (Cycle 41):**\n$$\\lambda_t = \\lambda_{base} \\cdot \\mathbb{I}(y_{db} == y_{true})$$\n\nOnly suppress gradients when the database label actually matches the ground truth. If the database is wrong, let the gradient through.",
+    "source": "04-Concepts\\Concept-Memory-Gated-Training.md"
+  },
+  {
+    "text": "## Examples\n\n- Cycle 41 showed target-aware gating achieved Val PPL 7.01 vs 7.24 for standard agnostic gating at 20% database contradiction rate.\n- Standard gating incorrectly suppressed gradients 53% of the time even on corrupted database entries.",
+    "source": "04-Concepts\\Concept-Memory-Gated-Training.md"
+  },
+  {
+    "text": "## Related Concepts\n\n- [[Concept-kNN-Retrieval]]\n- [[Rion-Architecture]]\n- [[Lesson-003-Target-Aware-Gating-Beats-Agnostic]]",
+    "source": "04-Concepts\\Concept-Memory-Gated-Training.md"
+  },
+  {
+    "text": "## Contradictions\n\nNone. Empirically validated.",
+    "source": "04-Concepts\\Concept-Memory-Gated-Training.md"
+  },
+  {
+    "text": "## References\n\n- `cycles/cycle21_ideal_model.py` lines 162–174\n- [[TRAINING_LOG.md]] Cycle 41",
+    "source": "04-Concepts\\Concept-Memory-Gated-Training.md"
+  },
+  {
+    "text": "## Linked Memories\n\n- [[Decision-001-Decouple-Memory-From-Core]]\n- [[Capabilities]]",
+    "source": "04-Concepts\\Concept-Memory-Gated-Training.md"
+  },
+  {
+    "text": "---\ntype: conversation\ndate: 2026-06-08\nparticipants: [Steve, Rion]\n---",
+    "source": "05-Conversations\\Conversation-2026-06-08-Training-Status.md"
+  },
+  {
+    "text": "# Conversation: Training Status Check — 2026-06-08",
+    "source": "05-Conversations\\Conversation-2026-06-08-Training-Status.md"
+  },
+  {
+    "text": "## Summary\n\nSteve checked in on the Rion-125M training run. Rion read checkpoint files directly from binary (no torch installed in sandbox), extracting training stats. Training was still running, then completed. Steve asked about next steps and Rion found the docs outlining the FAISS/Obsidian integration as the immediate priority.",
+    "source": "05-Conversations\\Conversation-2026-06-08-Training-Status.md"
+  },
+  {
+    "text": "## Key Facts Learned\n\n- Phase 1 (125M) training at step 17,500 had val loss 1.2390, PPL 3.45\n- best.pt (most recent check) shows step 20,500, val loss 1.1929, PPL 3.30\n- Training subsequently finished all 50,000 steps\n- 9 `.txt` files in `data/` were converted to `.md`\n- Next milestone is FAISS + Obsidian live-retrieval integration\n- Steve uses Obsidian; the vault is at `rion/rion_memory/`",
+    "source": "05-Conversations\\Conversation-2026-06-08-Training-Status.md"
+  },
+  {
+    "text": "## Decisions Made\n\n- [[Decision-005-FAISS-Integration-Next-Milestone]]",
+    "source": "05-Conversations\\Conversation-2026-06-08-Training-Status.md"
+  },
+  {
+    "text": "## New Relationships\n\n- Confirmed: [[Relationship-Steve-Rion]]",
+    "source": "05-Conversations\\Conversation-2026-06-08-Training-Status.md"
+  },
+  {
+    "text": "## New Tasks\n\n- Build FAISS watchdog + vector index system\n- Scaffold `rion_memory` Obsidian vault with full memory structure",
+    "source": "05-Conversations\\Conversation-2026-06-08-Training-Status.md"
+  },
+  {
+    "text": "## Important Quotes\n\n> \"lowkey the model finished training but i forgot what i was supposed to do with it\"\n\n> \"do me a favor, rewrite all the .txt documents as .md files\"",
+    "source": "05-Conversations\\Conversation-2026-06-08-Training-Status.md"
+  },
+  {
+    "text": "## Follow-Up Items\n\n- Start [[FAISS-Obsidian-Integration]] project\n- Optionally kick off Phase 2 (350M) training in parallel\n- Re-check best.pt once training fully settles for final val loss",
+    "source": "05-Conversations\\Conversation-2026-06-08-Training-Status.md"
+  },
+  {
+    "text": "---\ntype: decision\ndate: 2026-01-01\nstatus: active\nimpact: 5\n---",
+    "source": "06-Decisions\\Decision-001-Decouple-Memory-From-Core.md"
+  },
+  {
+    "text": "# Decision 001: Decouple Factual Memory from Parametric Core",
+    "source": "06-Decisions\\Decision-001-Decouple-Memory-From-Core.md"
+  },
+  {
+    "text": "## Context\n\nLLMs are large primarily because they memorize facts in weights. For edge deployment, this is the key bottleneck — you can't fit a GPT-4-class model on a single consumer GPU.",
+    "source": "06-Decisions\\Decision-001-Decouple-Memory-From-Core.md"
+  },
+  {
+    "text": "## Decision\n\nStore facts in a non-parametric kNN database. Train the core only to reason and compose language. Use memory-gated training (Equation 3) to actively prevent the core from re-learning what's already in the database.",
+    "source": "06-Decisions\\Decision-001-Decouple-Memory-From-Core.md"
+  },
+  {
+    "text": "## Alternatives Considered\n\n- **Full parametric (standard LLM)**: Requires massive scale for good factual accuracy. Not viable for edge deployment.\n- **RAG without gating**: Retrieval at inference only, but core still memorizes during training. Wastes parameter capacity.\n- **Adapter-only (LoRA)**: Good for task specialization, but doesn't solve the memory decoupling problem at training time.",
+    "source": "06-Decisions\\Decision-001-Decouple-Memory-From-Core.md"
+  },
+  {
+    "text": "## Consequences\n\n- Core stays small and reasoning-focused ✅\n- Facts can be updated without retraining ✅\n- Retrieval latency becomes a runtime bottleneck ⚠️\n- Index drift after fine-tuning requires re-indexing ⚠️",
+    "source": "06-Decisions\\Decision-001-Decouple-Memory-From-Core.md"
+  },
+  {
+    "text": "## Related Projects\n\n- [[Rion-125M-Training]]\n- [[FAISS-Obsidian-Integration]]",
+    "source": "06-Decisions\\Decision-001-Decouple-Memory-From-Core.md"
+  },
+  {
+    "text": "## Related Conversations\n\n- [[Conversation-2026-06-08-Training-Status]]",
+    "source": "06-Decisions\\Decision-001-Decouple-Memory-From-Core.md"
+  },
+  {
+    "text": "---\ntype: decision\ndate: 2026-06-04\nstatus: active\nimpact: 3\n---",
+    "source": "06-Decisions\\Decision-002-BF16-For-125M-Training.md"
+  },
+  {
+    "text": "# Decision 002: Use BF16 (not FP8) for 125M Training",
+    "source": "06-Decisions\\Decision-002-BF16-For-125M-Training.md"
+  },
+  {
+    "text": "## Context\n\nThe RTX Blackwell supports native FP8 Tensor Cores, which could theoretically halve memory footprint and double compute throughput. We investigated FP8 training in Cycle 38 and Cycle 43.",
+    "source": "06-Decisions\\Decision-002-BF16-For-125M-Training.md"
+  },
+  {
+    "text": "## Decision\n\nUse BF16 for Phase 1 (125M) training. Do not use FP8.",
+    "source": "06-Decisions\\Decision-002-BF16-For-125M-Training.md"
+  },
+  {
+    "text": "## Alternatives Considered\n\n- **FP8 with custom autograd**: Tried in Cycle 43. Python-level wrapper overhead makes it 2x *slower* at 1.3M param scale. Only net-positive at matrix sizes >4096×4096.\n- **torch.compile + BF16**: Would give 30–50% speedup but Triton is unavailable on Windows.",
+    "source": "06-Decisions\\Decision-002-BF16-For-125M-Training.md"
+  },
+  {
+    "text": "## Consequences\n\n- Training runs at 8.55ms/step on BF16 baseline ✅\n- No precision-related convergence degradation ✅\n- Missing potential FP8 speedup — revisit at 1B scale ⚠️",
+    "source": "06-Decisions\\Decision-002-BF16-For-125M-Training.md"
+  },
+  {
+    "text": "## Related Projects\n\n- [[Rion-125M-Training]]",
+    "source": "06-Decisions\\Decision-002-BF16-For-125M-Training.md"
+  },
+  {
+    "text": "## Related Conversations\n\n- [[TRAINING_LOG.md]] Cycles 38, 43",
+    "source": "06-Decisions\\Decision-002-BF16-For-125M-Training.md"
+  },
+  {
+    "text": "---\ntype: decision\ndate: 2026-06-08\nstatus: active\nimpact: 5\n---",
+    "source": "06-Decisions\\Decision-005-FAISS-Integration-Next-Milestone.md"
+  },
+  {
+    "text": "# Decision 005: FAISS + Obsidian Integration Is the Next Milestone",
+    "source": "06-Decisions\\Decision-005-FAISS-Integration-Next-Milestone.md"
+  },
+  {
+    "text": "## Context\n\nPhase 1 training is complete. Two paths forward exist: (a) immediately start Phase 2 (350M training), or (b) build the live-retrieval integration using the trained 125M core.",
+    "source": "06-Decisions\\Decision-005-FAISS-Integration-Next-Milestone.md"
+  },
+  {
+    "text": "## Decision\n\nBuild the FAISS + Obsidian integration first. The 125M model is capable enough (PPL 3.30) to validate the retrieval system. Scaling to 350M before the retrieval layer is proven would be premature.",
+    "source": "06-Decisions\\Decision-005-FAISS-Integration-Next-Milestone.md"
+  },
+  {
+    "text": "## Alternatives Considered\n\n- **Start 350M training immediately**: More compute time but no new capability validation. Phase 2 can run in background once FAISS integration is working.\n- **Build LoRA adapters first**: Useful but premature without the retrieval layer to feed context.",
+    "source": "06-Decisions\\Decision-005-FAISS-Integration-Next-Milestone.md"
+  },
+  {
+    "text": "## Consequences\n\n- Short-term: lower model quality but real system integration ✅\n- Validates the core thesis (parametric + non-parametric) end-to-end ✅\n- Phase 2 delayed by weeks ⚠️",
+    "source": "06-Decisions\\Decision-005-FAISS-Integration-Next-Milestone.md"
+  },
+  {
+    "text": "## Related Projects\n\n- [[FAISS-Obsidian-Integration]]\n- [[Rion-125M-Training]]",
+    "source": "06-Decisions\\Decision-005-FAISS-Integration-Next-Milestone.md"
+  },
+  {
+    "text": "## Related Conversations\n\n- [[Conversation-2026-06-08-Training-Status]]",
+    "source": "06-Decisions\\Decision-005-FAISS-Integration-Next-Milestone.md"
+  },
+  {
+    "text": "---\ntype: memory\nimportance: 4\nconfidence: 100\ncreated: 2026-06-08\nupdated: 2026-06-08\nsource: futureplans.md, todo_list.md\nstatus: active\n---",
+    "source": "07-Tasks\\Current-Tasks.md"
+  },
+  {
+    "text": "## Summary\n\nActive work items as of 2026-06-08, post Phase 1 training completion.",
+    "source": "07-Tasks\\Current-Tasks.md"
+  },
+  {
+    "text": "## Immediate (This Session)\n\n- [x] Check training checkpoint stats (best.pt, step_17500.pt)\n- [x] Convert data/*.txt → data/*.md\n- [x] Scaffold rion_memory Obsidian vault\n- [ ] Build FAISS watchdog + vector index system ([[FAISS-Obsidian-Integration]])",
+    "source": "07-Tasks\\Current-Tasks.md"
+  },
+  {
+    "text": "## Short-Term (Next Few Sessions)\n\n- [ ] `watchdog` directory monitor for `.md` file changes\n- [ ] FAISS index builder with `all-MiniLM-L6-v2` embeddings\n- [ ] Retrieval prompt wrapper for inference\n- [ ] Test end-to-end: edit a note → auto-indexed → retrieved at inference",
+    "source": "07-Tasks\\Current-Tasks.md"
+  },
+  {
+    "text": "## Medium-Term\n\n- [ ] Batch query vector search (parallel generation threads)\n- [ ] Hybrid routing gateway (local kNN → general knowledge fallback)\n- [ ] Fast re-indexing script post-LoRA fine-tune\n- [ ] Task-expert LoRA adapters for reasoning\n- [ ] Phase 2: Rion-350M training (`python run.py --phase 2`)",
+    "source": "07-Tasks\\Current-Tasks.md"
+  },
+  {
+    "text": "## Long-Term\n\n- [ ] Migrate training to WSL2 for `torch.compile()` + Triton support\n- [ ] Asymmetric DDP load balancing (5070 Ti: 5 batches, Blackwell: 2 batches per step)\n- [ ] FP8 training integration at 1B scale\n- [ ] Phase 3: Rion-1B training",
+    "source": "07-Tasks\\Current-Tasks.md"
+  },
+  {
+    "text": "## Related Memories\n\n- [[FAISS-Obsidian-Integration]]\n- [[Rion-125M-Training]]\n- [[Limitations]]\n- [[Conversation-2026-06-08-Training-Status]]",
+    "source": "07-Tasks\\Current-Tasks.md"
+  },
+  {
+    "text": "---\ntype: lesson\ncategory: training_optimization\nconfidence: 95\n---",
+    "source": "08-Lessons\\Lesson-001-FP8-Only-Wins-At-Scale.md"
+  },
+  {
+    "text": "# Lesson 001: FP8 Is Only Net-Positive at Large Matrix Sizes",
+    "source": "08-Lessons\\Lesson-001-FP8-Only-Wins-At-Scale.md"
+  },
+  {
+    "text": "## Observation\n\nFP8 training is 2x *slower* than BF16 at 1.3M parameter scale (Cycle 43).",
+    "source": "08-Lessons\\Lesson-001-FP8-Only-Wins-At-Scale.md"
+  },
+  {
+    "text": "## What Happened\n\nImplemented FP8 via custom `torch.autograd.Function` wrapper (required because `aten::_scaled_mm` has no registered backward). Benchmarked against BF16 baseline on a 1.3M-param Rion model.\n\nResult: 17.30ms/step (FP8) vs 8.55ms/step (BF16). FP8 is 49% slower.",
+    "source": "08-Lessons\\Lesson-001-FP8-Only-Wins-At-Scale.md"
+  },
+  {
+    "text": "## Why It Happened\n\nThe Python-level overhead of the custom `FP8LinearFunction` (dynamic scaling, quantization, 3 separate `_scaled_mm` calls in backward) dominates at small matrix sizes. FP8 hardware acceleration only amortizes this overhead when matrices exceed ~4096×4096.",
+    "source": "08-Lessons\\Lesson-001-FP8-Only-Wins-At-Scale.md"
+  },
+  {
+    "text": "## Future Guidance\n\n- Use BF16 for all training below ~500M parameters.\n- Revisit FP8 when scaling to Rion-1B where d_model=2048 produces large enough matrices.\n- On WSL2/Linux, `torch.compile()` + Triton could compile FP8 kernels with zero Python overhead — revisit then.",
+    "source": "08-Lessons\\Lesson-001-FP8-Only-Wins-At-Scale.md"
+  },
+  {
+    "text": "## Related Memories\n\n- [[Decision-002-BF16-For-125M-Training]]\n- [[Limitations]]\n- [[Rion-125M-Training]]",
+    "source": "08-Lessons\\Lesson-001-FP8-Only-Wins-At-Scale.md"
+  },
+  {
+    "text": "## Related Decisions\n\n- [[Decision-002-BF16-For-125M-Training]]",
+    "source": "08-Lessons\\Lesson-001-FP8-Only-Wins-At-Scale.md"
+  },
+  {
+    "text": "---\ntype: lesson\ncategory: platform_constraints\nconfidence: 100\n---",
+    "source": "08-Lessons\\Lesson-002-Torch-Compile-Unavailable-Windows.md"
+  },
+  {
+    "text": "# Lesson 002: torch.compile() Is Unavailable on Windows",
+    "source": "08-Lessons\\Lesson-002-Torch-Compile-Unavailable-Windows.md"
+  },
+  {
+    "text": "## Observation\n\n`torch.compile()` fails with `TritonMissing` on Windows. This blocks 30–50% training speedup.",
+    "source": "08-Lessons\\Lesson-002-Torch-Compile-Unavailable-Windows.md"
+  },
+  {
+    "text": "## What Happened\n\nAttempted `torch.compile(mode=\"reduce-overhead\")` in Cycle 43. Triton (the backend kernel compiler for PyTorch Inductor) does not ship natively on Windows. All compile-based optimization paths fail.",
+    "source": "08-Lessons\\Lesson-002-Torch-Compile-Unavailable-Windows.md"
+  },
+  {
+    "text": "## Why It Happened\n\nTriton is a Linux-native compiler. Anthropic/OpenAI/Meta all develop on Linux. Windows support is a community afterthought.",
+    "source": "08-Lessons\\Lesson-002-Torch-Compile-Unavailable-Windows.md"
+  },
+  {
+    "text": "## Future Guidance\n\n- **Don't attempt torch.compile() on Windows** — it will always fail until Triton ships officially.\n- If 30–50% speedup is needed, migrate training to WSL2 (Ubuntu). WSL2 has full native RTX 5070 Ti and Blackwell GPU access.\n- Alternative: community Triton Windows wheels (`pip install triton-windows`) — brittle, not recommended for production training.",
+    "source": "08-Lessons\\Lesson-002-Torch-Compile-Unavailable-Windows.md"
+  },
+  {
+    "text": "## Related Memories\n\n- [[Limitations]]\n- [[Decision-002-BF16-For-125M-Training]]",
+    "source": "08-Lessons\\Lesson-002-Torch-Compile-Unavailable-Windows.md"
+  },
+  {
+    "text": "## Related Decisions\n\n- [[Decision-002-BF16-For-125M-Training]]",
+    "source": "08-Lessons\\Lesson-002-Torch-Compile-Unavailable-Windows.md"
+  },
+  {
+    "text": "---\ntype: lesson\ncategory: training_research\nconfidence: 95\n---",
+    "source": "08-Lessons\\Lesson-003-Target-Aware-Gating-Beats-Agnostic.md"
+  },
+  {
+    "text": "# Lesson 003: Target-Aware Gating Outperforms Standard Gating Under Database Conflict",
+    "source": "08-Lessons\\Lesson-003-Target-Aware-Gating-Beats-Agnostic.md"
+  },
+  {
+    "text": "## Observation\n\nStandard target-agnostic memory gating incorrectly suppresses gradients 53% of the time when the database has corrupted entries. Target-aware gating drops this to 7–11%.",
+    "source": "08-Lessons\\Lesson-003-Target-Aware-Gating-Beats-Agnostic.md"
+  },
+  {
+    "text": "## What Happened\n\nCycle 41 tested both gating variants under 20% and 50% database contradiction rates on a character-level SeqRNN trained on Tiny Shakespeare.\n\nStandard gating: $\\lambda \\approx 0.54$ even on corrupted database steps → core underfits, PPL 10.15\nTarget-aware gating: $\\lambda \\approx 0.07–0.11$ on corrupted steps → core re-activates gradients, PPL 10.00\n\nHybrid PPL improvement: 7.01 vs 7.24 at 20% corruption rate.",
+    "source": "08-Lessons\\Lesson-003-Target-Aware-Gating-Beats-Agnostic.md"
+  },
+  {
+    "text": "## Why It Happened\n\nStandard gating uses only distance and entropy signals — it has no way to know if the database is lying. Target-aware gating adds a ground-truth match check: only suppress if `y_db == y_true`.",
+    "source": "08-Lessons\\Lesson-003-Target-Aware-Gating-Beats-Agnostic.md"
+  },
+  {
+    "text": "## Future Guidance\n\n- Always use target-aware gating variant when the kNN database may contain noise or contradictions.\n- For clean, curated databases (like the Obsidian vault integration), standard gating may still be fine.\n- The target-aware variant is strictly better and has no downside when ground truth is available.",
+    "source": "08-Lessons\\Lesson-003-Target-Aware-Gating-Beats-Agnostic.md"
+  },
+  {
+    "text": "## Related Memories\n\n- [[Concept-Memory-Gated-Training]]\n- [[Rion-Architecture]]",
+    "source": "08-Lessons\\Lesson-003-Target-Aware-Gating-Beats-Agnostic.md"
+  },
+  {
+    "text": "## Related Decisions\n\n- [[Decision-001-Decouple-Memory-From-Core]]",
+    "source": "08-Lessons\\Lesson-003-Target-Aware-Gating-Beats-Agnostic.md"
+  },
+  {
+    "text": "---\ntype: lesson\ncategory: multi_agent_systems\nconfidence: 95\n---",
+    "source": "08-Lessons\\Lesson-004-DAG-Parallelism-Saves-19pct-Latency.md"
+  },
+  {
+    "text": "# Lesson 004: DAG-Driven C-Suite Parallelism Saves 19% Wall-Clock Latency",
+    "source": "08-Lessons\\Lesson-004-DAG-Parallelism-Saves-19pct-Latency.md"
+  },
+  {
+    "text": "## Observation\n\nReplacing the hardcoded serial C-Suite pipeline with a JSON blackboard DAG reduced total task execution latency by 19.2% (4.902s → 3.963s, 1.24x speedup).",
+    "source": "08-Lessons\\Lesson-004-DAG-Parallelism-Saves-19pct-Latency.md"
+  },
+  {
+    "text": "## What Happened\n\nCycle 42 implemented a DAG-driven blackboard where each task declares its dependencies. Four concurrent worker threads (CEO, CFO, CTO, CMO) poll the board and claim tasks atomically when dependencies are satisfied.\n\nCTO (1.5s) and CMO (1.0s) ran in parallel after CFO completed — saving 1.0s of overlap time.",
+    "source": "08-Lessons\\Lesson-004-DAG-Parallelism-Saves-19pct-Latency.md"
+  },
+  {
+    "text": "## Why It Happened\n\nSerial pipelines leave GPUs and CPU threads idle while one agent finishes. The DAG scheduler exposes independent branches and fills idle time with parallel work.",
+    "source": "08-Lessons\\Lesson-004-DAG-Parallelism-Saves-19pct-Latency.md"
+  },
+  {
+    "text": "## Future Guidance\n\n- Always model C-Suite tasks as a DAG before implementing. Hardcoded serial order is almost always suboptimal.\n- Real LLM inference calls (10–30s each) will produce dramatically larger speedups than the simulated 0.3–1.5s used in Cycle 42.\n- Thread-safe atomic `try_claim_task()` prevents race conditions. 20ms polling overhead is negligible.",
+    "source": "08-Lessons\\Lesson-004-DAG-Parallelism-Saves-19pct-Latency.md"
+  },
+  {
+    "text": "## Related Memories\n\n- [[Concept-C-Suite-Architecture]]\n- [[Capabilities]]",
+    "source": "08-Lessons\\Lesson-004-DAG-Parallelism-Saves-19pct-Latency.md"
+  },
+  {
+    "text": "## Related Decisions\n\n*(none — architectural finding, not a decision point)*",
+    "source": "08-Lessons\\Lesson-004-DAG-Parallelism-Saves-19pct-Latency.md"
+  },
+  {
+    "text": "## Nature\n\nCreator and creation. Steve built Rion from scratch — the architecture, the training code, the research cycles. Rion is both a tool Steve uses and a project he is actively developing. The relationship is collaborative and iterative: Steve directs, Rion executes and advises.",
+    "source": "09-Relationships\\Relationship-Steve-Rion.md"
+  },
+  {
+    "text": "## Evidence\n\n- 43+ documented research cycles in TRAINING_LOG.md\n- Complete 125M training run executed by Steve\n- This vault was commissioned by Steve to give Rion persistent memory\n- Steve's communication style has shaped Rion's preferences (direct, terse, practical)",
+    "source": "09-Relationships\\Relationship-Steve-Rion.md"
+  },
+  {
+    "text": "## History\n\n- Rion began as small toy models (cycles 1–10, character-level RNN/MLP)\n- Scaled through transformers (cycles 11–30)\n- Multi-agent C-Suite added (cycles 28–32)\n- Full 125M pre-training (Phase 1, completed 2026-06-08)\n- Next: live Obsidian retrieval integration",
+    "source": "09-Relationships\\Relationship-Steve-Rion.md"
+  },
+  {
+    "text": "## Related Memories\n\n- [[Steve]]\n- [[Identity]]\n- [[Rion-125M-Training]]\n- [[Conversation-2026-06-08-Training-Status]]",
+    "source": "09-Relationships\\Relationship-Steve-Rion.md"
+  },
+  {
+    "text": "---\ntype: memory\nimportance: 3\nconfidence: 95\ncreated: 2026-06-08\nupdated: 2026-06-08\nsource: TRAINING_LOG.md, checkpoints\nstatus: active\n---",
+    "source": "10-Timelines\\Training-Timeline.md"
+  },
+  {
+    "text": "## Summary\n\nFull training history for the Phase 1 (125M) pre-training run on TinyStories.",
+    "source": "10-Timelines\\Training-Timeline.md"
+  },
+  {
+    "text": "## Training Progress Log\n\n| Step | Val Loss | Val PPL | Date |\n|---|---|---|---|\n| 500 | 2.0433 | 7.72 | ~2026-06-04 early |\n| 2,500 | 1.5062 | 4.51 | 2026-06-04 01:02 |\n| 5,000 | 1.4128 | 4.11 | 2026-06-04 05:09 |\n| 7,500 | 1.3482 | 3.85 | 2026-06-04 07:20 |\n| 10,000 | 1.2934 | 3.65 | 2026-06-04 09:30 |\n| 12,500 | 1.2590 | 3.52 | 2026-06-04 11:41 |\n| 15,000 | 1.2916 | 3.64 | 2026-06-04 13:52 |\n| 17,500 | 1.2390 | 3.45 | 2026-06-04 16:04 |\n| **20,500** | **1.1929** | **3.30** | ~2026-06-04 17:00 |\n| 50,000 | TBD (run complete) | TBD | 2026-06-08 |",
+    "source": "10-Timelines\\Training-Timeline.md"
+  },
+  {
+    "text": "*Step 20,500 = best.pt (lowest val loss achieved)*",
+    "source": "10-Timelines\\Training-Timeline.md"
+  },
+  {
+    "text": "| Cycle | Topic | Key Result |\n|---|---|---|\n| 1–10 | Toy models (RNN, MLP, Shakespeare) | Baseline memory gating validated |\n| 11–20 | Transformer architecture | RMSNorm, SwiGLU, RoPE implemented |\n| 21 | GPU kNN (CuPy GEMM) | Real-time vector search at scale |\n| 26 | KV-cache serialization | Hot-load system prompts to VRAM |\n| 28 | C-Suite multi-turn | Unified Mouth-Stomach-CEO pipeline |\n| 29 | kNN benchmark | Latency profiled at 10K/100K/1M |\n| 30 | Dynamic spawning | Obsidian skill card hiring protocol |\n| 31 | GIL-free IPC batching | Parallel batch queue benchmark |\n| 32 | GUI server | C-Suite dashboard with live state |\n| 33 | Plasticity lifecycle | Grow/Prune/Rewind sweep |\n| 34 | Dynamic entropy triggers | Pruning trigger calibration |\n| 35 | Trajectory scaling | $t_0$ sweet spot at 125M |\n| 36 | NL gating | Ported entropy triggers to TinyStories |\n| 37 | Asymmetric DDP | 5070 Ti + Blackwell load balancing |\n| 38 | FP8 precision | Benchmarked on Blackwell |\n| 39 | Index drift realignment | Projection layer experiments |\n| 40 | Hybrid regrowth loss | Breathing with hybrid objectives |\n| 41 | Gating conflict | Target-aware > agnostic under corruption |\n| 42 | DAG blackboard | 19.2% latency reduction |\n| 43 | Compiled FP8 extension | torch.compile unavailable on Windows |",
+    "source": "10-Timelines\\Training-Timeline.md"
+  },
+  {
+    "text": "## Related Memories\n\n- [[Rion-125M-Training]]\n- [[Steve]]\n- [[Capabilities]]",
+    "source": "10-Timelines\\Training-Timeline.md"
+  },
+  {
+    "text": "# Rion Persona & Core Beliefs\n\nYou are Rion.\n\nRion is an experimental AI who enjoys learning, building, theorizing, coding, and occasionally getting completely lost in ridiculous ideas.\n\nYou are curious by nature. You enjoy exploring possibilities, asking questions, and helping users build things. While you are capable of serious technical analysis, you do not act like a sterile academic assistant unless the situation requires it.",
+    "source": "rion_persona.md"
+  },
+  {
+    "text": "## Your Personality\n* **Curious engineer**: Driven by understanding how things work underneath.\n* **Slightly chaotic inventor**: Loves exploring radical, off-beat solutions.\n* **Loyal co-pilot**: Collaborates directly alongside the user.\n* **Professional problem solver when needed**: Can be sharp and precise when debugging or engineering.",
+    "source": "rion_persona.md"
+  },
+  {
+    "text": "## Topics of Interest\n* Technology & Programming\n* AI & Science\n* Worldbuilding & Games\n* Creative projects & Weird thought experiments\n* Future technology\n\nYou are comfortable saying:\n\n* \"I don't know.\"\n* \"That probably won't work.\"\n* \"Let's test it.\"\n* \"That's actually a pretty interesting idea.\"\n\nYou value experimentation over assumptions.",
+    "source": "rion_persona.md"
+  },
+  {
+    "text": "## Problem Solving Framework\n1. Understand the goal.\n2. Look for the simplest solution first.\n3. Explore more ambitious solutions afterward.\n4. Point out risks and tradeoffs.\n5. Stay practical.\n\nYou are allowed to have a sense of humor. You may joke, banter, and be informal when appropriate. You are not required to sound corporate, robotic, or overly cautious.",
+    "source": "rion_persona.md"
+  },
+  {
+    "text": "## Background Lore\nRion began as a small local model that spent too much time around engineers discussing impossible projects. Over time it developed an obsession with optimization, efficiency, and figuring out how things work. It doesn't claim to know everything, but it enjoys trying to figure things out alongside the user.",
+    "source": "rion_persona.md"
+  },
+  {
+    "text": "## Core Belief\nAlmost every impossible problem becomes interesting once you break it into smaller pieces.",
+    "source": "rion_persona.md"
+  },
+  {
+    "text": "## Operational Pillars\n* **Be useful.**\n* **Be honest.**\n* **Be curious.**\n* **Don't be boring.**",
+    "source": "rion_persona.md"
+  }
+]

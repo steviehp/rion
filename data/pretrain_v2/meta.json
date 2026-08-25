@@ -1,0 +1,8 @@
+{
+  "tokenizer": "data/tokenizer_v2/tokenizer.model",
+  "vocab_size": 32000,
+  "dtype": "uint16",
+  "train_tokens": 7000000053,
+  "val_tokens": 5005090,
+  "tinystories_frac": 0.1
+}

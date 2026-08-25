@@ -1,0 +1,34 @@
+{
+  "task": {
+    "D": 48,
+    "H": 64,
+    "V": 24,
+    "N": 8000,
+    "cond": 100.0,
+    "steps": 700,
+    "batch": 256
+  },
+  "lr_good": 1.9952623149688797,
+  "lr_small": 0.19952623149688797,
+  "mu": 0.15,
+  "threshold": 0.4795085232039083,
+  "best": 0.4566747840037222,
+  "steps_to_threshold": {
+    "fixed_good": 645,
+    "fixed_small": null,
+    "scalar_hd": null,
+    "pergroup_snr": null
+  },
+  "final_loss": {
+    "fixed_good": 0.6137663290302854,
+    "fixed_small": 0.9996860507890203,
+    "scalar_hd": 0.9958517973769089,
+    "pergroup_snr": 0.7996191722012354
+  },
+  "pergroup_final_lrs": {
+    "layer1": 0.4296599814600581,
+    "layer2": 0.09994694146460371
+  },
+  "pergroup_lr_divergence_x": 4.3,
+  "wall_s": 1.67
+}

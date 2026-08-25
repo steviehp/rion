@@ -1,0 +1,598 @@
+{
+  "n": 17,
+  "arms": [
+    "A",
+    "B",
+    "C",
+    "C+"
+  ],
+  "summary": {
+    "A": {
+      "accuracy": 0.35294117647058826,
+      "retrieval_hit": 0.0,
+      "search_fire": null,
+      "avg_sec": 0.31722267936257753
+    },
+    "B": {
+      "accuracy": 0.6470588235294118,
+      "retrieval_hit": 0.8823529411764706,
+      "search_fire": null,
+      "avg_sec": 0.24041355357450597
+    },
+    "C": {
+      "accuracy": 0.6470588235294118,
+      "retrieval_hit": 0.6470588235294118,
+      "search_fire": 1.0,
+      "avg_sec": 0.5974525143118465
+    },
+    "C+": {
+      "accuracy": 0.5882352941176471,
+      "retrieval_hit": 0.7647058823529411,
+      "search_fire": 0.9411764705882353,
+      "avg_sec": 0.6132788798388313
+    }
+  },
+  "rows": [
+    {
+      "q": "Who founded the maker of the Airbnb platform?",
+      "gold": "Chesky",
+      "src": "Airbnb",
+      "A": {
+        "answer": "The Airbnb platform was founded by a group of creators known as the \"Maker\" in the early days of the platform. They were inspired by the popular online community for making and design, and wanted to create a platform that would allow users to connect with other creators and get help from experienced professionals in their field. The \"Maker\" team was led by former user-subscribed users, who had been using the platform for many years. They were looking for a way to provide a place where they could connect with other creators who were also interested in creating online. The \"M",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 1.8720781803131104
+      },
+      "B": {
+        "answer": "The Airbnb platform was founded by Brian Chesky, Joe Gebbia, and Nathan Blecharczyk.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.4007844924926758
+      },
+      "C": {
+        "answer": "Airbnb was founded by Brian Chesky, Joe Gebbia, and Nathan Blecharczyk.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.7577517032623291
+      },
+      "C+": {
+        "answer": "Airbnb was founded by Brian Chesky, Joe Gebbia, and Nathan Blecharczyk.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.7332401275634766
+      }
+    },
+    {
+      "q": "Who founded the maker of the Han?",
+      "gold": "Chuanfu",
+      "src": "BYD",
+      "A": {
+        "answer": "The maker of the Han was founded by a man named Han Wan.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.21299123764038086
+      },
+      "B": {
+        "answer": "BYD was founded by Wang Chuanfu.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.1699366569519043
+      },
+      "C": {
+        "answer": "BYD was founded by Wang Chuanfu.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5283873081207275
+      },
+      "C+": {
+        "answer": "Anthropic was founded by former Google researchers who worked on LaMDA.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": true,
+        "dt": 0.6373817920684814
+      }
+    },
+    {
+      "q": "Which company was founded first, Adidas or Audi?",
+      "gold": "Audi",
+      "src": "Audi",
+      "A": {
+        "answer": "Audi was founded first, Adidas.",
+        "hit": true,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.14977669715881348
+      },
+      "B": {
+        "answer": "Audi was founded first by August Horch, and was then taken over by the Volkswagen Group.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.3221719264984131
+      },
+      "C": {
+        "answer": "Adidas was founded first by Phil Knight and Bill Bowerman.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": true,
+        "dt": 0.6087758541107178
+      },
+      "C+": {
+        "answer": "Adidas was founded first by Phil Knight and Bill Bowerman.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": true,
+        "dt": 0.6016108989715576
+      }
+    },
+    {
+      "q": "Who founded the maker of the Claude model family?",
+      "gold": "Amodei",
+      "src": "Anthropic",
+      "A": {
+        "answer": "The Claude family was founded by the French-American inventor and engineer, Claude Clairaut.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.2883753776550293
+      },
+      "B": {
+        "answer": "The Claude 3 Model Family was founded by the maker of the OpenAI-powered GPT series.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.3114817142486572
+      },
+      "C": {
+        "answer": "The company was founded by former Google researchers who worked on LaMDA.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": true,
+        "dt": 0.6394071578979492
+      },
+      "C+": {
+        "answer": "The Claude model family was founded by the maker of the OpenAI GPT series.",
+        "hit": false,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.6773812770843506
+      }
+    },
+    {
+      "q": "Who founded the maker of the Amazon.com?",
+      "gold": "Bezos",
+      "src": "Amazon",
+      "A": {
+        "answer": "The maker of the Amazon.com is a company called Replit that was founded by Elon Musk.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.30689454078674316
+      },
+      "B": {
+        "answer": "Amazon was founded by Jeff Bezos.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.14918851852416992
+      },
+      "C": {
+        "answer": "Amazon was founded by Reed Hastings and Marc Randolph.",
+        "hit": false,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.588533878326416
+      },
+      "C+": {
+        "answer": "Amazon was founded by Reed Hastings and Marc Randolph.",
+        "hit": false,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5695950984954834
+      }
+    },
+    {
+      "q": "Who founded the maker of the Ryzen?",
+      "gold": "Sanders",
+      "src": "AMD",
+      "A": {
+        "answer": "The maker of the Ryzen was founded by a man named John Ryzen.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.2176821231842041
+      },
+      "B": {
+        "answer": "AMD was founded by Jerry Sanders and others.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.16819262504577637
+      },
+      "C": {
+        "answer": "Ryzen was founded by Jerry Sanders and others.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.4824802875518799
+      },
+      "C+": {
+        "answer": "The Ryzen was founded by Jerry Sanders and others.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5851647853851318
+      }
+    },
+    {
+      "q": "Who founded the maker of the iPhone?",
+      "gold": "Jobs",
+      "src": "Apple",
+      "A": {
+        "answer": "The maker of the iPhone was founded by Samsung.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.17007946968078613
+      },
+      "B": {
+        "answer": "Steve Jobs, Steve Wozniak, and Ronald Wayne founded the maker of the iPhone.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.2741694450378418
+      },
+      "C": {
+        "answer": "The iPhone was founded by Steve Jobs, Steve Wozniak, and Ronald Wayne.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.6104207038879395
+      },
+      "C+": {
+        "answer": "Apple was founded by Steve Jobs, Steve Wozniak, and Ronald Wayne.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5855987071990967
+      }
+    },
+    {
+      "q": "Which company was founded first, BMW or Adobe?",
+      "gold": "BMW",
+      "src": "BMW",
+      "A": {
+        "answer": "BMW was founded first, Adobe was founded by Adobe.",
+        "hit": true,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.19113421440124512
+      },
+      "B": {
+        "answer": "Adobe was founded first by BMW.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.13796687126159668
+      },
+      "C": {
+        "answer": "BMW was founded in 1916.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.46305298805236816
+      },
+      "C+": {
+        "answer": "BMW was founded in 1916.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5208494663238525
+      }
+    },
+    {
+      "q": "Who founded the maker of the Vantage?",
+      "gold": "Martin",
+      "src": "Aston-Martin",
+      "A": {
+        "answer": "The maker of the Vantage was founded by a man named John Deere.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.24387860298156738
+      },
+      "B": {
+        "answer": "Aston Martin was founded by Lionel Martin and Robert Bamford.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.2409040927886963
+      },
+      "C": {
+        "answer": "The maker of the Vantage was founded by Lionel Martin and Robert Bamford.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.8002409934997559
+      },
+      "C+": {
+        "answer": "Aston-martin was founded by Lionel Martin and Robert Bamford.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5966382026672363
+      }
+    },
+    {
+      "q": "Which company was founded first, Airbnb or Apple?",
+      "gold": "Apple",
+      "src": "Apple",
+      "A": {
+        "answer": "Airbnb was founded first, Airbnb was founded by a company called Apple.",
+        "hit": true,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.2415332794189453
+      },
+      "B": {
+        "answer": "Airbnb was founded by Brian Chesky, Joe Gebbia, and Nathan Blecharczyk.",
+        "hit": false,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.31583356857299805
+      },
+      "C": {
+        "answer": "Airbnb was founded by Brian Chesky, Joe Gebbia, and Nathan Blecharczyk.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": true,
+        "dt": 0.7443184852600098
+      },
+      "C+": {
+        "answer": "Airbnb was founded by Brian Chesky, Joe Gebbia, and Nathan Blecharczyk.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": true,
+        "dt": 0.7852118015289307
+      }
+    },
+    {
+      "q": "Who founded the maker of the 3 Series?",
+      "gold": "Munich",
+      "src": "BMW",
+      "A": {
+        "answer": "The 3 Series was founded by John D. Fulton in the early 20th century.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.25296640396118164
+      },
+      "B": {
+        "answer": "The Coca-Cola Company was founded by Asa Candler (drink invented by John Pemberton).",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.30669331550598145
+      },
+      "C": {
+        "answer": "The 3 Series was founded by Leonard Bosack and Sandy Lerner.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": true,
+        "dt": 0.623436450958252
+      },
+      "C+": {
+        "answer": "The 3 Series was founded by Leonard Bosack and Sandy Lerner.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": true,
+        "dt": 0.5717592239379883
+      }
+    },
+    {
+      "q": "Who founded the maker of the athletic shoes?",
+      "gold": "Dassler",
+      "src": "Adidas",
+      "A": {
+        "answer": "The maker of the athletic shoes was founded by a man named John D. \"Ninja\" Shoehler.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.34415507316589355
+      },
+      "B": {
+        "answer": "Nike was founded by Phil Knight and Bill Bowerman (as Blue Ribbon Sports).",
+        "hit": false,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.26662564277648926
+      },
+      "C": {
+        "answer": "Adidas was founded by Adi Dassler.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.6373746395111084
+      },
+      "C+": {
+        "answer": "Adidas was founded by Adi Dassler.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.6367278099060059
+      }
+    },
+    {
+      "q": "Which company was founded first, Aston Martin or Amazon?",
+      "gold": "Aston Martin",
+      "src": "Aston-Martin",
+      "A": {
+        "answer": "Aston Martin was founded first, while Amazon was founded second.",
+        "hit": true,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.18243145942687988
+      },
+      "B": {
+        "answer": "Aston Martin was founded by Lionel Martin and Robert Bamford.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.22189593315124512
+      },
+      "C": {
+        "answer": "Aston Martin was founded first by Lionel Martin and Robert Bamford.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5714595317840576
+      },
+      "C+": {
+        "answer": "Aston Martin was founded first by Lionel Martin and Robert Bamford.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5274677276611328
+      }
+    },
+    {
+      "q": "Who founded the maker of the Photoshop?",
+      "gold": "Warnock",
+      "src": "Adobe",
+      "A": {
+        "answer": "The maker of the Photoshop was founded by John D. bezos.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.21756649017333984
+      },
+      "B": {
+        "answer": "Adobe was founded by John Warnock and Charles Geschke.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.22612905502319336
+      },
+      "C": {
+        "answer": "Photoshop was founded by Anand Sagar.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": true,
+        "dt": 0.4288194179534912
+      },
+      "C+": {
+        "answer": "Adobe was founded by John Warnock and Charles Geschke.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.6382777690887451
+      }
+    },
+    {
+      "q": "Which company was founded first, Alphabet (Google) or AMD?",
+      "gold": "AMD",
+      "src": "AMD",
+      "A": {
+        "answer": "AMD was founded first, Alphabet (Google)",
+        "hit": true,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.1427927017211914
+      },
+      "B": {
+        "answer": "Alphabet (Google) was founded first.",
+        "hit": false,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.15029096603393555
+      },
+      "C": {
+        "answer": "Alphabet (Google) was founded first, AMD.",
+        "hit": true,
+        "ret_hit": false,
+        "fired": true,
+        "dt": 0.6413276195526123
+      },
+      "C+": {
+        "answer": "Alphabet (Google) was founded first by Jerry Sanders and others.",
+        "hit": false,
+        "ret_hit": true,
+        "fired": false,
+        "dt": 0.6149320602416992
+      }
+    },
+    {
+      "q": "Who founded the maker of the Google Search?",
+      "gold": "Page",
+      "src": "Alphabet-Google",
+      "A": {
+        "answer": "The Google Search was founded by Mark Zuckerberg.",
+        "hit": false,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.1550288200378418
+      },
+      "B": {
+        "answer": "Alphabet (Google) was founded by former Google researchers who worked on LaMDA.",
+        "hit": false,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.2784299850463867
+      },
+      "C": {
+        "answer": "Google was founded by Larry Page and Sergey Brin.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.48129868507385254
+      },
+      "C+": {
+        "answer": "Google Search was founded by Larry Page and Sergey Brin.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.6375436782836914
+      }
+    },
+    {
+      "q": "Which company was founded first, BYD or Anthropic?",
+      "gold": "BYD",
+      "src": "BYD",
+      "A": {
+        "answer": "#BYD was founded first, Anthropic was founded second.",
+        "hit": true,
+        "ret_hit": false,
+        "fired": null,
+        "dt": 0.20342087745666504
+      },
+      "B": {
+        "answer": "BYD was founded first, Anthropic.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": null,
+        "dt": 0.14633560180664062
+      },
+      "C": {
+        "answer": "BYD was founded by Wang Chuanfu.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5496070384979248
+      },
+      "C+": {
+        "answer": "BYD was founded by Wang Chuanfu.",
+        "hit": true,
+        "ret_hit": true,
+        "fired": true,
+        "dt": 0.5063605308532715
+      }
+    }
+  ]
+}

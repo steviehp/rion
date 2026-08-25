@@ -1,0 +1,86 @@
+{
+  "layer_1": {
+    "accept": 0.1423,
+    "mean_entropy": 5.4039,
+    "naive_speedup_g1": 1.054,
+    "accept_lowest_entropy_quartile": 0.2433,
+    "accept_highest_entropy_quartile": 0.0759
+  },
+  "layer_2": {
+    "accept": 0.2096,
+    "mean_entropy": 5.0071,
+    "naive_speedup_g1": 1.037,
+    "accept_lowest_entropy_quartile": 0.3578,
+    "accept_highest_entropy_quartile": 0.1068
+  },
+  "layer_3": {
+    "accept": 0.2421,
+    "mean_entropy": 4.7881,
+    "naive_speedup_g1": 0.994,
+    "accept_lowest_entropy_quartile": 0.4155,
+    "accept_highest_entropy_quartile": 0.1156
+  },
+  "layer_4": {
+    "accept": 0.2638,
+    "mean_entropy": 4.8472,
+    "naive_speedup_g1": 0.948,
+    "accept_lowest_entropy_quartile": 0.4482,
+    "accept_highest_entropy_quartile": 0.1316
+  },
+  "layer_5": {
+    "accept": 0.3052,
+    "mean_entropy": 4.701,
+    "naive_speedup_g1": 0.921,
+    "accept_lowest_entropy_quartile": 0.5009,
+    "accept_highest_entropy_quartile": 0.1733
+  },
+  "layer_6": {
+    "accept": 0.3461,
+    "mean_entropy": 4.5211,
+    "naive_speedup_g1": 0.897,
+    "accept_lowest_entropy_quartile": 0.5698,
+    "accept_highest_entropy_quartile": 0.194
+  },
+  "layer_7": {
+    "accept": 0.3878,
+    "mean_entropy": 4.2512,
+    "naive_speedup_g1": 0.877,
+    "accept_lowest_entropy_quartile": 0.6139,
+    "accept_highest_entropy_quartile": 0.2294
+  },
+  "layer_8": {
+    "accept": 0.445,
+    "mean_entropy": 3.6723,
+    "naive_speedup_g1": 0.867,
+    "accept_lowest_entropy_quartile": 0.6995,
+    "accept_highest_entropy_quartile": 0.2609
+  },
+  "layer_9": {
+    "accept": 0.5236,
+    "mean_entropy": 2.8661,
+    "naive_speedup_g1": 0.871,
+    "accept_lowest_entropy_quartile": 0.8016,
+    "accept_highest_entropy_quartile": 0.3212
+  },
+  "layer_10": {
+    "accept": 0.6296,
+    "mean_entropy": 1.8591,
+    "naive_speedup_g1": 0.889,
+    "accept_lowest_entropy_quartile": 0.9122,
+    "accept_highest_entropy_quartile": 0.3882
+  },
+  "layer_11": {
+    "accept": 0.7676,
+    "mean_entropy": 1.0487,
+    "naive_speedup_g1": 0.922,
+    "accept_lowest_entropy_quartile": 0.988,
+    "accept_highest_entropy_quartile": 0.5118
+  },
+  "layer_12": {
+    "accept": 1.0,
+    "mean_entropy": 1.1814,
+    "naive_speedup_g1": 1.0,
+    "accept_lowest_entropy_quartile": 1.0,
+    "accept_highest_entropy_quartile": 1.0
+  }
+}

@@ -1,0 +1,235 @@
+[gpu-select] pinned to NVIDIA RTX PRO 2000 Blackwell  (GPU-262c6aed-5924-6adf-c50a-e626aefc4848)
+============================================================
+Cycle 45 — Heavier Projection Training (Q1.2 follow-up)
+Drift steps: [500, 2000, 5000]
+Projection steps: 1500  (Cycle 44 used 300)
+============================================================
+
+Loading tokens...
+  Train: 446,078,376 tokens  |  Val: 4,488,563 tokens
+
+Step 1: Loading original model...
+Loading model from C:\Programs\rion\checkpoints\rion-125m\best.pt...
+RionTransformer: 113.3M parameters (12L, 768D, 12H, 3072FFN)
+  Loaded. Step=42000, val_loss=1.1234
+
+Step 2: Building kNN databases (once, shared across drift levels)...
+
+  Scale 10,000:
+  Building database (10,000 entries)...
+  Done in 919.9s  shape=(10000, 768)
+
+  Scale 50,000:
+  Building database (50,000 entries)...
+  Done in 915.7s  shape=(50000, 768)
+
+  Scale 200,000:
+  Building database (200,000 entries)...
+  Done in 914.1s  shape=(200000, 768)
+
+Step 3: Extracting eval query set from val tokens...
+  Eval set: 2,000 queries
+
+============================================================
+DRIFT LEVEL: 500 steps
+============================================================
+  Simulating drift: 500 gradient steps...
+    drift step 100/500  loss=1.4745
+    drift step 200/500  loss=1.5386
+    drift step 300/500  loss=2.0049
+    drift step 400/500  loss=0.9176
+    drift step 500/500  loss=2.0996
+
+  Extracting drifted hidden states...
+
+  Training projections (1500 steps each)...
+  Training LinearProjection projection (1500 steps)...
+    proj step 250/1500  mse=2.945647
+    proj step 500/1500  mse=1.699529
+    proj step 750/1500  mse=1.194857
+    proj step 1000/1500  mse=0.707218
+    proj step 1250/1500  mse=0.447694
+    proj step 1500/1500  mse=0.349485
+  Training NonlinearProjection projection (1500 steps)...
+    proj step 250/1500  mse=1.834943
+    proj step 500/1500  mse=1.084121
+    proj step 750/1500  mse=0.628089
+    proj step 1000/1500  mse=0.481314
+    proj step 1250/1500  mse=0.469392
+    proj step 1500/1500  mse=0.393083
+
+  Evaluating recall@k...
+
+    Scale 10,000:
+      Original:   {1: 0.3175, 5: 0.5685, 10: 0.66}
+      Baseline:   {1: 0.319, 5: 0.5625, 10: 0.659}
+      Linear:     {1: 0.3215, 5: 0.5605, 10: 0.651}
+      Nonlinear:  {1: 0.323, 5: 0.5675, 10: 0.652}
+
+    Scale 50,000:
+      Original:   {1: 0.395, 5: 0.64, 10: 0.7195}
+      Baseline:   {1: 0.3925, 5: 0.635, 10: 0.7205}
+      Linear:     {1: 0.384, 5: 0.635, 10: 0.7155}
+      Nonlinear:  {1: 0.3925, 5: 0.6405, 10: 0.7165}
+
+    Scale 200,000:
+      Original:   {1: 0.428, 5: 0.6895, 10: 0.7735}
+      Baseline:   {1: 0.429, 5: 0.688, 10: 0.767}
+      Linear:     {1: 0.43, 5: 0.6815, 10: 0.766}
+      Nonlinear:  {1: 0.4295, 5: 0.687, 10: 0.7675}
+
+============================================================
+DRIFT LEVEL: 2000 steps
+============================================================
+  Simulating drift: 2000 gradient steps...
+    drift step 100/2000  loss=1.5509
+    drift step 200/2000  loss=1.6395
+    drift step 300/2000  loss=1.5500
+    drift step 400/2000  loss=1.7927
+    drift step 500/2000  loss=1.8153
+    drift step 600/2000  loss=1.3841
+    drift step 700/2000  loss=1.7246
+    drift step 800/2000  loss=0.8828
+    drift step 900/2000  loss=1.8613
+    drift step 1000/2000  loss=1.7435
+    drift step 1100/2000  loss=1.4028
+    drift step 1200/2000  loss=1.2099
+    drift step 1300/2000  loss=2.0784
+    drift step 1400/2000  loss=1.5093
+    drift step 1500/2000  loss=1.7387
+    drift step 1600/2000  loss=1.6600
+    drift step 1700/2000  loss=2.5209
+    drift step 1800/2000  loss=1.0748
+    drift step 1900/2000  loss=1.7307
+    drift step 2000/2000  loss=1.1177
+
+  Extracting drifted hidden states...
+
+  Training projections (1500 steps each)...
+  Training LinearProjection projection (1500 steps)...
+    proj step 250/1500  mse=3.468579
+    proj step 500/1500  mse=1.875836
+    proj step 750/1500  mse=1.424957
+    proj step 1000/1500  mse=0.800523
+    proj step 1250/1500  mse=0.753025
+    proj step 1500/1500  mse=0.479824
+  Training NonlinearProjection projection (1500 steps)...
+    proj step 250/1500  mse=1.967394
+    proj step 500/1500  mse=1.361797
+    proj step 750/1500  mse=1.019125
+    proj step 1000/1500  mse=0.793633
+    proj step 1250/1500  mse=0.742432
+    proj step 1500/1500  mse=0.617496
+
+  Evaluating recall@k...
+
+    Scale 10,000:
+      Original:   {1: 0.3175, 5: 0.5685, 10: 0.66}
+      Baseline:   {1: 0.324, 5: 0.565, 10: 0.654}
+      Linear:     {1: 0.32, 5: 0.563, 10: 0.6535}
+      Nonlinear:  {1: 0.32, 5: 0.5645, 10: 0.656}
+
+    Scale 50,000:
+      Original:   {1: 0.395, 5: 0.64, 10: 0.7195}
+      Baseline:   {1: 0.3915, 5: 0.64, 10: 0.716}
+      Linear:     {1: 0.392, 5: 0.638, 10: 0.711}
+      Nonlinear:  {1: 0.392, 5: 0.6365, 10: 0.713}
+
+    Scale 200,000:
+      Original:   {1: 0.428, 5: 0.6895, 10: 0.7735}
+      Baseline:   {1: 0.4285, 5: 0.6895, 10: 0.7715}
+      Linear:     {1: 0.4325, 5: 0.686, 10: 0.7675}
+      Nonlinear:  {1: 0.419, 5: 0.689, 10: 0.7705}
+
+============================================================
+DRIFT LEVEL: 5000 steps
+============================================================
+  Simulating drift: 5000 gradient steps...
+    drift step 100/5000  loss=1.1168
+    drift step 200/5000  loss=1.6773
+    drift step 300/5000  loss=0.8654
+    drift step 400/5000  loss=2.3984
+    drift step 500/5000  loss=1.0563
+    drift step 600/5000  loss=1.3749
+    drift step 700/5000  loss=1.3307
+    drift step 800/5000  loss=2.0590
+    drift step 900/5000  loss=1.4167
+    drift step 1000/5000  loss=1.2807
+    drift step 1100/5000  loss=1.5277
+    drift step 1200/5000  loss=2.0095
+    drift step 1300/5000  loss=2.1287
+    drift step 1400/5000  loss=2.1099
+    drift step 1500/5000  loss=1.9881
+    drift step 1600/5000  loss=1.1757
+    drift step 1700/5000  loss=0.9861
+    drift step 1800/5000  loss=1.2474
+    drift step 1900/5000  loss=1.6656
+    drift step 2000/5000  loss=1.5435
+    drift step 2100/5000  loss=2.2234
+    drift step 2200/5000  loss=2.5029
+    drift step 2300/5000  loss=1.6128
+    drift step 2400/5000  loss=1.6577
+    drift step 2500/5000  loss=2.6864
+    drift step 2600/5000  loss=1.5236
+    drift step 2700/5000  loss=1.6099
+    drift step 2800/5000  loss=2.3434
+    drift step 2900/5000  loss=1.9896
+    drift step 3000/5000  loss=1.3107
+    drift step 3100/5000  loss=1.8768
+    drift step 3200/5000  loss=1.9151
+    drift step 3300/5000  loss=1.9754
+    drift step 3400/5000  loss=1.5218
+    drift step 3500/5000  loss=2.0764
+    drift step 3600/5000  loss=1.6245
+    drift step 3700/5000  loss=2.3170
+    drift step 3800/5000  loss=1.8403
+    drift step 3900/5000  loss=2.0258
+    drift step 4000/5000  loss=1.0499
+    drift step 4100/5000  loss=2.1500
+    drift step 4200/5000  loss=2.0020
+    drift step 4300/5000  loss=2.3115
+    drift step 4400/5000  loss=1.7504
+    drift step 4500/5000  loss=0.9853
+    drift step 4600/5000  loss=1.7307
+    drift step 4700/5000  loss=1.2556
+    drift step 4800/5000  loss=1.3651
+    drift step 4900/5000  loss=0.9375
+    drift step 5000/5000  loss=1.9354
+
+  Extracting drifted hidden states...
+
+  Training projections (1500 steps each)...
+  Training LinearProjection projection (1500 steps)...
+    proj step 250/1500  mse=3.094875
+    proj step 500/1500  mse=1.972072
+    proj step 750/1500  mse=1.450816
+    proj step 1000/1500  mse=0.931026
+    proj step 1250/1500  mse=0.638037
+    proj step 1500/1500  mse=0.794885
+  Training NonlinearProjection projection (1500 steps)...
+    proj step 250/1500  mse=2.282023
+    proj step 500/1500  mse=1.404882
+    proj step 750/1500  mse=1.055232
+    proj step 1000/1500  mse=1.072060
+    proj step 1250/1500  mse=1.021544
+    proj step 1500/1500  mse=0.918110
+
+  Evaluating recall@k...
+
+    Scale 10,000:
+      Original:   {1: 0.3175, 5: 0.5685, 10: 0.66}
+      Baseline:   {1: 0.3125, 5: 0.553, 10: 0.649}
+      Linear:     {1: 0.315, 5: 0.5585, 10: 0.6465}
+      Nonlinear:  {1: 0.3135, 5: 0.5575, 10: 0.6495}
+
+    Scale 50,000:
+      Original:   {1: 0.395, 5: 0.64, 10: 0.7195}
+      Baseline:   {1: 0.382, 5: 0.628, 10: 0.707}
+      Linear:     {1: 0.382, 5: 0.628, 10: 0.71}
+      Nonlinear:  {1: 0.378, 5: 0.622, 10: 0.707}
+
+    Scale 200,000:
+      Original:   {1: 0.428, 5: 0.6895, 10: 0.7735}
+      Baseline:   {1: 0.4175, 5: 0.6805, 10: 0.759}
+      Linear:     {1: 0.418, 5: 0.677, 10: 0.762}
+      Nonlinear:  {1: 0.4155, 5: 0.675, 10: 0.758}

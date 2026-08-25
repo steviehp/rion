@@ -1,0 +1,4 @@
+{"turn": 1, "q": "what do you know about ford", "answer": "Ford Motor Company was founded in 1903.", "route": "rag"}
+{"turn": 2, "q": "how about a ferrari", "answer": "ford motor company.", "route": "rag"}
+{"turn": 3, "q": "when was it founded", "answer": "Ferrari was founded in 1947.", "route": "rag"}
+{"turn": 4, "q": "what is it known for", "answer": "Ferrari was founded in 1947.", "route": "rag"}

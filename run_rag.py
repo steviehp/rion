@@ -1,0 +1,671 @@
+"""
+run_rag.py  --  Multi-turn RAG chat CLI for the fine-tuned Rion-125M.
+
+Each turn:
+  1. Embeds the user question (sentence-transformers MiniLM) and retrieves the
+     top-k chunks from the vault index built by run_vault_indexer.py
+  2. Builds the chat-template prompt (src/rag_prompt.py) with the retrieved
+     context + conversation history
+  3. Generates with KV-cached streaming decoding, stopping at EOS or when the
+     model starts a new turn marker
+
+Conversation memory (Cycle 78, src/memory.py): Hot verbatim turns feed the prompt history; on a
+topic shift the old topic is DEMOTED to a Warm one-liner (compress-not-clear) instead of wiped;
+follow-ups that name no entity retrieve on the current Hot topic ("when was IT founded?" resolves
+to the entity, not the bare pronoun); the session archives to rion_sessions/ (Cold) on exit.
+
+Usage:
+  python run_vault_indexer.py --vault rion_memory --output data/vault_index.pt
+  python run_rag.py                                  # interactive chat
+  python run_rag.py --query "What is project X?"     # one-shot
+  python run_rag.py --no-retrieval                   # chat without the vault
+
+In-chat commands:  /clear (reset memory)   /k N (set top-k)   exit
+"""
+
+import os
+import sys
+import time
+import json
+import argparse
+import re
+
+import torch
+import torch.nn.functional as F
+
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+from src.rion_transformer import RionTransformer, RionConfig
+from src.rag_prompt import build_prompt, STOP_STRINGS, SYSTEM_PROMPT, THINK_HINT
+from src.rion_text import sanitize
+from src.mouth import Mouth
+from src.memory import ConversationMemory
+
+EOS_ID = 2
+
+# An answer that is (only) a thought -- the think2 failure where the model parrots the template
+# instead of answering. Matches the trained thought openers.
+THOUGHT_PARROT_RE = __import__("re").compile(
+    r"^(the user is asking|this is a follow-up|i should\b)", __import__("re").I)
+
+
+# ---------------------------------------------------------------------------
+# Retrieval
+# ---------------------------------------------------------------------------
+
+class VaultRetriever:
+    """Cosine-similarity retrieval over the vault index (torch, CPU/GPU)."""
+
+    # Note types that are speculation, not fact — excluded from retrieval by default so the model
+    # never grounds an answer in someone's musings (the "separate facts from thinking" rule).
+    DEFAULT_EXCLUDE_TYPES = ("thinking", "scratch")
+
+    def __init__(self, index_path: str, device: torch.device, exclude_types=DEFAULT_EXCLUDE_TYPES):
+        from sentence_transformers import SentenceTransformer
+        index = torch.load(index_path, map_location="cpu", weights_only=False)
+        emb = index["embeddings"].float()
+        self.metadata = index["metadata"]
+        emb = emb / emb.norm(dim=1, keepdim=True).clamp_min(1e-12)
+        self.embeddings = emb.to(device)
+        self.device = device
+        self.exclude_types = set(t.lower() for t in (exclude_types or ()))
+        print(f"Vault index: {emb.shape[0]} chunks (dim={emb.shape[1]})")
+        self.encoder = SentenceTransformer("all-MiniLM-L6-v2", device=str(device))
+
+    def search(self, query: str, k: int = 3, types=None, exclude_types=None):
+        """Cosine retrieval, optionally filtered by frontmatter `type`.
+        types: allowlist (only these types); exclude_types: denylist (overrides the default).
+        Chunks from an older index without a `type` field are always kept (backward compatible)."""
+        q = self.encoder.encode([query], convert_to_numpy=True)
+        q = torch.from_numpy(q).float().to(self.device)
+        q = q / q.norm(dim=1, keepdim=True).clamp_min(1e-12)
+        scores = (q @ self.embeddings.T)[0]
+
+        inc = set(t.lower() for t in types) if types else None
+        exc = set(t.lower() for t in exclude_types) if exclude_types is not None else self.exclude_types
+        if inc is not None or exc:
+            mask = torch.tensor(
+                [((inc is None) or (m.get("type", "") in inc)) and (m.get("type", "") not in exc)
+                 for m in self.metadata],
+                dtype=torch.bool, device=scores.device)
+            scores = scores.masked_fill(~mask, float("-inf"))
+
+        k = min(k, int((scores > float("-inf")).sum().item()))
+        if k <= 0:
+            return []
+        top = torch.topk(scores, k)
+        return [(self.metadata[i]["text"], self.metadata[i]["file"], s)
+                for i, s in zip(top.indices.tolist(), top.values.tolist())]
+
+
+def fit_context(sp, results, token_budget: int) -> str:
+    """Join retrieved chunks (sanitized), keeping within the token budget."""
+    parts, used = [], 0
+    for text, _file, _score in results:
+        text = sanitize(text)  # vault markdown is full of tokenizer-OOV chars
+        n = len(sp.Encode(text))
+        if used + n > token_budget:
+            if not parts:  # always include at least a truncated first chunk
+                ids = sp.Encode(text)[:token_budget]
+                parts.append(sp.Decode(ids))
+            break
+        parts.append(text)
+        used += n
+    return "\n\n".join(parts)
+
+
+# ---------------------------------------------------------------------------
+# Generation
+# ---------------------------------------------------------------------------
+
+@torch.no_grad()
+def generate_stream(model, sp, prompt: str, device, max_new=200,
+                    temp=0.3, top_k=40, repetition_penalty=1.15,
+                    require_think_close=False):
+    """KV-cached streaming generation with EOS + turn-marker stopping.
+
+    require_think_close: the prompt was prefilled with '<thinking>' -- ban EOS until the model
+    has emitted '</thinking>' AND >=4 answer tokens after it (think2 chat bug: the model thought,
+    then stopped without answering).
+
+    Returns (text, gen_tokens, decode_seconds).
+    """
+    ids = sp.Encode(prompt)
+    x = torch.tensor([ids], dtype=torch.long, device=device)
+
+    def sample(logits, generated_tokens, ban_eos=False):
+        logits = logits[:, -1, :]
+        if ban_eos:
+            logits = logits.clone()
+            logits[0, EOS_ID] = float("-inf")
+        if temp <= 0:
+            return logits.argmax(dim=-1, keepdim=True)
+        if repetition_penalty != 1.0 and generated_tokens:
+            # vectorized: no per-token .item() GPU sync, no Python loop (that tanked tok/s)
+            idx = torch.tensor(list(set(generated_tokens)), device=logits.device)
+            vals = logits[0, idx]
+            logits[0, idx] = torch.where(vals > 0, vals / repetition_penalty, vals * repetition_penalty)
+        logits = logits / temp
+        if top_k and top_k > 0:
+            v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
+            logits[logits < v[:, [-1]]] = float("-inf")
+        return torch.multinomial(F.softmax(logits, dim=-1), num_samples=1)
+
+    logits, _, past = model(x, return_cache=True)
+    pos = x.shape[1]
+    out_ids = []
+    closed, since_close = (not require_think_close), 0
+    nxt = sample(logits, out_ids, ban_eos=not closed)
+
+    printed = ""
+    t0 = time.time()
+    for _ in range(max_new):
+        tok = nxt.item()
+        if tok == EOS_ID:
+            break
+        out_ids.append(tok)
+        text = sp.Decode(out_ids)
+
+        # stop if the model starts a new turn
+        cut = min((text.find(s) for s in STOP_STRINGS if s in text), default=-1)
+        if cut != -1:
+            text = text[:cut]
+            print(text[len(printed):], end="", flush=True)
+            printed = text
+            break
+
+        # stream only the stable prefix (last token's text may still change)
+        stable = text[: max(len(printed), len(text) - 16)]
+        if len(stable) > len(printed):
+            print(stable[len(printed):], end="", flush=True)
+            printed = stable
+
+        if not closed and "</thinking>" in text:
+            closed = True
+        elif closed and require_think_close:
+            since_close += 1
+
+        logits, _, past = model(nxt, past_key_values=past, start_pos=pos,
+                                return_cache=True)
+        pos += 1
+        nxt = sample(logits, out_ids,
+                     ban_eos=require_think_close and (not closed or since_close < 4))
+
+    final = sp.Decode(out_ids)
+    cut = min((final.find(s) for s in STOP_STRINGS if s in final), default=-1)
+    if cut != -1:
+        final = final[:cut]
+    print(final[len(printed):], end="", flush=True)
+    print()
+    return final.strip(), len(out_ids), time.time() - t0
+
+
+@torch.no_grad()
+def generate_stream_tools(model, sp, prompt, device, max_new=200, temp=0.3, top_k=40, repetition_penalty=1.15, calc_query=None):
+    """Tool-aware variant of generate_stream: routes <tool ...> calls through src.tool_dispatch and
+    injects <result> back (markup suppressed). Stops at chat turn markers (STOP_STRINGS). Returns
+    (text, gen_tokens, decode_seconds) like generate_stream. calc_query (the raw user question) lets
+    the calc tool compute from the question itself, bypassing the model's unreliable operand copy."""
+    from src.tool_dispatch import run_tool_loop, TurnBudget
+    ids = sp.Encode(prompt)
+
+    class _Engine:
+        def __init__(self):
+            x = torch.tensor([ids], dtype=torch.long, device=device)
+            logits, _, self.past = model(x, return_cache=True)
+            self.start_pos = x.shape[1]
+            self.eos = EOS_ID
+            self.count = 0
+            self.generated_tokens = []
+            self.pending = self._sample(logits)
+
+        def _sample(self, logits):
+            if temp <= 0:
+                return logits[:, -1, :].argmax(dim=-1, keepdim=True)
+            lg = logits[:, -1, :]
+            if repetition_penalty != 1.0 and self.generated_tokens:
+                # vectorized: no per-token .item() GPU sync, no Python loop (that tanked tok/s)
+                idx = torch.tensor(list(set(self.generated_tokens)), device=lg.device)
+                vals = lg[0, idx]
+                lg[0, idx] = torch.where(vals > 0, vals / repetition_penalty, vals * repetition_penalty)
+            lg = lg / temp
+            if top_k and top_k > 0:
+                v, _ = torch.topk(lg, min(top_k, lg.size(-1)))
+                lg[lg < v[:, [-1]]] = float("-inf")
+            return torch.multinomial(F.softmax(lg, dim=-1), num_samples=1)
+
+        def next_token(self):
+            tid = self.pending.item()
+            if tid == self.eos:
+                return tid
+            self.count += 1
+            self.generated_tokens.append(tid)
+            logits, _, self.past = model(self.pending, past_key_values=self.past,
+                                         start_pos=self.start_pos, return_cache=True)
+            self.start_pos += 1
+            self.pending = self._sample(logits)
+            return tid
+
+        def feed(self, tok_ids):
+            if not tok_ids:
+                return
+            self.generated_tokens.extend(tok_ids)
+            x = torch.tensor([tok_ids], dtype=torch.long, device=device)
+            logits, _, self.past = model(x, past_key_values=self.past,
+                                         start_pos=self.start_pos, return_cache=True)
+            self.start_pos += len(tok_ids)
+            self.pending = self._sample(logits)   # resample AFTER the injected result
+
+    t0 = time.time()
+    eng = _Engine()
+    text = run_tool_loop(eng, sp.Encode, sp.Decode, max_new, budget=TurnBudget(),
+                         on_delta=lambda d: print(d, end="", flush=True),
+                         stop_strings=STOP_STRINGS, calc_query=calc_query)
+    print()
+    return text.strip(), eng.count, time.time() - t0
+
+
+# ---------------------------------------------------------------------------
+# Chat loop
+# ---------------------------------------------------------------------------
+
+def main():
+    parser = argparse.ArgumentParser(description="Rion RAG chat over the vault")
+    parser.add_argument("--ckpt", default="checkpoints/rion-500m-rag-mt2/best.pt")
+    parser.add_argument("--model", default="500m",
+                        choices=["125m", "350m", "500m", "1b", "4b"],
+                        help="RionConfig size preset (must match --ckpt)")
+    parser.add_argument("--dtype", default="fp32", choices=["fp32", "bf16"],
+                        help="bf16 halves resident weights; required for 4b on a 16 GB card")
+    parser.add_argument("--tokenizer", default="data/tokenizer_v2/tokenizer.model")
+    parser.add_argument("--index", default="data/vault_index.pt")
+    parser.add_argument("--k", type=int, default=3, help="chunks to retrieve")
+    parser.add_argument("--min-score", type=float, default=0.30,
+                        help="drop chunks below this cosine similarity; if "
+                             "none pass, answer without context (chat mode)")
+    parser.add_argument("--max-new", type=int, default=200)
+    parser.add_argument("--temp", type=float, default=0.3, help="0 = greedy")
+    parser.add_argument("--top-k", type=int, default=40)
+    parser.add_argument("--repetition-penalty", type=float, default=1.15,
+                        help="repetition penalty (1.0 = no penalty)")
+    parser.add_argument("--query", type=str, default=None, help="one-shot mode")
+    parser.add_argument("--no-retrieval", action="store_true")
+    parser.add_argument("--no-tools", action="store_true",
+                        help="Disable tool dispatch (calc/skill/code) during generation")
+    parser.add_argument("--show-sources", action="store_true",
+                        help="print retrieved files/scores each turn")
+    parser.add_argument("--compare-gate", action="store_true",
+                        help="enable the comparison->parametric gate (off by default: 3 live "
+                             "serving failures on 2026-07-05; see TRAINING_LOG)")
+    parser.add_argument("--think", action="store_true",
+                        help="prefill '<thinking>' after the assistant marker on vault turns so a "
+                             "thinking-tuned ckpt ALWAYS thinks (it emits tags on only ~5% of its "
+                             "training mix, so unforced thinking is a coin flip)")
+    parser.add_argument("--think-mode", default="model", choices=["model", "scaffold"],
+                        help="model = the ckpt writes its own thought (prefill the tag only); "
+                             "scaffold = the MOUTH writes the whole thought from ticket metadata "
+                             "(deterministic, can't be wrong; needs a thinking-tuned ckpt). "
+                             "Runtime switch — same checkpoint, no retraining.")
+    parser.add_argument("--sessions", default="rion_sessions",
+                        help="Cold-tier session archive dir (separate from the vault; never indexed)")
+    args = parser.parse_args()
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    print(f"Device: {device}")
+
+    import sentencepiece as spm
+    sp = spm.SentencePieceProcessor()
+    sp.Load(args.tokenizer)
+
+    cfg = getattr(RionConfig, f"rion_{args.model}")(vocab_size=sp.GetPieceSize())
+    model = RionTransformer(cfg)
+    if not os.path.exists(args.ckpt):
+        sys.exit(f"Checkpoint not found: {args.ckpt}\n"
+                 f"Run cycles/finetune_rag.py first.")
+    print(f"Loading model: {args.ckpt}")
+    ckpt = torch.load(args.ckpt, map_location="cpu", weights_only=False)
+    model.load_state_dict(ckpt["model"] if "model" in ckpt else ckpt)
+    if args.dtype == "bf16":
+        # cast_params_, not model.to: .to() would cast the complex rope_freqs
+        # buffer and destroy positional encoding. 4b in fp32 is 13.8 GB.
+        from src.rion_transformer import cast_params_
+        cast_params_(model, torch.bfloat16)
+    model.eval().to(device)
+
+    retriever = None
+    if not args.no_retrieval:
+        if os.path.exists(args.index):
+            retriever = VaultRetriever(args.index, device)
+        else:
+            print(f"WARNING: no vault index at {args.index} — running without "
+                  f"retrieval. Build one with run_vault_indexer.py")
+    mouth = Mouth("rion_memory")   # the Mouth: routes every turn; entity/keyword extraction lives inside it
+
+    from pathlib import Path
+    known_companies = set()
+    known_models = set()
+    model_to_company = {}
+    
+    TRIM_WORDS = {
+        "premium", "limited", "platinum", "base", "sport", "touring", "type", "r", "gt", "sel", "se", "ev",
+        "core", "recharge", "hybrid", "phev", "crossover", "sedan", "coupe", "suv"
+    }
+    
+    PARENT_MAP = {
+        "chevrolet": "general-motors",
+        "gmc": "general-motors",
+        "lexus": "toyota",
+        "audi": "volkswagen",
+        "kia": "hyundai",
+        "jeep": "stellantis"
+    }
+    
+    # 1. Load companies from companies/ directory first
+    companies_path = Path("rion_memory/03-Knowledge/companies")
+    if companies_path.exists():
+        for p in companies_path.glob("*.md"):
+            known_companies.add(p.stem.lower())
+            
+    # 2. Process car files with parent mapping and deduplication
+    cars_path = Path("rion_memory/03-Knowledge/cars")
+    if cars_path.exists():
+        for p in cars_path.glob("*.md"):
+            parts = p.stem.split("-")
+            co_name = parts[0].lower()
+            
+            if co_name in PARENT_MAP:
+                co_name = PARENT_MAP[co_name]
+                
+            # Find if there is an existing company that matches co_name (e.g. "ford" in "ford-motor-company")
+            matched_co = None
+            for c in known_companies:
+                if co_name == c or co_name in c.split("-"):
+                    matched_co = c
+                    break
+                    
+            if matched_co:
+                resolved_co = matched_co
+            else:
+                known_companies.add(co_name)
+                resolved_co = co_name
+                
+            if len(parts) > 1:
+                for part in parts[1:-1]:
+                    part_lower = part.lower()
+                    if len(part_lower) > 2 and part_lower not in TRIM_WORDS and part_lower not in {"motor", "company", "systems"}:
+                        known_models.add(part_lower)
+                        model_to_company[part_lower] = resolved_co
+
+    ctx_len = cfg.context_length
+    mem = ConversationMemory(hot_max=6)   # Hot/Warm compress-not-clear (Cycle 78, src/memory.py)
+    cold_log = []                         # Cold tier: archived to --sessions on exit, never indexed
+    k = args.k
+
+    def get_mentioned_entities(text: str) -> tuple[set, set]:
+        STOP_PARTS = {
+            "the", "company", "systems", "motor", "corporation", "corp", 
+            "inc", "co", "limited", "ltd", "group", "association", 
+            "industries", "technologies", "platforms", "solutions", "services", "ai", "labs"
+        }
+        words = re.findall(r'\b\w+\b', text.lower())
+        cos = set()
+        models = set()
+        
+        # 1. Match companies
+        for co in known_companies:
+            co_parts = co.split("-")
+            sig_parts = [p.lower() for p in co_parts if len(p) > 2 and p.lower() not in STOP_PARTS]
+            if not sig_parts:
+                sig_parts = [p.lower() for p in co_parts if len(p) > 2]
+            for part in sig_parts:
+                if any(part in w for w in words):
+                    cos.add(co)
+                    break
+                        
+        # 2. Match models & map to parent company
+        for m in known_models:
+            if any(m in w for w in words):
+                models.add(m)
+                parent_co = model_to_company.get(m)
+                if parent_co:
+                    matched_co = None
+                    for c in known_companies:
+                        if parent_co in c.split("-"):
+                            matched_co = c
+                            break
+                    if matched_co:
+                        cos.add(matched_co)
+                    else:
+                        cos.add(parent_co)
+                
+        return cos, models
+
+    def answer(question: str):
+        question = sanitize(question)
+        
+        # --- Mouth digests the turn; the CEO routes it ---
+        ticket = mouth.parse(question, compare_gate=args.compare_gate)
+        route = ticket["route"]
+
+        # calc: the tool computes straight from the question; the Stomach isn't needed
+        if route == "calc":
+            from src.tool_dispatch import dispatch as _calc, TurnBudget
+            res = _calc("calc", ticket.get("expression", question), TurnBudget())
+            mm = re.match(r"<result>(.*)</result>", res)
+            print(mm.group(1) if mm else "I could not compute that.")
+            return
+        if route == "web":
+            print("(live web research is not wired in yet.)")
+            return
+        if route == "shell":
+            print("(file/vault commands are not wired in yet.)")
+            return
+        if route == "recall":
+            # conversation-meta questions: a deterministic lookup over Warm+Hot -- the 500M never
+            # sees these (mt2 answered "what was the first company I asked about" with a repeated
+            # fact; the memory tier ALWAYS knows). Also keeps the resolver from entity-rewriting them.
+            topics = list(mem.warm)
+            for hq, _ha in mem.hot:                      # chronological: Warm topics, then Hot
+                h_cos, h_mods = get_mentioned_entities(hq)
+                if h_cos or h_mods:
+                    t = sorted(h_cos or h_mods)[0].replace("-", " ")
+                    if t not in topics:
+                        topics.append(t)
+            which = ticket.get("which", "all")
+            if not topics:
+                print("We haven't discussed anything yet.")
+            elif which == "first":
+                print(f"The first topic you asked about was {topics[0]}.")
+            elif which == "last" and len(topics) > 1:
+                print(f"Before this, you asked about {topics[-2]}.")
+            else:
+                print("So far you've asked about: " + ", ".join(topics) + ".")
+            return
+
+        # Only questions / note-creation ground in the vault. Greetings, chat, and code skip retrieval
+        # entirely -- which structurally prevents the greeting-echo and context-contamination bugs.
+        ground = retriever is not None and route in ("rag", "create") and ticket.get("retrieve", True)
+        if not ticket.get("retrieve", True) and args.show_sources:
+            print("  [gate: comparison question -> parametric (retrieval skipped)]")
+
+        context = None
+        if route in ("rag", "create"):
+            # topic-shift guard (Cycle 78): DEMOTE the old topic to Warm instead of wiping history --
+            # the model keeps the recall ("earlier: ford") without the detail that contaminates.
+            # Runs for gated (retrieve:False) turns too, else demotion silently stops firing.
+            if mem.hot and (known_companies or known_models):
+                curr_cos, curr_mods = get_mentioned_entities(question)
+                if curr_cos or curr_mods:
+                    hist_cos, hist_mods = set(), set()
+                    for hq, _ha in mem.hot:
+                        h_cos, h_mods = get_mentioned_entities(hq)
+                        hist_cos |= h_cos
+                        hist_mods |= h_mods
+                    shift = False
+                    if curr_cos and hist_cos and not (curr_cos & hist_cos):
+                        shift = True
+                    if not shift and curr_mods and hist_mods and not (curr_mods & hist_mods):
+                        shift = True
+                    if shift:
+                        demoted = sorted(hist_cos | hist_mods)
+                        mem.demote([n.replace("-", " ") for n in demoted])
+                        print(f"  [Topic shift: demoted {demoted} to Warm]")
+
+        if ground:
+            search_query = ticket.get("search_query") or question     # cleaned query from the Mouth
+            # reference resolution (Cycle 78's validated win): a follow-up that names no entity
+            # retrieves on the current Hot topic, not the bare pronoun ("When was it founded?"
+            # on its own retrieves a random 1886 company; "ford motor company When was it
+            # founded?" retrieves Ford).
+            q_cos, q_mods = get_mentioned_entities(question)
+            if not q_cos and not q_mods:
+                topic = None
+                for hq, _ha in reversed(mem.hot):
+                    h_cos, h_mods = get_mentioned_entities(hq)
+                    if h_cos or h_mods:
+                        topic = sorted(h_cos or h_mods)[0].replace("-", " ")
+                        break
+                if topic is None and mem.warm:
+                    topic = mem.warm[-1]
+                if topic:
+                    search_query = f"{topic} {search_query}"
+                    if args.show_sources:
+                        print(f"  [resolved retrieval query -> \"{search_query}\"]")
+
+            results = [r for r in retriever.search(search_query, k=k)
+                       if r[2] >= args.min_score]
+            if args.show_sources:
+                if results:
+                    for _t, f, s in results:
+                        print(f"  [retrieved] {f}  (score {s:.3f})")
+                else:
+                    print(f"  [retrieved] nothing above min-score "
+                          f"{args.min_score} -- chat mode")
+            if results:
+                # budget: leave room for generation + prompt/history overhead
+                budget = ctx_len - args.max_new - 192
+                context = fit_context(sp, results, max(budget // 2, 128))
+            # Warm recall rides in the context block (the history slots stay verbatim-Hot only)
+            warm = mem.warm_note()
+            if warm:
+                context = f"{warm}\n\n{context}" if context else warm
+
+        # trim a local copy of Hot until the prompt fits (mem keeps its own hot_max cap).
+        # Gated parametric turns are self-contained ("which was founded first, X or Y?") and get
+        # NO history: Hot facts about other entities leak into the answer (observed: Ford's 1903).
+        hot = list(mem.hot) if ticket.get("retrieve", True) else []
+        sysmsg = SYSTEM_PROMPT + THINK_HINT if args.think else SYSTEM_PROMPT
+        while True:
+            prompt = build_prompt(question, context=context, history=hot, system=sysmsg)
+            if args.think and route in ("rag", "create"):
+                if args.think_mode == "scaffold":
+                    # Mouth-written thought from ticket metadata: SAME templates the thinking
+                    # traces were trained on (one source of truth: gen_multiturn_traces._thought)
+                    from cycles.gen_multiturn_traces import _thought
+                    ent = None
+                    q_cos2, q_mods2 = get_mentioned_entities(question)
+                    if q_cos2 or q_mods2:
+                        ent, kind2 = sorted(q_cos2 or q_mods2)[0].replace("-", " "), "topic"
+                    else:
+                        for hq2, _ha2 in reversed(mem.hot):
+                            h_cos2, h_mods2 = get_mentioned_entities(hq2)
+                            if h_cos2 or h_mods2:
+                                ent, kind2 = sorted(h_cos2 or h_mods2)[0].replace("-", " "), "followup"
+                                break
+                    if ent:
+                        thought = _thought(dict(entity=ent, q=question, kind=kind2))
+                        prompt += f"<thinking>{thought}</thinking> "
+                    else:
+                        prompt += "<thinking>"   # unknown entity: let the model think
+                else:
+                    prompt += "<thinking>"       # force the thought; the model only fills it in
+            if len(sp.Encode(prompt)) + args.max_new <= ctx_len or not hot:
+                break
+            hot = hot[1:]
+
+        if args.think and args.think_mode == "model" and route in ("rag", "create"):
+            print("<thinking>", end="", flush=True)      # the tag lives in the prompt; echo it
+        thinking_turn = args.think and route in ("rag", "create")
+        if args.no_tools or thinking_turn:
+            text, n, dt = generate_stream(model, sp, prompt, device,
+                                          max_new=args.max_new,
+                                          temp=args.temp, top_k=args.top_k,
+                                          repetition_penalty=args.repetition_penalty,
+                                          require_think_close=(thinking_turn and
+                                                               args.think_mode == "model"))
+        else:
+            # pass the raw question so the calc tool computes from it, not the model's transcription
+            text, n, dt = generate_stream_tools(model, sp, prompt, device,
+                                                max_new=args.max_new,
+                                                temp=args.temp, top_k=args.top_k,
+                                                repetition_penalty=args.repetition_penalty,
+                                                calc_query=question)
+        if n and dt > 0:
+            print(f"  ({n} tokens, {n / dt:.1f} tok/s)")
+        # filler-turn pruning lives in add_turn: factual turns enter Hot; greetings/chat never do
+        # (they cause echo loops)
+        # thinking tags (Cycle 81 A/B ckpts): the thought streams live for debuggability but must
+        # never persist -- Hot history and traces are trained on CLEAN answers.
+        if args.think and args.think_mode == "model" and route in ("rag", "create"):
+            text = "<thinking>" + text          # re-attach the prefilled tag so the strip matches
+        clean = re.sub(r"<thinking>.*?</thinking>\s*", "", text, flags=re.S).strip()
+        if thinking_turn and (not clean or THOUGHT_PARROT_RE.match(clean)):
+            # the thought leaked as the whole answer (think2 chat bug) -> one retry, plain prompt
+            print("  [thought-only answer -> plain retry]")
+            prompt = build_prompt(question, context=context, history=hot)
+            text, n, dt = generate_stream(model, sp, prompt, device,
+                                          max_new=args.max_new, temp=args.temp,
+                                          top_k=args.top_k,
+                                          repetition_penalty=args.repetition_penalty)
+            clean = re.sub(r"<thinking>.*?</thinking>\s*", "", text, flags=re.S).strip()
+            if THOUGHT_PARROT_RE.match(clean):
+                clean = ""                       # still a thought: treat as no-answer
+        if clean:
+            mem.add_turn(question, clean, route=route)
+            cold_log.append({"q": question, "answer": clean, "route": route})
+        else:
+            # Empty answer (model emitted EOS / a turn-marker first). Do NOT append an empty
+            # assistant turn: that pattern cues the model to keep returning empties (a death
+            # spiral that blanks every later turn). Dropping it lets the next turn recover.
+            print("  [no answer returned — try rephrasing, or /clear to reset]")
+
+    if args.query:
+        answer(args.query)
+        return
+
+    print("\nRion RAG chat. Commands: /clear, /k N, exit\n")
+    while True:
+        try:
+            q = input("you> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
+        if not q:
+            continue
+        if q.lower() in ("exit", "quit"):
+            break
+        if q == "/clear":
+            mem.clear()
+            print("(memory cleared)")
+            continue
+        if q.startswith("/k "):
+            try:
+                k = max(1, int(q.split()[1]))
+                print(f"(top-k set to {k})")
+            except (IndexError, ValueError):
+                print("usage: /k N")
+            continue
+        print("rion> ", end="", flush=True)
+        answer(q)
+
+    # Cold tier: archive the session to its own store (separate from rion_memory, never indexed)
+    if cold_log:
+        os.makedirs(args.sessions, exist_ok=True)
+        path = os.path.join(args.sessions, f"session_{int(time.time())}.jsonl")
+        with open(path, "w", encoding="utf-8") as f:
+            for i, row in enumerate(cold_log, 1):
+                f.write(json.dumps({"turn": i, **row}) + "\n")
+        print(f"(session archived -> {path})")
+
+
+if __name__ == "__main__":
+    main()

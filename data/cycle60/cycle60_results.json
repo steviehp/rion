@@ -1,0 +1,263 @@
+[
+  {
+    "run": "A_high_s0",
+    "arm": "A",
+    "rep": "high",
+    "seed": 0,
+    "steps": 3000,
+    "lr": 0.0001,
+    "chance": 0.0,
+    "metrics": [
+      {
+        "step": 1000,
+        "struct_ce": 1.5316721051931381,
+        "leakage": 0.0025,
+        "retrieval_on_acc": 0.0
+      },
+      {
+        "step": 2000,
+        "struct_ce": 1.5579151511192322,
+        "leakage": 0.0075,
+        "retrieval_on_acc": 0.006666666666666667
+      },
+      {
+        "step": 3000,
+        "struct_ce": 1.5521587580442429,
+        "leakage": 0.2875,
+        "retrieval_on_acc": 0.18
+      }
+    ]
+  },
+  {
+    "run": "A_high_s1",
+    "arm": "A",
+    "rep": "high",
+    "seed": 1,
+    "steps": 3000,
+    "lr": 0.0001,
+    "chance": 0.0,
+    "metrics": [
+      {
+        "step": 1000,
+        "struct_ce": 1.5534283369779587,
+        "leakage": 0.00125,
+        "retrieval_on_acc": 0.0033333333333333335
+      },
+      {
+        "step": 2000,
+        "struct_ce": 1.550111785531044,
+        "leakage": 0.00875,
+        "retrieval_on_acc": 0.01
+      },
+      {
+        "step": 3000,
+        "struct_ce": 1.587025299668312,
+        "leakage": 0.25125,
+        "retrieval_on_acc": 0.17
+      }
+    ]
+  },
+  {
+    "run": "B_high_s0",
+    "arm": "B",
+    "rep": "high",
+    "seed": 0,
+    "steps": 3000,
+    "lr": 0.0001,
+    "chance": 0.0,
+    "metrics": [
+      {
+        "step": 1000,
+        "struct_ce": 1.5218901932239532,
+        "leakage": 0.0,
+        "retrieval_on_acc": 0.0
+      },
+      {
+        "step": 2000,
+        "struct_ce": 1.560872659087181,
+        "leakage": 0.0025,
+        "retrieval_on_acc": 0.0
+      },
+      {
+        "step": 3000,
+        "struct_ce": 1.5485270768404007,
+        "leakage": 0.00125,
+        "retrieval_on_acc": 0.0
+      }
+    ]
+  },
+  {
+    "run": "B_high_s1",
+    "arm": "B",
+    "rep": "high",
+    "seed": 1,
+    "steps": 3000,
+    "lr": 0.0001,
+    "chance": 0.0,
+    "metrics": [
+      {
+        "step": 1000,
+        "struct_ce": 1.547311395406723,
+        "leakage": 0.0,
+        "retrieval_on_acc": 0.0
+      },
+      {
+        "step": 2000,
+        "struct_ce": 1.5476073324680328,
+        "leakage": 0.005,
+        "retrieval_on_acc": 0.0
+      },
+      {
+        "step": 3000,
+        "struct_ce": 1.588163435459137,
+        "leakage": 0.00125,
+        "retrieval_on_acc": 0.0033333333333333335
+      }
+    ]
+  },
+  {
+    "run": "C_high_s0",
+    "arm": "C",
+    "rep": "high",
+    "seed": 0,
+    "steps": 3000,
+    "lr": 0.0001,
+    "chance": 0.0,
+    "metrics": [
+      {
+        "step": 1000,
+        "struct_ce": 1.5247938334941864,
+        "leakage": 0.00125,
+        "retrieval_on_acc": 0.0033333333333333335
+      },
+      {
+        "step": 2000,
+        "struct_ce": 1.5629633069038391,
+        "leakage": 0.00125,
+        "retrieval_on_acc": 0.0033333333333333335
+      },
+      {
+        "step": 3000,
+        "struct_ce": 1.539077177643776,
+        "leakage": 0.0,
+        "retrieval_on_acc": 0.0033333333333333335
+      }
+    ]
+  },
+  {
+    "run": "C_high_s1",
+    "arm": "C",
+    "rep": "high",
+    "seed": 1,
+    "steps": 3000,
+    "lr": 0.0001,
+    "chance": 0.0,
+    "metrics": [
+      {
+        "step": 1000,
+        "struct_ce": 1.5438677072525024,
+        "leakage": 0.0,
+        "retrieval_on_acc": 0.0
+      },
+      {
+        "step": 2000,
+        "struct_ce": 1.5529517084360123,
+        "leakage": 0.00125,
+        "retrieval_on_acc": 0.0
+      },
+      {
+        "step": 3000,
+        "struct_ce": 1.5892459601163864,
+        "leakage": 0.00125,
+        "retrieval_on_acc": 0.0033333333333333335
+      }
+    ]
+  },
+  {
+    "run": "D_high_s0",
+    "arm": "D",
+    "rep": "high",
+    "seed": 0,
+    "steps": 3000,
+    "lr": 0.0001,
+    "chance": 0.0,
+    "metrics": [
+      {
+        "step": 1000,
+        "struct_ce": 2.8001878559589386,
+        "leakage": 0.0,
+        "retrieval_on_acc": 0.0
+      },
+      {
+        "step": 2000,
+        "struct_ce": 2.3653391897678375,
+        "leakage": 0.0,
+        "retrieval_on_acc": 0.0
+      },
+      {
+        "step": 3000,
+        "struct_ce": 2.119997665286064,
+        "leakage": 0.00125,
+        "retrieval_on_acc": 0.0
+      }
+    ]
+  },
+  {
+    "run": "D_high_s1",
+    "arm": "D",
+    "rep": "high",
+    "seed": 1,
+    "steps": 3000,
+    "lr": 0.0001,
+    "chance": 0.0,
+    "metrics": [
+      {
+        "step": 1000,
+        "struct_ce": 1.5540673583745956,
+        "leakage": 0.0025,
+        "retrieval_on_acc": 0.0033333333333333335
+      },
+      {
+        "step": 2000,
+        "struct_ce": 1.5660098195075989,
+        "leakage": 0.0,
+        "retrieval_on_acc": 0.0033333333333333335
+      },
+      {
+        "step": 3000,
+        "struct_ce": 1.580939143896103,
+        "leakage": 0.00125,
+        "retrieval_on_acc": 0.0
+      }
+    ]
+  },
+  {
+    "run": "A_low_s0",
+    "arm": "A",
+    "rep": "low",
+    "seed": 0,
+    "steps": 3000,
+    "lr": 0.0001,
+    "chance": 0.0,
+    "metrics": [
+      {
+        "step": 1000,
+        "struct_ce": 1.5616428852081299,
+        "leakage": 0.00125,
+        "retrieval_on_acc": 0.0033333333333333335
+      },
+      {
+        "step": 2000,
+        "struct_ce": 1.5791506171226501,
+        "leakage": 0.0,
+        "retrieval_on_acc": 0.0033333333333333335
+      },
+      {
+        "step": 3000,
+        "struct_ce": 1.5659297108650208,
+        "leakage": 0.00125,
+        "retrieval_on_acc": 0.0033333333333333335
+      }
+    ]
+  }
+]

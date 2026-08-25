@@ -1,0 +1,33 @@
+{
+  "task": {
+    "D": 48,
+    "V": 24,
+    "N": 6000,
+    "cond": 100.0,
+    "steps": 800
+  },
+  "lr_good": 19.952623149688797,
+  "lr_small": 1.9952623149688797,
+  "mu": 0.1,
+  "threshold": 1.064277156811037,
+  "best_loss": 1.0135972922009875,
+  "steps_to_threshold": {
+    "fixed_good": 98,
+    "fixed_small": null,
+    "hd_from_small": 114
+  },
+  "final_loss": {
+    "fixed_good": 1.0135972922009875,
+    "fixed_small": 1.0743986058256512,
+    "hd_from_small": 1.0138366061938073
+  },
+  "hd_lr_trajectory": {
+    "start": 1.9952623149688797,
+    "peak": 20.0,
+    "peak_step": 25,
+    "end": 20.0,
+    "rose_x": 10.02,
+    "lr_good": 19.952623149688797
+  },
+  "wall_s": 11.11
+}

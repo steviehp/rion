@@ -1,0 +1,20 @@
+# Rion runtime dependencies — direct third-party imports across src/, cycles/, run_*.py.
+# GPU packages (torch CUDA, cupy, faiss) must match your CUDA toolkit; see notes below.
+# To lock exact versions for full reproducibility:  pip freeze > requirements.lock.txt
+
+# --- core model / training ---
+torch                  # CUDA build (the 500M trains/serves on the Blackwell / 5070 Ti)
+numpy
+sentencepiece          # tokenizer_v2 (vocab 32000) + the 125M tinystories tokenizer
+
+# --- data / fine-tune ---
+datasets               # FineWeb-Edu + TinyStories pretrain, SQuAD/Dolly SFT (prepare_*_data.py)
+
+# --- retrieval / RAG ---
+faiss-cpu              # vault index build (src/faiss_indexer.py); swap for faiss-gpu if preferred
+sentence-transformers  # chunk embeddings for the vault index
+cupy                   # GPU cosine search in run_serving.py — install the cupy-cudaXXx wheel for your CUDA
+
+# --- utilities ---
+matplotlib             # training/loss plots and benchmarks
+requests               # web-research subagent / misc HTTP
