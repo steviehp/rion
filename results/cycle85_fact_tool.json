@@ -1,0 +1,36 @@
+{
+  "coverage": 0.7924528301886793,
+  "accuracy": 1.0,
+  "per_kind": {
+    "founded": {
+      "n": 12,
+      "ans": 11,
+      "hit": 11,
+      "model_hit": 11
+    },
+    "founder": {
+      "n": 12,
+      "ans": 11,
+      "hit": 11,
+      "model_hit": 12
+    },
+    "hq": {
+      "n": 12,
+      "ans": 11,
+      "hit": 11,
+      "model_hit": 12
+    },
+    "indirect": {
+      "n": 11,
+      "ans": 3,
+      "hit": 3,
+      "model_hit": 10
+    },
+    "compare": {
+      "n": 6,
+      "ans": 6,
+      "hit": 6,
+      "model_hit": 4
+    }
+  }
+}

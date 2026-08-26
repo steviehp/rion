@@ -201,7 +201,7 @@ def main():
     ap.add_argument("--gpu", type=str, default=None, help="(consumed pre-torch)")
     ap.add_argument("--json", default=None)
     ap.add_argument("--grid", default="full",
-                    choices=["full", "confirm", "soap", "precond"],
+                    choices=["full", "confirm", "soap", "precond", "heal"],
                     help="confirm = fewer configs, more steps, baseline repeated last")
     ap.add_argument("--skip-compile", action="store_true",
                     help="torch.compile on a 66-layer model can take many minutes")
@@ -237,7 +237,15 @@ def main():
         if not args.skip_compile:
             grid.append(("b4xa4 + torch.compile", 4, 4, "soap", True, 50, True, True))
 
-    if args.grid == "precond":
+    if args.grid == "heal":
+        # The EXACT healing-run config, repeated so the ~1.9x single-run spread
+        # averages out. Run this per-GPU to get a real days-to-completion figure
+        # instead of scaling one card's number by a spec-sheet ratio.
+        grid = [("warmup throwaway", 1, 4, "adamw", True, 100, True, False, {})]
+        for i in range(4):
+            grid.append((f"heal b1xa16 #{i+1}", 1, 16, "adamw", True, 100, True,
+                         False, {}))
+    elif args.grid == "precond":
         # precond_freq=50 measured ~1.9x faster than the default 10, but this
         # rig's run-to-run spread is +-20-30% (soap once measured FASTER than
         # adamw, which cannot be real). Interleave the two settings so drift
