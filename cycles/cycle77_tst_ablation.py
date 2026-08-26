@@ -56,22 +56,84 @@ def silent(fn, *a, **k):
 # ---------------------------------------------------------------------------
 BAD_FOUNDER_RE = re.compile(r"^(founded|established|created|unknown|n/?a)\b", re.I)
 
+# Organisation words. A founders field naming a company, a ministry or a merger
+# still passes the "2-4 words, capitalised last word" person test, so it has to
+# be excluded by name.
+ORG_RE = re.compile(
+    r"\b(front|group|compan(y|ies)|corporation|corp|ltd|inc|holdings|automobiles|"
+    r"banks?|consortium|ministry|government|institute|university|association|"
+    r"board|committee|merger|state|motors|industries|works|labs?)\b", re.I)
 
-def founder_surname(founders):
-    """Surname of the first listed founder, or None when the field isn't a person name.
-    Hardened after two qbank gold bugs (2026-07-03): BMW's note said 'Founded in Munich' so the
-    gold became the CITY, and prose fields like 'Stanford PhD students from the Stanford AI Lab'
-    would yield gold='Lab'. A person name here = 2-4 words with a capitalized surname, and the
-    field must not open with a verb."""
+# A product carries a capital or a digit; a category does not.
+PRODUCT_RE = re.compile(r"[A-Z0-9]")
+
+WIKILINK_RE = re.compile(r"\[\[([^\]|#]+?)(?:\|([^\]]+?))?\]\]")
+
+
+def _flat(name):
+    return re.sub(r"[^a-z0-9 ]", " ", (name or "").lower())
+
+
+def founder_surname(founders, company=None):
+    """Gold answer for a "who founded X" question, or None when the field is not
+    a person.
+
+    Hardened three times, each after a real gold bug:
+
+      2026-07-03  BMW's note said "Founded in Munich", so the gold became the
+                  CITY; "Stanford PhD students from the Stanford AI Lab" gave
+                  "Lab". -> reject fields opening with a verb, require 2-4 words.
+
+      2026-08-26  Organisations still passed the person test. "the German Labour
+                  Front" -> "Front", "Mitsubishi Heavy Industries" -> "Industries",
+                  "merger of Exxon and Mobil" -> "Exxon". None is a founder, and
+                  each produced a question with an unanswerable gold. -> ORG_RE.
+
+      2026-08-26  Eponymous companies made the question AUTO-SATISFIABLE. scored()
+                  is a bare substring test, so "Who founded Ferrari?" with gold
+                  "Ferrari" passes on any answer naming the company -- including
+                  "Ferrari was founded in 1939", which is the wrong FIELD, the
+                  precise error this bank exists to detect. 18 founder and 17
+                  indirect questions were gradeable without naming a founder.
+                  -> when the surname is already in the company name, the gold
+                  becomes the founder's FULL name ("Enzo Ferrari"), which an
+                  answer has to actually produce.
+
+    `company` is optional so the three existing single-arg callers keep working;
+    without it the eponymous check is skipped.
+    """
     if not founders or BAD_FOUNDER_RE.match(founders.strip()):
         return None
     first = re.split(r"\s+and\s+|,", founders)[0].strip()
     first = re.sub(r"[^A-Za-z ].*", "", first).strip()
     words = first.split()
-    if not 2 <= len(words) <= 4:
+    if not 2 <= len(words) <= 4 or ORG_RE.search(first):
         return None
     surname = words[-1]
-    return surname if len(surname) > 2 and surname[0].isupper() else None
+    if not (len(surname) > 2 and surname[0].isupper()):
+        return None
+    if company and surname.lower() in _flat(company).split():
+        full = " ".join(words)
+        return full if _flat(full) not in _flat(company) else None
+    return surname
+
+
+def known_for_product(known):
+    """First item in `known_for` that names a PRODUCT rather than a category.
+
+    The old version took the first comma/and-separated item unconditionally,
+    which asked "Who founded the maker of the fuels?", "...the coffee?",
+    "...the investment banking?" -- 10 of 69 indirect questions named a category
+    that dozens of companies make, so there was no single right answer to find.
+    A product carries a capital or a digit ("3 Series", "911", "Pepsi"); a
+    category does not ("fuels", "routers", "athletic shoes").
+    """
+    for part in re.split(r",|\band\b", known or ""):
+        item = WIKILINK_RE.sub(lambda m: (m.group(2) or m.group(1)).strip(), part).strip()
+        item = re.sub(r"^(the|a|an)\s+", "", item, flags=re.I).strip(" .\"'")
+        if 2 < len(item) < 30 and PRODUCT_RE.search(item):
+            return item
+    return None
 
 
 def build_qbank(companies_dir, n_companies):
@@ -90,7 +152,7 @@ def build_qbank(companies_dir, n_companies):
             ym = year_re.search(founded)
             if ym:
                 qs.append(dict(q=f"When was {name} founded?", gold=ym.group(1), src=note, kind="founded"))
-        surname = founder_surname(founders)
+        surname = founder_surname(founders, name)
         if surname:
             qs.append(dict(q=f"Who founded {name}?", gold=surname, src=note, kind="founder"))
         if hq:
@@ -120,20 +182,23 @@ def build_hard_qbank(companies_dir, n_companies, seed=0):
         name = field("Name") or note.replace("-", " ")
         founded, founders, known = field("Founded"), field("Founders"), field("Known for")
         yr = int(year_re.search(founded).group(1)) if founded and year_re.search(founded) else None
-        product = None
-        if known:
-            first = re.split(r",|\band\b", known)[0].strip()          # first named product
-            first = re.sub(r"\[\[([^\]|]+)(?:\|[^\]]+)?\]\]", r"\1", first)   # de-wikilink [[Claude]] -> Claude
-            first = re.sub(r"^(the|a|an)\s+", "", first, flags=re.I).strip()
-            product = first if 2 < len(first) < 30 else None
+        product = known_for_product(known)
         cos.append(dict(note=note, name=name, yr=yr, founders=founders, product=product))
         if len(cos) >= max(n_companies, 8):
             break
 
     qs = []
     # indirect (product -> founder)
+    # A product two companies both claim has no single right answer, so the
+    # question is unanswerable rather than hard. Drop it instead of guessing.
+    claimed = {}
     for c in cos:
-        surname = founder_surname(c["founders"]) if c["product"] else None
+        if c["product"]:
+            claimed.setdefault(c["product"].lower(), set()).add(c["note"])
+    for c in cos:
+        if c["product"] and len(claimed[c["product"].lower()]) > 1:
+            continue
+        surname = founder_surname(c["founders"], c["name"]) if c["product"] else None
         if surname:
             qs.append(dict(q=f"Who founded the maker of the {c['product']}?", gold=surname,
                            src=c["note"], kind="indirect"))
