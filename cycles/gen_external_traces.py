@@ -1,10 +1,11 @@
 """
 gen_external_traces.py -- import external SFT sets into rion's own prompt format.
 
-Two sources, each chosen against a MEASURED weakness rather than vibes:
+Four sources, each admitted or rejected on MEASUREMENT (200-row samples scored
+with rion's own tokenizer), not on the dataset's reputation:
 
-  No_Robots  (HuggingFaceH4/no_robots, ~621 tok/row)
-      Human-authored instructions with no AI boilerplate. Targets the thin
+  No_Robots  (HuggingFaceH4/no_robots)
+      Human-authored instructions, 0.7% AI-boilerplate rate. Targets the thin
       conversational register: asked "Hello, how are you?", mt2 answers
       "I'm Rion." and the 4B "I'm doing well, thank you. How can I help you?"
 
@@ -14,11 +15,25 @@ Two sources, each chosen against a MEASURED weakness rather than vibes:
       was founded first, Ferrari or Ford?" -> wrong on BOTH mt2 and the 4B).
       HotpotQA labels these `type: comparison`, so they can be oversampled.
 
-NOT imported, and why:
-  OpenThoughts-114k  ~7,345 tok/row -- 7x rion's entire 1024 context.
-  Bespoke-Stratos-17k ~1,910 tok/row -- ~2x over. Truncation would train the
-      model to open a reasoning block and never close it. Use rion's own
-      cycles/gen_tst_traces.py short-form <think> traces instead.
+  LongForm   (akoksal/LongForm) -- SOURCE-FILTERED
+      86% of rows fit 1024 and 0% carry AI boilerplate: the best-fitting set of
+      the four. BUT LongForm derives instructions BACKWARDS from documents, so
+      for its C4/Wikipedia subsets (~57% of rows) the "output" is scraped web
+      prose rather than an assistant answer. Only LONGFORM_KEEP_SOURCES survive.
+
+  WildChat-1M (allenai/WildChat-1M) -- CLICHE-FILTERED
+      55% fit 1024, so length was never the problem. The problem is that its
+      assistant turns ARE ChatGPT output: 12.7% match AI_CLICHE ("as an AI
+      language model") -- exactly the boilerplate this blend exists to avoid.
+      Rows matching the pattern, plus non-English/toxic/redacted, are dropped.
+
+NOT imported, and why (measured, not assumed):
+  OpenThoughts-114k   median 7,989 tok, p90 18,533 -- **0%** of rows fit rion's
+      1024 context, and only 2% would fit at 2048.
+  Bespoke-Stratos-17k median 3,277 tok, p90 10,373 -- **0%** fit at 1024, 18%
+      at 2048. Truncating either trains the model to open a reasoning block and
+      never close it. Use rion's own cycles/gen_tst_traces.py short-form <think>
+      traces, or raise the context first.
   Hermes function calling -- JSON schema; rion uses <tool name="x">arg</tool>
       with a runtime that overrides <result>. cycles/gen_tool_traces.py already
       emits the native format.
@@ -46,6 +61,7 @@ import json
 import time
 import random
 import argparse
+import re
 import urllib.parse
 import urllib.request
 
@@ -62,6 +78,21 @@ PAGE = 100  # datasets-server hard cap per request
 # No_Robots categories requiring world knowledge with no supplied context.
 # Keeping these would teach ungrounded answering and erode the refusal behaviour.
 DROP_CATEGORIES = {"Open QA", "Coding"}
+
+# WildChat's assistant turns ARE ChatGPT output, so 12.7% of sampled rows carry
+# the boilerplate this blend exists to avoid (No_Robots, human-authored, scores
+# 0.7%). Drop any row whose assistant text matches.
+AI_CLICHE = re.compile(
+    r"as an ai (language )?model|as a large language model|i'?m sorry,? but|"
+    r"i cannot fulfill|i don'?t have personal|i do not have personal|"
+    r"i'?d be happy to help|it'?s important to note|"
+    r"^(certainly|of course)!", re.I | re.M)
+
+# LongForm builds instructions BACKWARDS from documents, so for the C4/Wikipedia
+# subsets the "output" is a scraped web page rather than an assistant answer
+# (~57% of sampled rows; one sample was political editorialising from C4).
+# Keep only sources whose outputs are genuine task responses.
+LONGFORM_KEEP_SOURCES = {"WikiHow", "Natural Instructions", "BigBench", "BEA-GEC"}
 
 
 def _get(url, retries, throttle):
@@ -226,6 +257,52 @@ def hotpot_records(rows, n_distract=1, rng=None):
     return out
 
 
+def longform_records(rows):
+    """(instruction, no context, response) from LongForm's curated task subsets."""
+    out, dropped = [], 0
+    for r in rows:
+        if r.get("source") not in LONGFORM_KEEP_SOURCES:
+            dropped += 1                      # C4 / Wikipedia reverse-instruction
+            continue
+        q, a = (r.get("input") or "").strip(), (r.get("output") or "").strip()
+        if not q or not a:
+            continue
+        out.append({"q": sanitize(q), "ctx": None, "a": sanitize(a),
+                    "src": "longform", "kind": r.get("source", "?")})
+    return out, dropped
+
+
+def wildchat_records(rows):
+    """First English user/assistant exchange, minus AI-boilerplate responses."""
+    out, dropped_cliche, dropped_other = [], 0, 0
+    for r in rows:
+        if r.get("toxic") or r.get("redacted"):
+            dropped_other += 1
+            continue
+        if (r.get("language") or "English") != "English":
+            dropped_other += 1
+            continue
+        conv = r.get("conversation")
+        if isinstance(conv, str):
+            try:
+                conv = json.loads(conv)
+            except Exception:
+                continue
+        if not isinstance(conv, list):
+            continue
+        user = next((m.get("content") for m in conv if m.get("role") == "user"), None)
+        asst = next((m.get("content") for m in conv if m.get("role") == "assistant"), None)
+        if not user or not asst:
+            dropped_other += 1
+            continue
+        if AI_CLICHE.search(asst):
+            dropped_cliche += 1
+            continue
+        out.append({"q": sanitize(user.strip()), "ctx": None,
+                    "a": sanitize(asst.strip()), "src": "wildchat", "kind": "chat"})
+    return out, dropped_cliche, dropped_other
+
+
 def pack(examples):
     """Compact tensor format -- identical to cycles/prepare_rag_data.py:pack."""
     offsets, label_starts, flat = [0], [], []
@@ -256,6 +333,10 @@ def main():
     ap.add_argument("--cache", default="data/_external_cache")
     ap.add_argument("--n-norobots", type=int, default=9500)
     ap.add_argument("--n-hotpot", type=int, default=8000)
+    ap.add_argument("--n-longform", type=int, default=0,
+                    help="LongForm rows to scan; ~20%% survive the source filter")
+    ap.add_argument("--n-wildchat", type=int, default=0,
+                    help="WildChat rows to scan; ~48%% survive cliche+length filters")
     ap.add_argument("--n-distract", type=int, default=1,
                     help="distractor paragraphs added beside the gold ones")
     ap.add_argument("--max-len", type=int, default=1024)
@@ -295,6 +376,26 @@ def main():
         if not recs:
             shortfall.append("hotpotqa produced 0 records")
         records += recs
+    if args.n_longform:
+        rows = fetch_rows("akoksal/LongForm", "default", "train",
+                          args.n_longform, args.cache, throttle=args.throttle)
+        recs, dropped = longform_records(rows)
+        print(f"  longform:  {len(recs)} usable from {len(rows)} rows "
+              f"({dropped} dropped: reverse-instruction sources, kept "
+              f"{sorted(LONGFORM_KEEP_SOURCES)})")
+        if not recs:
+            shortfall.append("longform produced 0 records")
+        records += recs
+    if args.n_wildchat:
+        rows = fetch_rows("allenai/WildChat-1M", "default", "train",
+                          args.n_wildchat, args.cache, throttle=args.throttle)
+        recs, d_cliche, d_other = wildchat_records(rows)
+        print(f"  wildchat:  {len(recs)} usable from {len(rows)} rows "
+              f"({d_cliche} dropped for AI boilerplate, {d_other} non-English/"
+              f"toxic/redacted/malformed)")
+        if not recs:
+            shortfall.append("wildchat produced 0 records")
+        records += recs
 
     # A rate-limited run must not quietly ship a one-sided dataset: the whole
     # point of the blend is that each source targets a different weakness.
@@ -307,7 +408,7 @@ def main():
         sys.exit("no records fetched -- check network / dataset availability")
 
     # ---- encode into rion's prompt format -----------------------------
-    examples, skipped, by_src = [], {"no_robots": 0, "hotpotqa": 0}, {}
+    examples, skipped, by_src = [], {"no_robots": 0, "hotpotqa": 0, "longform": 0, "wildchat": 0}, {}
     for r in records:
         prompt = build_prompt(r["q"], context=r["ctx"], system=SYSTEM_PROMPT)
         pids = sp.Encode(prompt)
