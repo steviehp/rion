@@ -51,12 +51,35 @@ class VaultRetriever:
         self.encoder = SentenceTransformer("all-MiniLM-L6-v2", device=str(device))
         print(f"{C_SEARCH}[retrieval] Loaded {emb.shape[0]} vault chunks into index.{C_RESET}")
 
-    def search(self, query: str, k: int = 3):
+    def search(self, query: str, k: int = 3, types=None, exclude_types=None):
+        """Cosine retrieval, optionally filtered by frontmatter `type`.
+
+        Cycle 85: this retriever was type-blind while run_rag's was not, so the
+        benchmark could not see what serving does. It mattered the moment the
+        vault gained person/place notes -- they crowd the top-k for company
+        questions ("founded first" retrieving a founder note that has no year),
+        costing 9.4pp on cycle79. Chunks with no `type` are always kept, so an
+        older index still behaves exactly as before.
+        """
         q = self.encoder.encode([query], convert_to_numpy=True)
         q = torch.from_numpy(q).float().to(self.device)
         q = q / q.norm(dim=1, keepdim=True).clamp_min(1e-12)
         scores = (q @ self.embeddings.T)[0]
-        k = min(k, len(self.metadata))
+
+        inc = set(t.lower() for t in types) if types else None
+        exc = set(t.lower() for t in exclude_types) if exclude_types else set()
+        if inc is not None or exc:
+            mask = torch.tensor(
+                [(not m.get("type"))
+                 or (((inc is None) or (m.get("type", "").lower() in inc))
+                     and (m.get("type", "").lower() not in exc))
+                 for m in self.metadata],
+                dtype=torch.bool, device=scores.device)
+            scores = scores.masked_fill(~mask, float("-inf"))
+
+        k = min(k, int((scores > float("-inf")).sum().item()))
+        if k <= 0:
+            return []
         top = torch.topk(scores, k)
         return [(self.metadata[i]["text"], self.metadata[i]["file"], s)
                 for i, s in zip(top.indices.tolist(), top.values.tolist())]

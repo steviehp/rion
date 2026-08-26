@@ -166,3 +166,33 @@ class FactStore:
 
     def _display(self, canon):
         return canon.replace("-", " ").title().replace(" Ai", " AI")
+
+
+# ---------------------------------------------------------------------------
+# Retrieval type routing (Cycle 85)
+# ---------------------------------------------------------------------------
+
+# Frontmatter `type` values that hold company facts. A question asking for a
+# company's founding year, founders or headquarters should retrieve the COMPANY
+# note -- the founder's own note says "Adi Dassler founded Adidas" without ever
+# naming the year, so it is semantically close and factually useless here.
+COMPANY_FACT_FIELDS = {"founded", "founders", "headquarters", "industry", "known_for"}
+
+# Types created by cycles/promote_vault_entities.py. They enrich the mesh but
+# compete for the same top-k slots, which cost cycle79 9.4pp when unfiltered.
+PROMOTED_TYPES = {"person", "place"}
+
+
+def route_types(question, store=None):
+    """(types, exclude_types) for a question -- either may be None.
+
+    Narrow only when we are confident: a company-fact intent WITH a company
+    entity named. Everything else retrieves unfiltered, so questions about
+    people or places still reach their own notes.
+    """
+    field = FactStore.intent(question)
+    if field not in COMPANY_FACT_FIELDS:
+        return None, None
+    if store is not None and not store.entities_in(question):
+        return None, None
+    return None, sorted(PROMOTED_TYPES)

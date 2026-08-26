@@ -172,10 +172,28 @@ def gen(model, sp, prompt, device, max_new, temp):
                   max_new=max_new, temp=temp, stop_strings=STOP)
 
 
+_FACTSTORE = None
+
+
+def _route(query):
+    """Cycle 85: keep person/place notes out of the top-k for company-fact
+    questions. A founder's own note is semantically close but factually useless
+    for "founded first" -- it names no year. Unfiltered, these cost 9.4pp."""
+    global _FACTSTORE
+    try:
+        from src.fact_lookup import FactStore, route_types
+        if _FACTSTORE is None:
+            _FACTSTORE = FactStore()
+        return route_types(query, _FACTSTORE)
+    except Exception:
+        return None, None
+
+
 def retrieve_context(retriever, sp, cfg, queries, k, min_score, reserve):
     hits, files = [], set()
     for query in queries:
-        for txt, f, s in retriever.search(query, k=k):
+        inc, exc = _route(query)
+        for txt, f, s in retriever.search(query, k=k, types=inc, exclude_types=exc):
             if s >= min_score:
                 hits.append((txt, f, s)); files.add(os.path.basename(f)[:-3])
     if not hits:
