@@ -2180,3 +2180,77 @@ python cycles/finetune_rag.py --model 4b --ckpt checkpoints/rion-4b/grown.pt \
 CUDA_VISIBLE_DEVICES=0 python cycles/cycle79_error_taxonomy.py --live --model 4b \
     --dtype bf16 --ckpt checkpoints/rion-4b/best.pt
 ```
+
+---
+
+## 2026-08-25 — 4B throughput sweep: healing is weeks, not months (and a noise lesson)
+
+**Why**: the healing-pretrain plan rested on ~680 tok/s, which came from *SFT on
+short sequences* (mean 291 tok). Pretraining runs full 1024-token windows off the
+memmap — a different workload. `cycles/sweep_throughput.py` measures the real one.
+
+**Headline (robust)**: at `--batch-size 1 --accum 16` the 4B runs **~3,000–5,000
+tok/s**, so one epoch over `data/pretrain_v2`'s 7.00B tokens is **~2–4 weeks**,
+not the ~4 months extrapolated from the SFT figure. Peak VRAM ~8.6–9.9 GiB, well
+inside the 5070 Ti.
+
+**Robust finding — small microbatch wins.** b1×a16 beat b2×a8 in two independent
+runs (1,414 vs 961; ~3,800 vs ~1,000) *and* used less memory. Backwards from
+normal GPU intuition, but the per-step arithmetic explains it: solving
+`4f + o = 9.15` and `16f + o = 11.59` across two accumulation settings gives
+**forward/backward ≈ 0.20 s per microbatch and an optimizer step of ≈ 8.3 s**
+(AdamW ≈ 1.4 s). The optimizer step dominates, so maximise accumulation to
+amortise it.
+
+**THE MEASUREMENT LESSON — most of this rig's differences were noise.**
+`--grid precond` interleaved `precondition_frequency` 10 vs 50 three times each.
+But SOAP only eigendecomposes when `state['step'] % frequency == 0`, and with
+2 warmup + 6 timed steps `state['step']` never exceeds ~7 — **neither setting
+ever triggers a decomposition, so all six runs did identical work**. They spanned
+**2,902–5,437 tok/s: 1.87× spread on identical workloads.**
+
+Consequences, stated plainly:
+- **`precondition_frequency=50` is NOT a 1.9× win.** It measured 7,005 tok/s once;
+  on repetition freq50 averaged 3,010 and freq10 averaged 4,170. Retracted.
+- **`max_precond_dim=2048` does nothing** (3,282 vs 3,861 default). The hypothesis
+  that rion's 5632-wide FFN forces a 5632×5632 eigendecomposition was **wrong** —
+  or at least invisible at this step count.
+- **The `empty_cache` patch (1.6×) is UNCONFIRMED.** It has a real mechanism and a
+  same-run A/B (3,282 vs 2,033), but that gap sits inside the noise band. Kept
+  because it cannot hurt correctness (`empty_cache` is purely a memory hint), not
+  because it is proven.
+- Corroborating tell: SOAP once measured *faster* than AdamW (3,861 vs 3,663),
+  which cannot be real.
+
+Two earlier estimates were also junk and are retracted: the first sweep's 377
+tok/s baseline (one warmup step could not absorb CUDA init — the same config
+re-measured at 961/1,019 with 3 warmup steps, an ordering control that ran the
+baseline first *and* last and agreed within 6%), and the 215-day projection built
+on it.
+
+**Rig bugs found and fixed**
+- The sweep was running on the **wrong GPU**. This machine's shell exports
+  `CUDA_VISIBLE_DEVICES=1` — the RTX PRO 2000, which desktop apps hold at ~15.9 of
+  16.3 GiB — and every `_select_gpu` in this repo *returns early* when that env var
+  is set, silently ignoring `--gpu`. Fixed in the sweep (an explicit `--gpu` now
+  overrides and says so). **`finetune_rag.py`, `pretrain_500m.py` and `train_1b.py`
+  still have this**, and combined with `--gpu blackwell` matching the PRO 2000 by
+  name, there are two independent ways to land on the wrong card. Fix before
+  launching a multi-week run.
+- Building the model on CPU in fp32 (~14 GB of host init) per config; now built
+  directly on-GPU in bf16 — **0.3 s instead of minutes**.
+- `pretrain_500m.py` hardcoded `RionConfig.rion_500m`; added `--model` so the
+  healing run can actually load the 4B.
+
+**If knob-level numbers are ever needed**: far more steps per config (enough that
+the decomposition actually fires), locked GPU clocks, and an idle card. As it
+stands the rig resolves ~2× effects, not 20% ones.
+
+**Recommended healing command** (throughput-tuned shape; SOAP vs AdamW unresolved,
+so start with the cheaper optimizer):
+```
+CUDA_VISIBLE_DEVICES=0 python cycles/pretrain_500m.py --model 4b \
+    --data data/pretrain_v2 --resume checkpoints/rion-4b/grown.pt \
+    --out checkpoints/rion-4b-healed --batch-size 1 --accum 16 \
+    --max-lr 6e-5 --min-lr 6e-6 --warmup 2000
+```

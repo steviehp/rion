@@ -39,6 +39,11 @@ else:
     #     In this case, all the grad except the "specified" trainable parameters will be set to None after being calculated.
 BACKWARD_VERBOSE = 0
 
+# rion: see BlockOptimizer.step. Upstream empties the CUDA allocator cache every
+# optimizer step; rion only does it on block switches. Flip to True for upstream
+# behaviour (A/B'd by cycles/sweep_throughput.py).
+EMPTY_CACHE_EVERY_STEP = False
+
 def print_rank_0(s, force=True):
     if not torch.distributed.is_initialized():
         print(s)
@@ -229,9 +234,18 @@ class BlockOptimizer(Optimizer):
         else:
             self.step_single_gpu(*args, **kwargs)
 
-        torch.cuda.empty_cache()
+        # rion modification: upstream calls empty_cache() on EVERY step, which
+        # hands the whole allocator cache back to the driver and forces the next
+        # step to re-allocate from scratch (costly everywhere, worse under
+        # Windows/WDDM). It is only actually needed when a block switch frees
+        # the previous block's fp32 master copies. empty_cache is purely a
+        # memory hint -- dropping it never affects correctness, only peak RSS.
+        # Set EMPTY_CACHE_EVERY_STEP=True to restore upstream behaviour.
+        switching = (self.global_step + 1) % self.switch_block_every == 0
+        if switching or EMPTY_CACHE_EVERY_STEP:
+            torch.cuda.empty_cache()
 
-        if (self.global_step + 1) % self.switch_block_every == 0:
+        if switching:
             self.switch_trainable_params()
 
     def step_single_gpu(self, *args, **kwargs) -> None:
