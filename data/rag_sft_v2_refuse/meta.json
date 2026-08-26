@@ -1,0 +1,16 @@
+{
+  "kinds": {
+    "answer:headquarters": 924,
+    "answer:founders": 883,
+    "refuse:mismatch": 600,
+    "refuse:absent": 600,
+    "answer:industry": 896,
+    "refuse:fictional": 600,
+    "refuse:thin": 600,
+    "answer:founded": 897
+  },
+  "refuse": 2400,
+  "answer": 3600,
+  "merge": "data/rag_sft_v2_ext",
+  "seed": 0
+}
