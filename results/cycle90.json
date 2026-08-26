@@ -1,0 +1,76 @@
+{
+  "resolution": {
+    "n": 285,
+    "ok": 285,
+    "wrong": 0,
+    "abstain": 0,
+    "wrong_detail": []
+  },
+  "abstention": {
+    "n": 9,
+    "failed": 0,
+    "detail": []
+  },
+  "pinned": {
+    "n": 7,
+    "failed": 0,
+    "detail": []
+  },
+  "compare": {
+    "n": 299,
+    "ok": 299,
+    "wrong": 0,
+    "abstain": 0,
+    "detail": []
+  },
+  "agreement": {
+    "n": 269,
+    "drift": 6,
+    "detail": [
+      [
+        "character-ai",
+        "founded",
+        "2021",
+        "November 2021"
+      ],
+      [
+        "character-ai",
+        "founders",
+        "Noam Shazeer, Daniel De Freitas",
+        "Former Google researchers who worked on LaMDA."
+      ],
+      [
+        "midjourney",
+        "founded",
+        "2021",
+        "July 2021"
+      ],
+      [
+        "perplexity-ai",
+        "founded",
+        "2022",
+        "August 2022"
+      ],
+      [
+        "pika-labs",
+        "founded",
+        "2023",
+        "April 2023"
+      ],
+      [
+        "pika-labs",
+        "founders",
+        "Demi Guo, Chenlin Meng",
+        "Stanford PhD students from the Stanford AI Lab."
+      ]
+    ]
+  },
+  "aliases": {
+    "total": 638,
+    "tier1": 125,
+    "tier2": 7,
+    "tier3": 506,
+    "unreachable": [],
+    "collisions": 14
+  }
+}

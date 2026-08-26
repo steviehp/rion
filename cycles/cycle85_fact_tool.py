@@ -22,6 +22,28 @@ Read the coverage number as carefully as the accuracy one: a tool that answers
 40% of questions perfectly and abstains on the rest is a routing win; one that
 answers 100% by guessing is a regression waiting to happen.
 
+*** THE 6/6 THIS CYCLE REPORTED WAS NOT A VALID MEASUREMENT. Use cycle90. ***
+
+It was wrong in both directions at once:
+
+  COVERAGE. build_qbank sorts the filenames and breaks at n_companies, so this
+  bank is AMD..BYD -- 12 of 95 notes. The fact tool was answering FIVE companies
+  as a different company entirely (OpenAI->Anthropic, Nissan/Renault->Mitsubishi,
+  Volkswagen->Porsche, Runway->Pika-Labs, from a single-pass alias build letting
+  one note's [[wikilink]] claim another note's name). Every one of them sits
+  outside the window this bank looks at.
+
+  INDEPENDENCE. The gold answers come from the `## Facts` block, which the vault
+  backfill generated from the same values it wrote into the frontmatter this
+  tool reads. The tool was graded against its own source -- a tool that resolved
+  every question to the WRONG company still scores 6/6 so long as it reads that
+  company's frontmatter correctly. 6/6 measured YAML parsing, not correctness.
+
+cycle90 grades entity resolution instead (gold = the filename, so no shared
+source) across all 95 notes, and asserts abstention on shapes that must refuse.
+This cycle is kept for the routing-vs-model comparison it was built for; it is
+not a regression gate.
+
 Usage:
   python cycles/cycle85_fact_tool.py --selftest
   python cycles/cycle85_fact_tool.py --eval                       # vs the live qbank

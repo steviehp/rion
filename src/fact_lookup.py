@@ -19,10 +19,13 @@ facts. It became possible only after the vault backfill -- all 95 company notes
 now carry machine-readable `founded` / `founders` / `headquarters` frontmatter,
 where before only 10 did.
 
-Answers are returned WITH the field they came from, so a caller can refuse
-rather than guess when the intent is unclear. Returns None whenever it is not
-confident, and the model handles it as before -- this narrows the model's job,
-it does not replace it.
+ABSTENTION IS THE ENTIRE SAFETY STORY. run_rag.py short-circuits on a hit and
+never reaches the model, so a confident wrong answer here has NO recovery path --
+for that entity the tool is strictly worse than not existing. The first version
+of this module abstained 0 times in 285 questions and was confidently wrong in
+15 of them (see cycles/cycle90_fact_audit.py). Everything below that reads as
+paranoid -- the three alias tiers, the ambiguity guard, the where-was-X-founded
+abstain -- is there because that 5.3% cost more than the coverage it bought.
 
 No torch, no model, unit-testable.
 """
@@ -31,6 +34,15 @@ import re
 import glob
 
 FIELDS = ("founded", "founders", "headquarters", "industry", "known_for")
+
+# Question shapes we deliberately REFUSE even though a later pattern would match.
+# "Where was BMW founded?" asks for a founding location; the vault stores
+# `headquarters`, which is a different fact (companies relocate -- BMW's two
+# happen to coincide, most do not). Answering it from `headquarters` would just
+# relocate the slot-substitution bug from the model into the tool.
+_ABSTAIN = [
+    re.compile(r"\bwhere\b.*\bfound(ed|ing)\b", re.I),
+]
 
 # question intent -> frontmatter field. Order matters: the first match wins, so
 # the more specific patterns are listed first.
@@ -50,28 +62,79 @@ _COMPARE_RE = re.compile(
 
 _YEAR_RE = re.compile(r"\b(1[5-9]\d\d|20\d\d)\b")
 
+_WIKILINK_RE = re.compile(r"\[\[([^\]|#]+?)(?:\|([^\]]+?))?\]\]")
+
+
+def _unlink(value):
+    """Render a frontmatter value for a human.
+
+    Three notes carry wikilinks inside `known_for`, and the raw markup was
+    reaching the user verbatim: "Anthropic is known for [[Claude]] model family
+    and [[Concept-Constitutional-AI|Constitutional AI]]." Piped links keep the
+    display half; bare ones lose their hyphens.
+    """
+    return _WIKILINK_RE.sub(
+        lambda m: (m.group(2) or m.group(1).replace("-", " ")).strip(), value)
+
 
 def _strip_frontmatter(text):
+    """Minimal YAML: `key: value`, plus block lists so a multi-line `founders:`
+    is joined rather than silently dropped. All 95 notes are single-line today;
+    this is here so the next hand-written note cannot lose a field quietly."""
     if not text.startswith("---"):
         return {}, text
     end = text.find("\n---", 3)
     if end == -1:
         return {}, text
-    fm = {}
+    fm, key = {}, None
     for line in text[3:end].splitlines():
         line = line.strip()
-        if ":" in line and not line.startswith("#"):
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("- ") and key:
+            item = line[2:].strip().strip('"')
+            fm[key] = f"{fm[key]}, {item}" if fm[key] else item
+            continue
+        if ":" in line:
             k, v = line.split(":", 1)
-            fm[k.strip().lower()] = v.strip().strip('"')
+            key = k.strip().lower()
+            fm[key] = v.strip().strip('"')
     return fm, text[end + 4:]
 
 
 class FactStore:
-    """Frontmatter fields for every company note, plus a model -> company map."""
+    """Frontmatter fields for every company note, plus a model -> company map.
+
+    ALIAS PRECEDENCE -- three tiers, and the ordering is load-bearing:
+
+        tier 1  filename stem       BMW.md -> "bmw"
+        tier 2  first H1            "# Ford Motor Company"
+        tier 3  outbound wikilinks  Anthropic.md's [[Claude]], BMW.md's [[BMW-M2-SE-2020]]
+
+    Tier 3 is what makes indirect questions work: "the maker of Claude" resolves
+    to Anthropic because Anthropic.md links [[Claude]].
+
+    The original build did all three in ONE pass with setdefault, which let tier 3
+    of an early note beat tier 1 of a later one. Anthropic.md sorts before
+    OpenAI.md and cites "[[OpenAI]]" in its history, so "openai" was bound to
+    anthropic before OpenAI.md was ever opened -- and OpenAI became permanently
+    unreachable. Five companies were hijacked this way (OpenAI, Nissan, Renault,
+    Volkswagen, Runway) and every one of them by a note describing a REAL
+    relationship: alliance, ownership, rivalry. A denser mesh produces more of
+    those links, not fewer, so this fails harder as the vault grows.
+
+    Each tier now completes across all notes before the next begins. A note can
+    never lose its own name to somebody else's citation.
+    """
 
     def __init__(self, companies_dir="rion_memory/03-Knowledge/companies"):
         self.facts = {}       # canonical lower name -> {field: value}
         self.alias = {}       # lower alias (name, stem, model) -> canonical
+        self.stem = {}        # canonical -> real filename casing (BMW, xAI, OpenAI)
+        self.tier = {}        # alias -> tier that claimed it
+        self.conflicts = []   # (alias, kept, dropped, tier) -- reported by cycle90
+
+        notes = []
         for path in sorted(glob.glob(os.path.join(companies_dir, "*.md"))):
             stem = os.path.basename(path)[:-3]
             text = open(path, encoding="utf-8", errors="ignore").read()
@@ -79,33 +142,60 @@ class FactStore:
             if not fm:
                 continue
             canon = stem.lower()
-            self.stem = getattr(self, "stem", {})
-            self.stem[canon] = stem            # real filename casing: BMW, xAI, OpenAI
-            self.facts[canon] = {k: v for k, v in fm.items() if k in FIELDS}
+            self.stem[canon] = stem
+            self.facts[canon] = {k: _unlink(v) for k, v in fm.items() if k in FIELDS}
+            notes.append((canon, stem, text, body))
+
+        for canon, stem, _text, _body in notes:                      # tier 1
             for a in {stem.lower(), stem.replace("-", " ").lower()}:
-                self.alias.setdefault(a, canon)
-            # first H1 is the display name ("# Ford Motor Company")
+                self._claim(a, canon, 1)
+        for canon, _stem, _text, body in notes:                      # tier 2
             m = re.search(r"^#\s+(.+)$", body, re.M)
             if m:
-                self.alias.setdefault(m.group(1).strip().lower(), canon)
-            # "## Models" wikilinks let indirect questions resolve:
-            # "the maker of the 3 Series" -> BMW
+                self._claim(m.group(1).strip().lower(), canon, 2)
+        for canon, _stem, text, _body in notes:                      # tier 3
             for link in re.findall(r"\[\[([^\]|#]+)", text):
-                self.alias.setdefault(link.replace("-", " ").lower(), canon)
+                self._claim(link.replace("-", " ").lower(), canon, 3)
+
+    def _claim(self, alias, canon, tier):
+        """First tier to claim an alias keeps it. A collision is recorded rather
+        than silently resolved -- cycle90 prints them, so a genuinely ambiguous
+        name in the vault surfaces as vault work instead of as a wrong answer."""
+        alias = alias.strip()
+        if not alias:
+            return
+        held = self.alias.get(alias)
+        if held is None:
+            self.alias[alias] = canon
+            self.tier[alias] = tier
+        elif held != canon:
+            self.conflicts.append((alias, held, canon, tier))
 
     # -- resolution ------------------------------------------------------
     def entities_in(self, question):
-        """Canonical companies named (or implied via a model) in the question."""
-        q = " " + re.sub(r"[^\w\s]", " ", question.lower()) + " "
-        found = []
+        """Canonical companies named (or implied via a model) in the question,
+        in the order they appear IN THE QUESTION.
+
+        Order matters because callers take ents[0]. Iterating self.alias returned
+        insertion order -- i.e. whichever note sorted first alphabetically -- so
+        "Anthropic or OpenAI" and "OpenAI or Anthropic" resolved identically.
+        """
+        q = re.sub(r"\s+", " ",
+                   " " + re.sub(r"[^\w\s]", " ", (question or "").lower()) + " ")
+        hits = {}                              # canonical -> [first pos, longest alias]
         for alias, canon in self.alias.items():
             if len(alias) < 3:
                 continue
-            if f" {alias} " in q and canon not in found:
-                found.append(canon)
-        # prefer longer alias matches: drop a company only implied by a shorter
-        # alias that is a substring of another matched alias
-        return found
+            pos = q.find(f" {alias} ")
+            if pos == -1:
+                continue
+            prev = hits.get(canon)
+            if prev is None:
+                hits[canon] = [pos, len(alias)]
+            else:
+                prev[0] = min(prev[0], pos)
+                prev[1] = max(prev[1], len(alias))
+        return [c for c, _ in sorted(hits.items(), key=lambda kv: kv[1][0])]
 
     def get(self, entity, field):
         return self.facts.get(entity, {}).get(field)
@@ -113,8 +203,12 @@ class FactStore:
     # -- intent ----------------------------------------------------------
     @staticmethod
     def intent(question):
+        q = question or ""
+        for rx in _ABSTAIN:
+            if rx.search(q):
+                return None
         for field, rx in _INTENT:
-            if rx.search(question or ""):
+            if rx.search(q):
                 return field
         return None
 
@@ -142,14 +236,20 @@ class FactStore:
                 m = _YEAR_RE.search(str(y or ""))
                 if m:
                     dated.append((int(m.group(1)), e))
-            if len(dated) < 2:
-                return None
-            dated.sort()
-            winner = dated[0][1]
-            name = self._display(winner)
-            return {"answer": f"{name} was founded first, in {dated[0][0]}.",
-                    "field": "founded", "entities": [e for _y, e in dated],
-                    "kind": "compare"}
+            if len(dated) >= 2:
+                dated.sort()
+                name = self._display(dated[0][1])
+                return {"answer": f"{name} was founded first, in {dated[0][0]}.",
+                        "field": "founded", "entities": [e for _y, e in dated],
+                        "kind": "compare"}
+
+        # Ambiguity guard. Two or more companies are named and this is not a
+        # comparison we can order, so there is no single right slot: "Who founded
+        # Anthropic and OpenAI?" has two answers and the path below emits exactly
+        # one of them, then returns before the model ever sees the question.
+        # Handing it back costs coverage and buys correctness.
+        if len(ents) > 1:
+            return None
 
         e = ents[0]
         val = self.get(e, field)
@@ -169,7 +269,7 @@ class FactStore:
     def _display(self, canon):
         """Use the note's real filename casing. Title-casing the canonical key
         produced "Bmw" for BMW.md and would produce "Xai" for xAI.md."""
-        stem = getattr(self, "stem", {}).get(canon)
+        stem = self.stem.get(canon)
         if stem:
             return stem.replace("-", " ")
         return canon.replace("-", " ").title()
@@ -187,6 +287,11 @@ COMPANY_FACT_FIELDS = {"founded", "founders", "headquarters", "industry", "known
 
 # Types created by cycles/promote_vault_entities.py. They enrich the mesh but
 # compete for the same top-k slots, which cost cycle79 9.4pp when unfiltered.
+#
+# DORMANT since the promotion revert: the live index holds 5 `person` chunks and
+# 0 `place` chunks out of 1551, so this exclusion currently removes 0.3% of the
+# corpus and measures flat -- exactly as observed. Kept rather than deleted
+# because it is the hook that makes retrying promotion safe.
 PROMOTED_TYPES = {"person", "place"}
 
 
