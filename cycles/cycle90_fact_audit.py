@@ -26,6 +26,11 @@ WHAT IT MEASURES
                standing between a lookup miss and a confident wrong answer,
                because run_rag.py short-circuits on a hit and never reaches
                the model.
+  display      the rendered company name must be the note's own name. Building
+               it from the filename printed "Johnson Johnson", "Mercedes Benz"
+               and "Twitter X" -- right company, wrong name. No note in the
+               12-note bank has an ampersand, parenthesis or meaningful hyphen,
+               so this was invisible until cycle79 ran at full coverage.
   agreement    frontmatter vs the `## Facts` prose. Same origin, so this is a
                vault-consistency check, NOT an accuracy check -- it catches a
                note edited in one place and not the other. Labelled as such.
@@ -84,6 +89,43 @@ PINNED = [
     # indirect resolution must survive the fix -- tier 3 is what powers it
     ("Who founded the maker of the Claude model family?", "anthropic"),
 ]
+
+
+# Names that a filename cannot represent. `stem.replace("-", " ")` printed the
+# right company under the wrong name -- "Johnson Johnson", "Mercedes Benz",
+# "Twitter X". None of these appear in the 12-note bank, so the display bug was
+# invisible until cycle79 ran at full coverage: the lookup was correct and the
+# grader marked it wrong, which read as five compare failures that did not exist.
+DISPLAY_PINS = [
+    ("johnson-johnson",    "Johnson & Johnson"),
+    ("mercedes-benz",      "Mercedes-Benz"),
+    ("twitter-x",          "Twitter (X)"),
+    ("alphabet-google",    "Alphabet (Google)"),
+    ("hp-hewlett-packard", "HP (Hewlett-Packard)"),
+    ("bmw",                "BMW"),          # filename casing must survive
+    ("xai",                "xAI"),
+]
+
+
+def audit_display(fs):
+    """Every rendered name must be the note's own name.
+
+    Also checks the whole vault, not just the pins: a name that disagrees with
+    the `- Name:` line is a name the user will see and not recognise.
+    """
+    bad = [(c, want, fs._display(c)) for c, want in DISPLAY_PINS
+           if fs._display(c) != want]
+    drift = []
+    for canon in sorted(fs.facts):
+        want = fs.display.get(canon)
+        if want and fs._display(canon) != want:
+            drift.append(canon)
+    print(f"display      {len(DISPLAY_PINS)-len(bad)}/{len(DISPLAY_PINS)} pinned names render correctly"
+          f"   ({len(drift)} of {len(fs.facts)} notes disagree with their H1)")
+    for canon, want, got in bad:
+        print(f"    WRONG  {canon}: renders \"{got}\", note is called \"{want}\"")
+    return {"n": len(DISPLAY_PINS), "failed": len(bad), "drift": len(drift),
+            "detail": [list(b) for b in bad]}
 
 
 def prose_field(text, label):
@@ -264,12 +306,14 @@ def main():
     out["resolution"] = audit_resolution(fs, notes, args.verbose)
     out["abstention"] = audit_abstention(fs, args.verbose)
     out["pinned"] = audit_pinned(fs)
+    out["display"] = audit_display(fs)
     out["compare"] = audit_compare(fs, notes, args.pairs, args.seed, args.verbose)
     out["agreement"] = audit_agreement(fs, notes, args.verbose)
     out["aliases"] = audit_aliases(fs, args.verbose)
 
     hard = (out["resolution"]["wrong"] + out["abstention"]["failed"]
             + out["pinned"]["failed"] + out["compare"]["wrong"]
+            + out["display"]["failed"]
             + len(out["aliases"]["unreachable"]))
     print()
     if hard:

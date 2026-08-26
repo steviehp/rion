@@ -131,6 +131,7 @@ class FactStore:
         self.facts = {}       # canonical lower name -> {field: value}
         self.alias = {}       # lower alias (name, stem, model) -> canonical
         self.stem = {}        # canonical -> real filename casing (BMW, xAI, OpenAI)
+        self.display = {}     # canonical -> H1 display name ("Johnson & Johnson")
         self.tier = {}        # alias -> tier that claimed it
         self.conflicts = []   # (alias, kept, dropped, tier) -- reported by cycle90
 
@@ -152,6 +153,7 @@ class FactStore:
         for canon, _stem, _text, body in notes:                      # tier 2
             m = re.search(r"^#\s+(.+)$", body, re.M)
             if m:
+                self.display[canon] = m.group(1).strip()
                 self._claim(m.group(1).strip().lower(), canon, 2)
         for canon, _stem, text, _body in notes:                      # tier 3
             for link in re.findall(r"\[\[([^\]|#]+)", text):
@@ -267,8 +269,23 @@ class FactStore:
                 "entities": [e], "kind": field}
 
     def _display(self, canon):
-        """Use the note's real filename casing. Title-casing the canonical key
-        produced "Bmw" for BMW.md and would produce "Xai" for xAI.md."""
+        """The note's H1, which is the only place the real display name exists.
+
+        Filenames cannot carry it. `stem.replace("-", " ")` was turning
+        Johnson-Johnson.md into "Johnson Johnson", Mercedes-Benz.md into
+        "Mercedes Benz" and Twitter-X.md into "Twitter X" -- the lookup was
+        picking the right company and then printing a name that is not that
+        company's name. Invisible on the 12-note bank, which has no ampersands,
+        parentheses or meaningful hyphens; five of them appear across all 95.
+
+        H1 matches the `- Name:` line in 85/85 notes that have both, and the
+        remaining 10 have an H1 and no Name line, so H1 is strictly the better
+        source. Filename casing stays the fallback (BMW, xAI) because title-casing
+        the canonical key produced "Bmw" and would produce "Xai".
+        """
+        name = self.display.get(canon)
+        if name:
+            return name
         stem = self.stem.get(canon)
         if stem:
             return stem.replace("-", " ")
