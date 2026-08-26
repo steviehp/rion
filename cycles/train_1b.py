@@ -46,11 +46,12 @@ sys.stderr.reconfigure(line_buffering=True)
 def _select_gpu():
     import subprocess
     os.environ.setdefault("CUDA_DEVICE_ORDER", "PCI_BUS_ID")
-    if os.environ.get("CUDA_VISIBLE_DEVICES"):
-        print(f"[gpu-select] honoring preset CUDA_VISIBLE_DEVICES="
-              f"{os.environ['CUDA_VISIBLE_DEVICES']}")
-        return
     # parse --gpu from argv (name substring like 'blackwell', an index, or a UUID)
+    # NOTE: parsed BEFORE consulting the environment, because an explicit --gpu
+    # must override an inherited CUDA_VISIBLE_DEVICES. Returning early on the
+    # preset silently ignored the flag and sent runs wherever the shell pointed
+    # (this machine's profile exports CUDA_VISIBLE_DEVICES=1, the near-full
+    # PRO 2000).
     sel = None
     for i, a in enumerate(sys.argv):
         if a == "--gpu" and i + 1 < len(sys.argv):
@@ -60,6 +61,14 @@ def _select_gpu():
         # Support comma‑separated list of GPUs (e.g. "0,1" or "gpu0,gpu1")
         # Keep the raw string; we'll split later.
         # If multiple GPUs are requested, we'll set CUDA_VISIBLE_DEVICES to the list.
+    preset = os.environ.get("CUDA_VISIBLE_DEVICES")
+    if preset and sel is None:
+        print(f"[gpu-select] honoring preset CUDA_VISIBLE_DEVICES={preset}")
+        return
+    if preset:
+        print(f"[gpu-select] --gpu {sel!r} overrides inherited "
+              f"CUDA_VISIBLE_DEVICES={preset}")
+        del os.environ["CUDA_VISIBLE_DEVICES"]
     if sel is None:
         sel = os.environ.get("RION_GPU", "blackwell")  # default target: the Blackwell
     try:
