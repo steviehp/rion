@@ -39,6 +39,12 @@ from src.rag_prompt import build_prompt, STOP_STRINGS, SYSTEM_PROMPT, THINK_HINT
 from src.rion_text import sanitize
 from src.mouth import Mouth
 from src.memory import ConversationMemory, is_followup
+from src.fact_lookup import FactStore as _FactStore
+
+try:
+    _FACT_STORE = _FactStore()
+except Exception:
+    _FACT_STORE = None
 
 EOS_ID = 2
 
@@ -537,7 +543,12 @@ def main():
                     if args.show_sources:
                         print(f"  [resolved retrieval query -> \"{search_query}\"]")
 
-            results = [r for r in retriever.search(search_query, k=k)
+            # Cycle 85: exclude person/place notes from company-fact questions
+            # so promoted entity notes enrich the mesh without crowding the top-k.
+            from src.fact_lookup import route_types as _route_types
+            _inc, _exc = _route_types(question, _FACT_STORE)
+            results = [r for r in retriever.search(search_query, k=k,
+                                                   types=_inc, exclude_types=_exc)
                        if r[2] >= args.min_score]
             if args.show_sources:
                 if results:

@@ -215,7 +215,9 @@ def run_live(args):
                              ("Where is it based?", e["hq"].split(",")[0].strip() if e["hq"] else None))]:
                 if gold is None and q.startswith(("When", "Where")):
                     continue
-                results = [r for r in retriever.search(f"{e['name']} {q}", k=args.k)
+                _inc, _exc = c77._route(q)
+                results = [r for r in retriever.search(f"{e['name']} {q}", k=args.k,
+                                                       types=_inc, exclude_types=_exc)
                            if r[2] >= args.min_score]
                 ctx = tst.fit_context(sp, results, 300) if results else None
                 prompt = build_prompt(q, context=ctx, history=history)
