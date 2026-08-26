@@ -65,6 +65,20 @@ _YEAR_RE = re.compile(r"\b(1[5-9]\d\d|20\d\d)\b")
 _WIKILINK_RE = re.compile(r"\[\[([^\]|#]+?)(?:\|([^\]]+?))?\]\]")
 
 
+def _norm(s):
+    """Fold text to the form aliases are matched in: lowercase, punctuation to
+    spaces, whitespace collapsed.
+
+    Both sides MUST use this. `entities_in` folds the question, so an alias
+    stored with punctuation can never match: "C-Class" became "c class" in the
+    question but stayed "c-class" in the table, so a model the vault knows about
+    was unreachable. The same silent mismatch applied to "Johnson & Johnson",
+    "Twitter (X)" and "HP (Hewlett-Packard)" -- those only ever resolved through
+    their punctuation-free filename stems, by luck.
+    """
+    return re.sub(r"\s+", " ", re.sub(r"[^\w\s]", " ", (s or "").lower())).strip()
+
+
 def _unlink(value):
     """Render a frontmatter value for a human.
 
@@ -127,7 +141,8 @@ class FactStore:
     never lose its own name to somebody else's citation.
     """
 
-    def __init__(self, companies_dir="rion_memory/03-Knowledge/companies"):
+    def __init__(self, companies_dir="rion_memory/03-Knowledge/companies",
+                 products_dir="rion_memory/_fixtures/cars", use_known_for=True):
         self.facts = {}       # canonical lower name -> {field: value}
         self.alias = {}       # lower alias (name, stem, model) -> canonical
         self.stem = {}        # canonical -> real filename casing (BMW, xAI, OpenAI)
@@ -158,12 +173,71 @@ class FactStore:
         for canon, _stem, text, _body in notes:                      # tier 3
             for link in re.findall(r"\[\[([^\]|#]+)", text):
                 self._claim(link.replace("-", " ").lower(), canon, 3)
+        for model, make in self._car_products(products_dir).items():  # tier 4
+            if make in self.facts:
+                self._claim(model, make, 4)
+        if use_known_for:
+            for a, canon in self._known_for_products().items():       # tier 5
+                self._claim(a, canon, 5)
+
+    @staticmethod
+    def _car_products(products_dir):
+        """model -> canonical make, from the car fixtures' `- Make:`/`- Model:`.
+
+        495 notes, 149 distinct models, and ZERO model is claimed by two makes --
+        cars really are a tree, so this resolves without ambiguity. Any model that
+        did collide is dropped rather than guessed.
+
+        These notes are excluded from the RAG index on purpose (`_`-prefixed dirs
+        are pruned by run_vault_indexer.py, and the specs are synthetic -- a DB11
+        with a CVT). This uses them ONLY as a resolution table: no chunk enters
+        retrieval, so 495 fake spec sheets cannot compete for top-k slots the way
+        promoted entity notes did.
+        """
+        if not products_dir or not os.path.isdir(products_dir):
+            return {}
+        seen = {}
+        for path in sorted(glob.glob(os.path.join(products_dir, "*.md"))):
+            text = open(path, encoding="utf-8", errors="ignore").read()
+            mk = re.search(r"^- Make:\s*(.+)$", text, re.M)
+            md = re.search(r"^- Model:\s*(.+)$", text, re.M)
+            if not mk or not md:
+                continue
+            link = re.match(r"\[\[([^\]|#]+)", mk.group(1).strip())
+            make = (link.group(1) if link else mk.group(1)).strip().lower()
+            model = md.group(1).strip().lower()
+            if len(model) > 2:
+                seen.setdefault(model, set()).add(make)
+        return {m: next(iter(s)) for m, s in seen.items() if len(s) == 1}
+
+    def _known_for_products(self):
+        """Products a company's own note claims: `known_for: the 3 Series and M
+        cars` -> {"3 series": bmw, "m cars": bmw}.
+
+        Requires a capital or a digit in the ORIGINAL text. That is what separates
+        a product from a category -- "3 Series", "Pepsi" and "911" pass; "fuels"
+        and "investment banking" do not. Without the guard, a casual mention of a
+        common noun resolves to a company and the tool answers confidently about
+        it, which is the exact failure this module spent a session removing.
+
+        Kept at the lowest tier: prose-derived, so it must never outrank a
+        filename, an H1, a wikilink or a structured product record.
+        """
+        claims = {}
+        for canon, fields in self.facts.items():
+            for part in re.split(r",|\band\b", fields.get("known_for") or ""):
+                item = re.sub(r"^\s*(the|a|an)\s+", "", part.strip(), flags=re.I)
+                item = item.strip(" .\"'")
+                if not (2 < len(item) < 40) or not re.search(r"[A-Z0-9]", item):
+                    continue
+                claims.setdefault(item.lower(), set()).add(canon)
+        return {a: next(iter(s)) for a, s in claims.items() if len(s) == 1}
 
     def _claim(self, alias, canon, tier):
         """First tier to claim an alias keeps it. A collision is recorded rather
         than silently resolved -- cycle90 prints them, so a genuinely ambiguous
         name in the vault surfaces as vault work instead of as a wrong answer."""
-        alias = alias.strip()
+        alias = _norm(alias)
         if not alias:
             return
         held = self.alias.get(alias)
@@ -182,8 +256,7 @@ class FactStore:
         insertion order -- i.e. whichever note sorted first alphabetically -- so
         "Anthropic or OpenAI" and "OpenAI or Anthropic" resolved identically.
         """
-        q = re.sub(r"\s+", " ",
-                   " " + re.sub(r"[^\w\s]", " ", (question or "").lower()) + " ")
+        q = " " + _norm(question) + " "
         hits = {}                              # canonical -> [first pos, longest alias]
         for alias, canon in self.alias.items():
             if len(alias) < 3:
