@@ -79,6 +79,8 @@ class FactStore:
             if not fm:
                 continue
             canon = stem.lower()
+            self.stem = getattr(self, "stem", {})
+            self.stem[canon] = stem            # real filename casing: BMW, xAI, OpenAI
             self.facts[canon] = {k: v for k, v in fm.items() if k in FIELDS}
             for a in {stem.lower(), stem.replace("-", " ").lower()}:
                 self.alias.setdefault(a, canon)
@@ -165,7 +167,12 @@ class FactStore:
                 "entities": [e], "kind": field}
 
     def _display(self, canon):
-        return canon.replace("-", " ").title().replace(" Ai", " AI")
+        """Use the note's real filename casing. Title-casing the canonical key
+        produced "Bmw" for BMW.md and would produce "Xai" for xAI.md."""
+        stem = getattr(self, "stem", {}).get(canon)
+        if stem:
+            return stem.replace("-", " ")
+        return canon.replace("-", " ").title()
 
 
 # ---------------------------------------------------------------------------
