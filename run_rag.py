@@ -295,6 +295,9 @@ def main():
                         help="repetition penalty (1.0 = no penalty)")
     parser.add_argument("--query", type=str, default=None, help="one-shot mode")
     parser.add_argument("--no-retrieval", action="store_true")
+    parser.add_argument("--no-entity-budget", action="store_true",
+                        help="disable the Cycle-89 per-entity retrieval budget and use "
+                             "flat top-k for multi-entity questions too")
     parser.add_argument("--no-fallback-context", action="store_true",
                         help="when nothing clears --min-score, answer with NO context "
                              "block (the old behaviour, which hallucinates because "
@@ -569,11 +572,32 @@ def main():
 
             # Cycle 85: exclude person/place notes from company-fact questions
             # so promoted entity notes enrich the mesh without crowding the top-k.
-            from src.fact_lookup import route_types as _route_types
+            from src.fact_lookup import (route_types as _route_types,
+                                         per_entity_search as _per_entity,
+                                         FactStore as _FS)
             _inc, _exc = _route_types(question, _FACT_STORE)
-            results = [r for r in retriever.search(search_query, k=k,
-                                                   types=_inc, exclude_types=_exc)
-                       if r[2] >= args.min_score]
+
+            # Cycle 89: when a question names 2+ entities, give EACH one its own
+            # budget. Flat top-k lets one monopolise every slot -- "founded
+            # first, Aston Martin or Amazon?" returned Aston-Martin x3 with
+            # Amazon absent, so the year needed was never on screen. Applied
+            # only at 2+ entities: the single-entity path already works, and
+            # k=12 (the flat route to the same recall) is ~1,600 tokens against
+            # a 1024 window. Falls back to flat whenever it yields nothing.
+            _ents = _FACT_STORE.entities_in(question) if _FACT_STORE else []
+            results = []
+            if len(_ents) >= 2 and not args.no_entity_budget:
+                results = [r for r in _per_entity(
+                    retriever, _ents, _FS.intent(question) or "",
+                    per=2, k_cap=max(k, 2 * len(_ents)),
+                    types=_inc, exclude_types=_exc) if r[2] >= args.min_score]
+                if results and args.show_sources:
+                    print(f"  [entity-budget] {len(_ents)} entities -> "
+                          f"{len(results)} chunks ({', '.join(_ents)})")
+            if not results:
+                results = [r for r in retriever.search(search_query, k=k,
+                                                       types=_inc, exclude_types=_exc)
+                           if r[2] >= args.min_score]
             if args.show_sources:
                 if results:
                     for _t, f, s in results:

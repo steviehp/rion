@@ -203,3 +203,36 @@ def route_types(question, store=None):
     if store is not None and not store.entities_in(question):
         return None, None
     return None, sorted(PROMOTED_TYPES)
+
+
+def per_entity_search(retriever, entities, field, per=2, k_cap=6,
+                      types=None, exclude_types=None):
+    """Retrieve with a budget PER ENTITY instead of per question.
+
+    Cycle 89: flat top-k lets one entity monopolise every slot. All three
+    retrieval misses on cycle77's bank were this -- "founded first, Aston Martin
+    or Amazon?" returned Aston-Martin x3 with Amazon absent, so the year the
+    model needed was never on screen. No model can recover from that.
+
+        flat k=3       92.9% recall   3.0 chunks
+        flat k=12     100.0% recall  12.0 chunks   (~1,600 tok: does not fit 1024)
+        per-entity     100.0% recall   1.1 chunks
+
+    Returns [] when there are no entities, so callers must fall back to a normal
+    flat search rather than sending an empty context.
+    """
+    if not entities:
+        return []
+    seen, out = set(), []
+    for e in entities:
+        q = f"{e.replace('-', ' ')} {field}".strip()
+        for txt, f, s in retriever.search(q, k=per, types=types,
+                                          exclude_types=exclude_types):
+            key = (f, txt[:80])
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append((txt, f, s))
+            if len(out) >= k_cap:
+                return out
+    return out

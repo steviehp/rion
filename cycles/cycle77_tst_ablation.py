@@ -189,11 +189,31 @@ def _route(query):
         return None, None
 
 
+def _entity_hits(retriever, query, k, inc, exc):
+    """Cycle 89: per-entity budget for multi-entity questions. [] means 'use flat'."""
+    try:
+        from src.fact_lookup import per_entity_search, FactStore
+        global _FACTSTORE
+        if _FACTSTORE is None:
+            _FACTSTORE = FactStore()
+        ents = _FACTSTORE.entities_in(query)
+        if len(ents) < 2:
+            return []
+        return per_entity_search(retriever, ents, FactStore.intent(query) or "",
+                                 per=2, k_cap=max(k, 2 * len(ents)),
+                                 types=inc, exclude_types=exc)
+    except Exception:
+        return []
+
+
 def retrieve_context(retriever, sp, cfg, queries, k, min_score, reserve):
     hits, files = [], set()
     for query in queries:
         inc, exc = _route(query)
-        for txt, f, s in retriever.search(query, k=k, types=inc, exclude_types=exc):
+        found = _entity_hits(retriever, query, k, inc, exc)
+        if not found:
+            found = retriever.search(query, k=k, types=inc, exclude_types=exc)
+        for txt, f, s in found:
             if s >= min_score:
                 hits.append((txt, f, s)); files.add(os.path.basename(f)[:-3])
     if not hits:
