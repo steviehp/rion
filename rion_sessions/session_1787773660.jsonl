@@ -1,0 +1,2 @@
+{"turn": 1, "q": "Which company was founded first, Aston Martin or Amazon?", "answer": "Aston Martin was founded by Jeff Bezos.", "route": "rag"}
+{"turn": 2, "q": "Which company was founded first, BYD or Anthropic?", "answer": "BYD", "route": "rag"}
