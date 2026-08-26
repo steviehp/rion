@@ -1,63 +1,79 @@
 {
-  "disk_gibs": 4.0370838081744544,
-  "vram_gibs": 555.0297079490267,
+  "disk_gibs": 3.514306733004104,
+  "vram_gibs": 547.34847545658,
   "gpu": "NVIDIA GeForce RTX 5070 Ti",
   "models": [
     {
       "model": "rion-500m  bf16",
       "gib": 0.9629875421524048,
-      "ssd_tok_s": 4.192249257089077,
-      "vram_tok_s": 576.3622930245408,
-      "fits_16gib": true
+      "ssd_tok_s": 3.6493792278445913,
+      "pcie_tok_s": 27.856843612976455,
+      "vram_tok_s": 568.3858321086726,
+      "fits_vram": true,
+      "fits_ram": true
     },
     {
       "model": "rion-4b    bf16",
       "gib": 6.4391642808914185,
-      "ssd_tok_s": 0.6269577280633649,
-      "vram_tok_s": 86.19592290821163,
-      "fits_16gib": true
+      "ssd_tok_s": 0.5457706279420462,
+      "pcie_tok_s": 4.166036490572411,
+      "vram_tok_s": 85.00303014179454,
+      "fits_vram": true,
+      "fits_ram": true
     },
     {
       "model": "rion-4b    int4",
       "gib": 1.6097910702228546,
-      "ssd_tok_s": 2.5078309122534597,
-      "vram_tok_s": 344.7836916328465,
-      "fits_16gib": true
+      "ssd_tok_s": 2.183082511768185,
+      "pcie_tok_s": 16.664145962289645,
+      "vram_tok_s": 340.01212056717816,
+      "fits_vram": true,
+      "fits_ram": true
     },
     {
       "model": "8B         bf16",
       "gib": 14.901161193847656,
-      "ssd_tok_s": 0.27092410823938157,
-      "vram_tok_s": 37.24741318671095,
-      "fits_16gib": true
+      "ssd_tok_s": 0.23584113259945672,
+      "pcie_tok_s": 1.8002485184886035,
+      "vram_tok_s": 36.731934400022965,
+      "fits_vram": true,
+      "fits_ram": true
     },
     {
       "model": "8B         int4",
       "gib": 3.725290298461914,
-      "ssd_tok_s": 1.0836964329575263,
-      "vram_tok_s": 148.9896527468438,
-      "fits_16gib": true
+      "ssd_tok_s": 0.9433645303978269,
+      "pcie_tok_s": 7.200994073954414,
+      "vram_tok_s": 146.92773760009186,
+      "fits_vram": true,
+      "fits_ram": true
     },
     {
       "model": "27B        int4",
       "gib": 12.57285475730896,
-      "ssd_tok_s": 0.3210952393948226,
-      "vram_tok_s": 44.14508229536113,
-      "fits_16gib": true
+      "ssd_tok_s": 0.27951541641417094,
+      "pcie_tok_s": 2.1336278737642704,
+      "vram_tok_s": 43.53414447410129,
+      "fits_vram": true,
+      "fits_ram": true
     },
     {
       "model": "70B        int4",
       "gib": 32.59629011154175,
-      "ssd_tok_s": 0.12385102090943156,
-      "vram_tok_s": 17.027388885353577,
-      "fits_16gib": false
+      "ssd_tok_s": 0.10781308918832308,
+      "pcie_tok_s": 0.8229707513090758,
+      "vram_tok_s": 16.791741440010497,
+      "fits_vram": false,
+      "fits_ram": true
     },
     {
       "model": "200B       int4",
       "gib": 93.13225746154785,
-      "ssd_tok_s": 0.04334785731830105,
-      "vram_tok_s": 5.959586109873753,
-      "fits_16gib": false
+      "ssd_tok_s": 0.037734581215913075,
+      "pcie_tok_s": 0.2880397629581765,
+      "vram_tok_s": 5.877109504003674,
+      "fits_vram": false,
+      "fits_ram": false
     }
   ]
 }

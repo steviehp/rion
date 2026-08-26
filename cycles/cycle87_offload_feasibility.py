@@ -82,6 +82,23 @@ def measure_disk_read(path_dir, size_gb, reps=3):
     return best   # GiB/s -- best of reps, so a warm-cache run only helps the ceiling
 
 
+def measure_pcie_bandwidth(device, size_mb=512, reps=10, pinned=True):
+    """Host RAM -> VRAM. The middle tier: a model too big for VRAM but small
+    enough for the 109 GiB of system RAM never has to touch the SSD at all."""
+    n = (size_mb << 20) // 2
+    host = torch.empty(n, dtype=torch.bfloat16, pin_memory=pinned)
+    dev = torch.empty(n, dtype=torch.bfloat16, device=device)
+    for _ in range(3):
+        dev.copy_(host, non_blocking=pinned)
+    torch.cuda.synchronize()
+    t0 = time.time()
+    for _ in range(reps):
+        dev.copy_(host, non_blocking=pinned)
+    torch.cuda.synchronize()
+    dt = time.time() - t0
+    return reps * host.numel() * 2 / dt / (1 << 30)
+
+
 def measure_vram_bandwidth(device, size_mb=512, reps=20):
     """Device-to-device copy: an upper bound on weight-streaming inside VRAM."""
     n = (size_mb << 20) // 2
@@ -114,9 +131,16 @@ def main():
     name = torch.cuda.get_device_name(0) if dev.type == "cuda" else "cpu"
     vram = measure_vram_bandwidth(dev) if dev.type == "cuda" else 0.0
 
-    print(f"\n  SSD sequential read   {disk:7.2f} GiB/s")
-    print(f"  VRAM bandwidth        {vram:7.2f} GiB/s   ({name})")
-    print(f"  ratio                 {vram/max(disk,1e-9):7.1f}x")
+    pcie = measure_pcie_bandwidth(dev) if dev.type == "cuda" else 0.0
+    pcie_pageable = measure_pcie_bandwidth(dev, pinned=False) if dev.type == "cuda" else 0.0
+
+    print(f"\n  MEMORY HIERARCHY (measured)")
+    print(f"    SSD -> RAM          {disk:7.2f} GiB/s")
+    print(f"    RAM -> VRAM pinned  {pcie:7.2f} GiB/s   (PCIe)")
+    print(f"    RAM -> VRAM pageable{pcie_pageable:7.2f} GiB/s")
+    print(f"    VRAM -> VRAM        {vram:7.2f} GiB/s   ({name})")
+    print(f"    VRAM / PCIe         {vram/max(pcie,1e-9):7.1f}x")
+    print(f"    VRAM / SSD          {vram/max(disk,1e-9):7.1f}x")
 
     # (label, params_B, bytes_per_param)
     models = [
@@ -129,17 +153,34 @@ def main():
         ("70B        int4",  70.0,   0.5),
         ("200B       int4", 200.0,   0.5),
     ]
-    print(f"\n{'model':<18}{'GiB':>7}{'SSD tok/s':>11}{'s/token':>10}{'VRAM tok/s':>12}{'fits 16GiB':>12}")
+    print(f"\n{'model':<18}{'GiB':>7}{'from SSD':>10}{'from RAM':>10}{'in VRAM':>10}"
+          f"{'fits VRAM':>11}{'fits RAM':>10}")
     rows = []
+    VRAM_FREE, RAM_FREE = 15.0, 78.0
     for label, pb, bpp in models:
         gib = pb * 1e9 * bpp / (1 << 30)
-        ssd_tps = disk / gib
-        vram_tps = vram / gib
-        fits = "yes" if gib < 15.0 else "NO"
-        print(f"{label:<18}{gib:>7.1f}{ssd_tps:>11.2f}{1/max(ssd_tps,1e-9):>10.1f}"
-              f"{vram_tps:>12.1f}{fits:>12}")
+        ssd_tps, pcie_tps, vram_tps = disk / gib, pcie / gib, vram / gib
+        fv = "yes" if gib < VRAM_FREE else "NO"
+        fr = "yes" if gib < RAM_FREE else "NO"
+        print(f"{label:<18}{gib:>7.1f}{ssd_tps:>10.2f}{pcie_tps:>10.2f}"
+              f"{vram_tps:>10.1f}{fv:>11}{fr:>10}")
         rows.append({"model": label, "gib": gib, "ssd_tok_s": ssd_tps,
-                     "vram_tok_s": vram_tps, "fits_16gib": fits == "yes"})
+                     "pcie_tok_s": pcie_tps, "vram_tok_s": vram_tps,
+                     "fits_vram": fv == "yes", "fits_ram": fr == "yes"})
+
+    # PARTIAL offload: the practical shape. Keep as much as fits resident and
+    # stream only the overflow, which is what llama.cpp's -ngl does.
+    print(f"\n  PARTIAL OFFLOAD -- resident in VRAM + overflow streamed from RAM")
+    print(f"  {'model':<16}{'resident':>10}{'overflow':>10}{'tok/s':>9}  vs fully-resident")
+    for label, pb, bpp in models:
+        gib = pb * 1e9 * bpp / (1 << 30)
+        if gib <= VRAM_FREE:
+            continue
+        over = gib - VRAM_FREE
+        # per token: read the overflow over PCIe, the rest at VRAM speed
+        t = over / max(pcie, 1e-9) + VRAM_FREE / max(vram, 1e-9)
+        print(f"  {label:<16}{VRAM_FREE:>9.1f}G{over:>9.1f}G{1/t:>9.2f}"
+              f"   ({vram/gib:.1f} if it fit)")
 
     print(f"\n  Ceilings assume batch=1 (interactive chat) and perfect overlap.")
     print(f"  Streaming amortises over a BATCH -- at batch=64 the SSD column")
