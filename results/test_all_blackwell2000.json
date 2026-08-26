@@ -1,0 +1,103 @@
+{
+  "gpu": "NVIDIA RTX PRO 2000 Blackwell",
+  "results": [
+    {
+      "test": "env",
+      "pass": true,
+      "rc": 0,
+      "seconds": 2.6,
+      "note": ""
+    },
+    {
+      "test": "grow",
+      "pass": true,
+      "rc": 0,
+      "seconds": 2.5,
+      "note": ""
+    },
+    {
+      "test": "eval79",
+      "pass": true,
+      "rc": 0,
+      "seconds": 0.1,
+      "note": ""
+    },
+    {
+      "test": "eval80",
+      "pass": true,
+      "rc": 0,
+      "seconds": 0.1,
+      "note": ""
+    },
+    {
+      "test": "vault",
+      "pass": true,
+      "rc": 0,
+      "seconds": 2.4,
+      "note": "connected components            1"
+    },
+    {
+      "test": "data",
+      "pass": true,
+      "rc": 0,
+      "seconds": 25.2,
+      "note": ""
+    },
+    {
+      "test": "rope",
+      "pass": true,
+      "rc": 0,
+      "seconds": 3.0,
+      "note": "ROPE_OK loss 3.65625"
+    },
+    {
+      "test": "preset",
+      "pass": true,
+      "rc": 0,
+      "seconds": 2.8,
+      "note": "PARAMS 3456903168"
+    },
+    {
+      "test": "sft500",
+      "pass": true,
+      "rc": 0,
+      "seconds": 17.4,
+      "note": "[eval] step 3 | val_loss 1.1666 | val_ppl 3.21"
+    },
+    {
+      "test": "soap500",
+      "pass": true,
+      "rc": 0,
+      "seconds": 14.5,
+      "note": "[eval] step 3 | val_loss 1.5814 | val_ppl 4.86"
+    },
+    {
+      "test": "sft4b",
+      "pass": true,
+      "rc": 0,
+      "seconds": 170.7,
+      "note": "[eval] step 3 | val_loss 0.0540 | val_ppl 1.06"
+    },
+    {
+      "test": "pre4b",
+      "pass": true,
+      "rc": 0,
+      "seconds": 48.3,
+      "note": "[eval] step 3 | train 5.1746 | val 4.6324 | val_ppl 102.76"
+    },
+    {
+      "test": "serve",
+      "pass": true,
+      "rc": 0,
+      "seconds": 42.3,
+      "note": ""
+    },
+    {
+      "test": "live79",
+      "pass": true,
+      "rc": 0,
+      "seconds": 156.0,
+      "note": "correct             49  92.5%"
+    }
+  ]
+}
