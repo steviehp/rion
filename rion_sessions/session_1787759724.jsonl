@@ -1,0 +1,4 @@
+{"turn": 1, "q": "What is the capital of Mars?", "answer": "I do not know. The context does not contain that information.", "route": "rag"}
+{"turn": 2, "q": "Who is the president of Atlantis?", "answer": "Steve communicate casually but think precisely. He has a clear long-term vision for Rion and makes deliberate architectural decisions.", "route": "rag"}
+{"turn": 3, "q": "Hello, how are you?", "answer": "I am doing well, thank you. How can I help you?", "route": "smalltalk"}
+{"turn": 4, "q": "Who founded Ferrari?", "a": "Ferrari was founded by Enzo Ferrari.", "route": "fact"}

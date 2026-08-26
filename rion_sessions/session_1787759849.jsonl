@@ -1,0 +1,7 @@
+{"turn": 1, "q": "What is the capital of Mars?", "answer": "The capital of Mars is Mars.", "route": "rag"}
+{"turn": 2, "q": "Who is the president of Atlantis?", "answer": "I do not know. The context does not contain that information.", "route": "rag"}
+{"turn": 3, "q": "What is the population of Zorbon?", "answer": "I do not know. The context does not contain that information.", "route": "rag"}
+{"turn": 4, "q": "When was the Galactic Federation founded?", "answer": "The Galactic Federation was founded in 2023.", "route": "rag"}
+{"turn": 5, "q": "Who founded Wakanda Technologies?", "answer": "Wakanda Technologies was founded by Robert M. Wakanda in 1985.", "route": "rag"}
+{"turn": 6, "q": "Where is the city of Rivendell?", "answer": "The city of Rivendell is in the province of Gondolin.", "route": "rag"}
+{"turn": 7, "q": "What is the GDP of Narnia?", "answer": "I do not know. The context does not contain that information.", "route": "rag"}

@@ -295,6 +295,10 @@ def main():
                         help="repetition penalty (1.0 = no penalty)")
     parser.add_argument("--query", type=str, default=None, help="one-shot mode")
     parser.add_argument("--no-retrieval", action="store_true")
+    parser.add_argument("--no-fallback-context", action="store_true",
+                        help="when nothing clears --min-score, answer with NO context "
+                             "block (the old behaviour, which hallucinates because "
+                             "SYSTEM_PROMPT's refusal clause is conditional on context)")
     parser.add_argument("--no-facts", action="store_true",
                         help="disable the deterministic fact lookup (Cycle 85) and "
                              "let the model answer every grounded question")
@@ -577,6 +581,26 @@ def main():
                 else:
                     print(f"  [retrieved] nothing above min-score "
                           f"{args.min_score} -- chat mode")
+            # Cycle 86: when NOTHING clears min-score, do not drop the Context
+            # block. SYSTEM_PROMPT makes refusal conditional -- "when notes ...
+            # are provided as context ... say you do not know" -- so with no
+            # block at all the model has no instruction to refuse and invents an
+            # answer ("The capital of Mars is Mars.", "The president of Atlantis
+            # is John D Rockerfeller."). Supplying the low-scoring chunks
+            # restores the refusal ("I do not know. The context does not contain
+            # that information."), and uses only a prompt shape the model was
+            # trained on. Amending SYSTEM_PROMPT instead was measured and
+            # changed NOTHING -- a model this size follows its training, not its
+            # instructions. Smalltalk never reaches here (it skips retrieval).
+            fallback = False
+            if not results and not args.no_fallback_context:
+                results = retriever.search(search_query, k=k,
+                                           types=_inc, exclude_types=_exc)
+                fallback = bool(results)
+                if fallback and args.show_sources:
+                    print(f"  [fallback] no chunk cleared {args.min_score}; "
+                          f"supplying top-{len(results)} anyway so the refusal "
+                          f"instruction applies")
             if results:
                 # budget: leave room for generation + prompt/history overhead
                 budget = ctx_len - args.max_new - 192
