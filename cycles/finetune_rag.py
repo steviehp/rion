@@ -38,14 +38,26 @@ def print(*args, **kwargs):
 def _select_gpu():
     import subprocess
     os.environ.setdefault("CUDA_DEVICE_ORDER", "PCI_BUS_ID")
-    if os.environ.get("CUDA_VISIBLE_DEVICES"):
-        return
+    # Parse --gpu BEFORE consulting the environment: an explicit flag must win.
+    # This used to return early whenever CUDA_VISIBLE_DEVICES was set, silently
+    # ignoring --gpu and sending the run wherever the shell pointed. This
+    # machine's profile exports CUDA_VISIBLE_DEVICES=1 -- the RTX PRO 2000 that
+    # desktop apps hold at ~15.9/16.3 GiB -- so `--gpu 5070` was a no-op and a
+    # run could crawl (or OOM) on the wrong card for days before anyone noticed.
     sel = None
     for i, a in enumerate(sys.argv):
         if a == "--gpu" and i + 1 < len(sys.argv):
             sel = sys.argv[i + 1]
         elif a.startswith("--gpu="):
             sel = a.split("=", 1)[1]
+    preset = os.environ.get("CUDA_VISIBLE_DEVICES")
+    if preset and sel is None:
+        print(f"[gpu-select] honoring preset CUDA_VISIBLE_DEVICES={preset}")
+        return
+    if preset:
+        print(f"[gpu-select] --gpu {sel!r} overrides inherited "
+              f"CUDA_VISIBLE_DEVICES={preset}")
+        del os.environ["CUDA_VISIBLE_DEVICES"]
     if sel is None:
         sel = os.environ.get("RION_GPU", "blackwell")
     try:
