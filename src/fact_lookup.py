@@ -314,14 +314,20 @@ def per_entity_search(retriever, entities, field, per=2, k_cap=6,
                       types=None, exclude_types=None):
     """Retrieve with a budget PER ENTITY instead of per question.
 
-    Cycle 89: flat top-k lets one entity monopolise every slot. All three
-    retrieval misses on cycle77's bank were this -- "founded first, Aston Martin
-    or Amazon?" returned Aston-Martin x3 with Amazon absent, so the year the
-    model needed was never on screen. No model can recover from that.
+    Cycle 89: flat top-k lets one entity monopolise every slot -- "founded first,
+    Aston Martin or Amazon?" returned Aston-Martin x3 with Amazon absent, so the
+    year the model needed was never on screen. No model can recover from that.
 
-        flat k=3       92.9% recall   3.0 chunks
-        flat k=12     100.0% recall  12.0 chunks   (~1,600 tok: does not fit 1024)
-        per-entity     100.0% recall   1.1 chunks
+    Measured over all 95 company notes (n=312, 46 naming 2+ entities):
+
+        flat k=3        95.2% recall    3.0 chunks
+        flat k=12       97.8% recall   12.0 chunks   (~1,600 tok: exceeds 1024)
+        per-entity 1    98.7% recall    1.1 chunks
+        per-entity 2   100.0% recall    1.7 chunks   <-- per=2 default below
+
+    `per` defaults to 2 because 1-each measured 98.7% at full coverage. There is
+    no flat k that reaches 100% here, so raising k is not a substitute even
+    ignoring the context cost.
 
     Returns [] when there are no entities, so callers must fall back to a normal
     flat search rather than sending an empty context.

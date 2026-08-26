@@ -33,7 +33,11 @@ def main():
     ap = argparse.ArgumentParser(description="Structured vs surface retrieval queries")
     ap.add_argument("--index", default="data/vault_index.pt")
     ap.add_argument("--companies", default="rion_memory/03-Knowledge/companies")
-    ap.add_argument("--n-companies", type=int, default=12)
+    ap.add_argument("--n-companies", type=int, default=95,
+                    help="companies to draw questions from -- defaults to ALL. "
+                         "The old default of 12 took cycle77's alphabetical "
+                         "first-12 slice (AMD..BYD), which silently shrank "
+                         "every measurement in this family.")
     ap.add_argument("--k", type=int, default=3)
     ap.add_argument("--json", default=None)
     args = ap.parse_args()

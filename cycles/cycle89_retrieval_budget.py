@@ -19,13 +19,29 @@ THE FIX. Retrieve per entity rather than per question. The Mouth already extract
 entities on every turn and Cycle 85 already classifies the field, so the budget
 costs nothing new.
 
-MEASURED (retrieval only, deterministic, no GPU):
-    flat top-k, k=3            92.9%    3.0 chunks
-    flat top-k, k=12          100.0%   12.0 chunks
-    per-entity, 1 each        100.0%    1.1 chunks   <-- same recall, ~11x less context
+MEASURED at full coverage -- all 95 company notes, n=312 questions, 46 of which
+name 2+ entities (retrieval only, deterministic, no GPU):
 
-Raising k is not a substitute: 12 chunks is roughly 1,600 tokens against rion's
-1,024 context, so the flat route to 100% does not fit in the window at all.
+    flat top-k, k=3            95.2%    3.0 chunks
+    flat top-k, k=5            96.5%    5.0 chunks
+    flat top-k, k=8            97.1%    8.0 chunks
+    flat top-k, k=12           97.8%   12.0 chunks
+    per-entity, 1 each         98.7%    1.1 chunks
+    per-entity, 2 each        100.0%    1.7 chunks   <-- shipped config
+
+RE-MEASURED AND STRONGER. The first run of this cycle used cycle77's default
+bank, which breaks at 12 of 95 notes and exercised the multi-entity path with
+only 6 questions. Widening it to 312 did not soften the result the way it
+softened Cycle 88 -- it sharpened it:
+
+  * At 12 notes, flat k=12 also reached 100%, so "just raise k" was merely
+    expensive. At 95 notes it reaches 97.8% and NEVER catches up at any k
+    tested. There is no flat route to full recall to trade against.
+  * per-entity 1-each drops to 98.7% at full coverage, which is what makes
+    per=2 the right shipped default rather than an arbitrary pick.
+
+Raising k was never affordable anyway: 12 chunks is roughly 1,600 tokens against
+rion's 1,024 context. It now does not work either.
 
 ALSO MEASURED, AND FLAT -- recorded so they are not re-attempted blind:
   * Title-prefixing every chunk. 72.3% of chunks never name the note they came
@@ -71,7 +87,11 @@ def main():
     ap = argparse.ArgumentParser(description="Per-entity retrieval budget")
     ap.add_argument("--index", default="data/vault_index.pt")
     ap.add_argument("--companies", default="rion_memory/03-Knowledge/companies")
-    ap.add_argument("--n-companies", type=int, default=12)
+    ap.add_argument("--n-companies", type=int, default=95,
+                    help="companies to draw questions from -- defaults to ALL. "
+                         "The old default of 12 took cycle77's alphabetical "
+                         "first-12 slice (AMD..BYD), which silently shrank "
+                         "every measurement in this family.")
     ap.add_argument("--json", default=None)
     args = ap.parse_args()
 
