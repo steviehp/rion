@@ -16,6 +16,12 @@
     "failed": 0,
     "detail": []
   },
+  "display": {
+    "n": 7,
+    "failed": 0,
+    "drift": 0,
+    "detail": []
+  },
   "compare": {
     "n": 299,
     "ok": 299,
