@@ -74,6 +74,10 @@ MUST_ABSTAIN = [
     ("Hello, how are you?",                          "no intent"),
     ("When was Wayne Enterprises founded?",          "no such note"),
     ("What color is the Ferrari logo?",              "intent-less field"),
+    # `known_for` slices that are categories, not products. Aliasing these would
+    # bind a common noun to a company and answer confidently about it.
+    ("Who founded the maker of the fuels?",           "category, not a product"),
+    ("Who founded the maker of the investment banking?", "category, not a product"),
 ]
 
 # Pinned regressions: the exact five hijacks, by canonical name. A single-pass
@@ -88,6 +92,13 @@ PINNED = [
     ("Where is Volkswagen headquartered?",    "volkswagen"),
     # indirect resolution must survive the fix -- tier 3 is what powers it
     ("Who founded the maker of the Claude model family?", "anthropic"),
+    # tier 4: product -> maker from the car fixtures' structured Make/Model.
+    # These notes are NOT in the retrieval index; they are a resolution table only.
+    ("Who founded the maker of the 911?",     "porsche"),
+    ("Who founded the maker of the C-Class?", "mercedes-benz"),
+    # punctuated names must survive alias normalisation (see _norm)
+    ("When was Johnson & Johnson founded?",   "johnson-johnson"),
+    ("When was Twitter (X) founded?",         "twitter-x"),
 ]
 
 
@@ -267,7 +278,8 @@ def audit_aliases(fs, verbose):
     reach = set(fs.alias.values())
     orphan = [c for c in sorted(fs.facts) if c not in reach]
     print(f"aliases      {len(fs.alias)} total  "
-          f"(tier1 stem {tiers[1]}, tier2 H1 {tiers[2]}, tier3 link {tiers[3]})   "
+          f"(tier1 stem {tiers[1]}, tier2 H1 {tiers[2]}, tier3 link {tiers[3]}, "
+          f"tier4 product {tiers[4]}, tier5 known-for {tiers[5]})   "
           f"unreachable notes: {len(orphan)}")
     for c in orphan:
         print(f"    UNREACHABLE  {c}  -- no alias resolves here")
@@ -284,7 +296,8 @@ def audit_aliases(fs, verbose):
     if extra > 0:
         print(f"    ... {extra} more distinct collisions (--verbose for all)")
     return {"total": len(fs.alias), "tier1": tiers[1], "tier2": tiers[2],
-            "tier3": tiers[3], "unreachable": orphan,
+            "tier3": tiers[3], "tier4": tiers[4], "tier5": tiers[5],
+            "unreachable": orphan,
             "collisions": len(seen)}
 
 

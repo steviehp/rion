@@ -7,12 +7,12 @@
     "wrong_detail": []
   },
   "abstention": {
-    "n": 9,
+    "n": 11,
     "failed": 0,
     "detail": []
   },
   "pinned": {
-    "n": 7,
+    "n": 11,
     "failed": 0,
     "detail": []
   },
@@ -72,11 +72,13 @@
     ]
   },
   "aliases": {
-    "total": 638,
-    "tier1": 125,
-    "tier2": 7,
+    "total": 878,
+    "tier1": 95,
+    "tier2": 0,
     "tier3": 506,
+    "tier4": 130,
+    "tier5": 147,
     "unreachable": [],
-    "collisions": 14
+    "collisions": 17
   }
 }
