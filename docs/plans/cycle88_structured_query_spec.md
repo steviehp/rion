@@ -84,6 +84,14 @@ So the whole case for this change is +1.0pp, which is 3 questions out of 312, an
 requires adding a raw-sentence fallback to avoid collapsing to 3.8% whenever the Mouth extracts
 no entity. That is a lot of new failure surface for 3 questions.
 
+### Postscript: +1.0pp → +0.0pp
+
+After the indirect question generator was cleaned (`cycle77.build_hard_qbank` was
+emitting category "products" like *fuels* and *coffee*, and auto-satisfiable golds), the
+remaining +1.0pp went to zero — `entities + field` and the raw question now tie at 96.9%
+on the 350-question bank. The effect measured on 42 questions was, end to end, an artifact
+of the bank.
+
 **Decision: not shipping.** `entities + field` is real but marginal, and the mechanism it was
 supposed to exploit (shorter queries → more context for chunks) does not exist. Recorded here so
 it is not re-proposed. Cycle 89's per-entity budget is the change from this family that survived
