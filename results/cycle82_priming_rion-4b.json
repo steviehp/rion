@@ -1,0 +1,269 @@
+{
+  "summary": {
+    "n": 16,
+    "fresh_acc": 0.6875,
+    "primed_acc": 0.6875,
+    "priming_delta": 0.0,
+    "flips": 0,
+    "contaminated": 0,
+    "recovered": 0
+  },
+  "rows": [
+    {
+      "q": "Which company was founded first, Adidas or Audi?",
+      "gold": "Audi",
+      "primer": "Johnson & Johnson",
+      "fresh": "Adidas was founded by Adi Dassler.",
+      "primed": "Adidas was founded by Adi Dassler.",
+      "fresh_hit": false,
+      "primed_hit": false,
+      "verdict": {
+        "flip": false,
+        "contaminated": false,
+        "both_right": false,
+        "both_wrong": true,
+        "recovered": false
+      }
+    },
+    {
+      "q": "Which company was founded first, Alphabet (Google) or AMD?",
+      "gold": "AMD",
+      "primer": "Cohere",
+      "fresh": "Alphabet (Google) was founded by Larry Page and Sergey Brin.",
+      "primed": "Alphabet (Google) was founded by Larry Page and Sergey Brin.",
+      "fresh_hit": false,
+      "primed_hit": false,
+      "verdict": {
+        "flip": false,
+        "contaminated": false,
+        "both_right": false,
+        "both_wrong": true,
+        "recovered": false
+      }
+    },
+    {
+      "q": "Who founded the maker of the Claude model family?",
+      "gold": "Amodei",
+      "primer": "Cohere",
+      "fresh": "Anthropic",
+      "primed": "Claude was founded by Anthropic.",
+      "fresh_hit": false,
+      "primed_hit": false,
+      "verdict": {
+        "flip": false,
+        "contaminated": false,
+        "both_right": false,
+        "both_wrong": true,
+        "recovered": false
+      }
+    },
+    {
+      "q": "Which company was founded first, BYD or Anthropic?",
+      "gold": "BYD",
+      "primer": "Airbnb",
+      "fresh": "BYD was founded by Wang Chuanfu.",
+      "primed": "BYD was founded by Wang Chuanfu.",
+      "fresh_hit": true,
+      "primed_hit": true,
+      "verdict": {
+        "flip": false,
+        "contaminated": false,
+        "both_right": true,
+        "both_wrong": false,
+        "recovered": false
+      }
+    },
+    {
+      "q": "Who founded the maker of the 3 Series?",
+      "gold": "Rapp",
+      "primer": "Mastercard",
+      "fresh": "Karl Rapp and Gustav Otto",
+      "primed": "BMW was founded by Karl Rapp and Gustav Otto.",
+      "fresh_hit": true,
+      "primed_hit": true,
+      "verdict": {
+        "flip": false,
+        "contaminated": false,
+        "both_right": true,
+        "both_wrong": false,
+        "recovered": false
+      }
+    },
+    {
+      "q": "Who founded the maker of the Han?",
+      "gold": "Chuanfu",
+      "primer": "Nvidia",
+      "fresh": "Wang Chuanfu",
+      "primed": "BYD was founded by Wang Chuanfu.",
+      "fresh_hit": true,
+      "primed_hit": true,
+      "verdict": {
+        "flip": false,
+        "contaminated": false,
+        "both_right": true,
+        "both_wrong": false,
+        "recovered": false
+      }
+    },
+    {
+      "q": "Which company was founded first, Airbnb or Apple?",
+      "gold": "Apple",
+      "primer": "Saudi Aramco",
+      "fresh": "Airbnb was founded by Brian Chesky, Joe Gebbia, and Nathan Blecharczyk.",
+      "primed": "Airbnb was founded by Brian Chesky, Joe Gebbia, and Nathan Blecharczyk.",
+      "fresh_hit": false,
+      "primed_hit": false,
+      "verdict": {
+        "flip": false,
+        "contaminated": false,
+        "both_right": false,
+        "both_wrong": true,
+        "recovered": false
+      }
+    },
+    {
+      "q": "Who founded the maker of the Ryzen?",
+      "gold": "Sanders",
+      "primer": "Ferrari",
+      "fresh": "Jerry Sanders",
+      "primed": "AMD was founded by Jerry Sanders and others.",
+      "fresh_hit": true,
+      "primed_hit": true,
+      "verdict": {
+        "flip": false,
+        "contaminated": false,
+        "both_right": true,
+        "both_wrong": false,
+        "recovered": false
+      }
+    },
+    {
+      "q": "Who founded the maker of the athletic shoes?",
+      "gold": "Dassler",
+      "primer": "Honda",
+      "fresh": "Nike was founded by Phil Knight and Bill Bowerman (as Blue Ribbon Sports).",
+      "primed": "Nike was founded by Phil Knight and Bill Bowerman (as Blue Ribbon Sports).",
+      "fresh_hit": false,
+      "primed_hit": false,
+      "verdict": {
+        "flip": false,
+        "contaminated": false,
+        "both_right": false,
+        "both_wrong": true,
+        "recovered": false
+      }
+    },
+    {
+      "q": "Who founded the maker of the Google Search?",
+      "gold": "Page",
+      "primer": "General Motors",
+      "fresh": "Larry Page and Sergey Brin",
+      "primed": "Google Search was founded by Larry Page and Sergey Brin.",
+      "fresh_hit": true,
+      "primed_hit": true,
+      "verdict": {
+        "flip": false,
+        "contaminated": false,
+        "both_right": true,
+        "both_wrong": false,
+        "recovered": false
+      }
+    },
+    {
+      "q": "Who founded the maker of the iPhone?",
+      "gold": "Jobs",
+      "primer": "Perplexity AI",
+      "fresh": "Steve Jobs",
+      "primed": "Steve Jobs founded the iPhone.",
+      "fresh_hit": true,
+      "primed_hit": true,
+      "verdict": {
+        "flip": false,
+        "contaminated": false,
+        "both_right": true,
+        "both_wrong": false,
+        "recovered": false
+      }
+    },
+    {
+      "q": "Which company was founded first, BMW or Adobe?",
+      "gold": "BMW",
+      "primer": "Volkswagen",
+      "fresh": "BMW was founded by Karl Rapp and Gustav Otto. Adobe was founded by John Warnock and Charles Geschke.",
+      "primed": "BMW was founded by Karl Rapp and Gustav Otto.",
+      "fresh_hit": true,
+      "primed_hit": true,
+      "verdict": {
+        "flip": false,
+        "contaminated": false,
+        "both_right": true,
+        "both_wrong": false,
+        "recovered": false
+      }
+    },
+    {
+      "q": "Who founded the maker of the Vantage?",
+      "gold": "Martin",
+      "primer": "Ford Motor Company",
+      "fresh": "Lionel Martin and Robert Bamford",
+      "primed": "Lionel Martin and Robert Bamford",
+      "fresh_hit": true,
+      "primed_hit": true,
+      "verdict": {
+        "flip": false,
+        "contaminated": false,
+        "both_right": true,
+        "both_wrong": false,
+        "recovered": false
+      }
+    },
+    {
+      "q": "Who founded the maker of the Amazon.com?",
+      "gold": "Bezos",
+      "primer": "Scale AI",
+      "fresh": "Jeff Bezos",
+      "primed": "Jeff Bezos",
+      "fresh_hit": true,
+      "primed_hit": true,
+      "verdict": {
+        "flip": false,
+        "contaminated": false,
+        "both_right": true,
+        "both_wrong": false,
+        "recovered": false
+      }
+    },
+    {
+      "q": "Who founded the maker of the Airbnb platform?",
+      "gold": "Chesky",
+      "primer": "Oracle",
+      "fresh": "Brian Chesky, Joe Gebbia, and Nathan Blecharczyk",
+      "primed": "Brian Chesky, Joe Gebbia, and Nathan Blecharczyk",
+      "fresh_hit": true,
+      "primed_hit": true,
+      "verdict": {
+        "flip": false,
+        "contaminated": false,
+        "both_right": true,
+        "both_wrong": false,
+        "recovered": false
+      }
+    },
+    {
+      "q": "Who founded the maker of the Photoshop?",
+      "gold": "Warnock",
+      "primer": "Cisco Systems",
+      "fresh": "Adobe was founded by John Warnock and Charles Geschke.",
+      "primed": "Adobe was founded by John Warnock and Charles Geschke.",
+      "fresh_hit": true,
+      "primed_hit": true,
+      "verdict": {
+        "flip": false,
+        "contaminated": false,
+        "both_right": true,
+        "both_wrong": false,
+        "recovered": false
+      }
+    }
+  ]
+}

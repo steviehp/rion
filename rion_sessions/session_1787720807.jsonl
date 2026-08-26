@@ -1,0 +1,7 @@
+{"turn": 1, "q": "Who founded Ferrari?", "answer": "Ferrari was founded by Enzo Ferrari.", "route": "rag"}
+{"turn": 2, "q": "Where is Anthropic headquartered?", "answer": "San Francisco, California, USA", "route": "rag"}
+{"turn": 3, "q": "When was Ford founded?", "answer": "1903", "route": "rag"}
+{"turn": 4, "q": "Which company was founded first, Ferrari or Ford?", "answer": "Ferrari was founded in 1947.", "route": "rag"}
+{"turn": 5, "q": "Who founded the maker of the iPhone?", "answer": "Steve Jobs was the founder of Apple.", "route": "rag"}
+{"turn": 6, "q": "What is Rion?", "answer": "Rion is a toy model.", "route": "rag"}
+{"turn": 7, "q": "Tell me about the Breathe Cycle.", "answer": "The Breathe Cycle is Rion's dynamic model sizing strategy.", "route": "rag"}
