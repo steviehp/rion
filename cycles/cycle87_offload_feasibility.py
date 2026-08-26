@@ -186,6 +186,34 @@ def main():
     print(f"  Streaming amortises over a BATCH -- at batch=64 the SSD column")
     print(f"  multiplies by 64, which is why this works offline and not in chat.")
 
+    # KV cache: the real cost of a longer context window. Weights are paid once;
+    # the cache is paid per token of context, and it competes for the same VRAM.
+    print(f"\n  KV CACHE vs CONTEXT LENGTH (rion-4b: 66L, 32 heads, head_dim 64, bf16)")
+    L, H, D = 66, 32, 64
+    per_tok = 2 * L * H * D * 2            # K and V, bf16
+    w_gib = 3.457e9 * 2 / (1 << 30)
+    print(f"  {'context':>9}{'KV cache':>11}{'+ weights':>12}{'fits 15GiB':>12}")
+    for ctx in (1024, 2048, 4096, 8192, 16384, 32768, 65536):
+        kv = ctx * per_tok / (1 << 30)
+        tot = kv + w_gib
+        print(f"  {ctx:>9,}{kv:>10.2f}G{tot:>11.2f}G{'yes' if tot < 15 else 'NO':>12}")
+    print(f"  per token of context: {per_tok/1024:.0f} KiB "
+          f"-- the cache passes the weights at ~{int(w_gib*(1<<30)/per_tok):,} tokens")
+
+    # WHY it is that expensive: rion uses full MHA (qkv is one d->3d Linear, no
+    # n_kv_heads), so every one of the 32 heads stores its own K and V. GQA
+    # shares KV across query heads and divides the cache by exactly that ratio.
+    # Qwen3.8 runs 24 query heads over 4 KV heads for this reason.
+    print(f"\n  KV cache per context token by attention scheme (66 layers, bf16)")
+    print(f"  {'scheme':<16}{'KV heads':>9}{'per token':>11}{'@32k ctx':>10}{'@128k ctx':>11}")
+    for label, kvh in (("MHA (rion today)", 32), ("GQA 8:1", 8),
+                       ("GQA 4:1 (Qwen-ish)", 4), ("MQA", 1)):
+        pt = 2 * L * kvh * D * 2
+        print(f"  {label:<16}{kvh:>9}{pt/1024:>10.0f}K"
+              f"{32768*pt/(1<<30):>9.1f}G{131072*pt/(1<<30):>10.1f}G")
+    print(f"  -> GQA is the lever for long context here, not raising "
+          f"context_length alone.")
+
     # measured rion-4b decode vs its own bandwidth ceiling
     gib_4b = 3.457e9 * 2 / (1 << 30)
     ceiling = vram / gib_4b
