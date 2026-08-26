@@ -281,13 +281,13 @@ def train_single(args):
     sp = spm.SentencePieceProcessor()
     sp.Load(args.tokenizer)
 
-    cfg = RionConfig.rion_500m(
+    cfg = getattr(RionConfig, f"rion_{args.model}")(
         vocab_size=meta["vocab_size"],
         use_gradient_checkpointing=not args.no_checkpoint,
     )
     model = RionTransformer(cfg).to(device)
     params = sum(p.numel() for p in model.parameters())
-    print(f"Rion-500M parameters: {params:,}")
+    print(f"Rion-{args.model} parameters: {params:,}")
 
     optimizer = build_optimizers(model, args)
 
@@ -716,6 +716,10 @@ def main():
     parser.add_argument("--data", default="data/pretrain_v2")
     parser.add_argument("--tokenizer", default="data/tokenizer_v2/tokenizer.model")
     parser.add_argument("--out", default="checkpoints/rion-500m")
+    parser.add_argument("--model", default="500m",
+                        choices=["125m", "350m", "500m", "1b", "4b"],
+                        help="RionConfig size preset; use 4b for the grown "
+                             "checkpoint's healing pretrain (must match --resume)")
     parser.add_argument("--max-steps", type=int, default=100000)
     parser.add_argument("--batch-size", type=int, default=4)
     parser.add_argument("--accum", type=int, default=16)
