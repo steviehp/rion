@@ -202,11 +202,38 @@ class Optims:
 
 def build_optimizers(model, args):
     """--optimizer adamw -> single AdamW (unchanged default).
-    --optimizer muon -> 2D hidden matrices to Muon; embedding/norms/biases to AdamW."""
-    if args.optimizer == "adamw":
-        opt = torch.optim.AdamW(model.parameters(), lr=args.max_lr,
-                                betas=(0.9, 0.95), weight_decay=0.1)
-        return Optims([opt], ["adamw"])
+    --optimizer soap  -> SOAP (second-order, arXiv:2409.11321).
+    --optimizer muon  -> 2D hidden matrices to Muon; embedding/norms/biases to AdamW.
+    --badam wraps the single base optimizer in BAdam's BlockOptimizer so only
+    ONE transformer block holds gradients + optimizer state at a time. Required
+    at 4b: full-parameter fp32 AdamW there needs ~51 GiB."""
+    if args.badam and args.optimizer == "muon":
+        sys.exit("--badam wraps a single base optimizer; --optimizer muon builds "
+                 "two (Muon + AdamW). Use adamw or soap.")
+
+    if args.optimizer in ("adamw", "soap"):
+        if args.optimizer == "soap":
+            from src.optim import SOAP
+            base = SOAP(model.parameters(), lr=args.max_lr, betas=(0.95, 0.95),
+                        weight_decay=0.01, precondition_frequency=args.precond_freq)
+        else:
+            base = torch.optim.AdamW(model.parameters(), lr=args.max_lr,
+                                     betas=(0.9, 0.95), weight_decay=0.1)
+        if args.badam:
+            from src.optim import BlockOptimizer
+            n_layers = model.config.n_layers
+            # Explicit prefixes: BAdam's auto-detection only matches HF-style
+            # `layers.N.`, while rion's parameters are `blocks.N.*`.
+            base = BlockOptimizer(
+                base_optimizer=base,
+                named_parameters_list=list(model.named_parameters()),
+                block_prefix_list=[[f"blocks.{i}."] for i in range(n_layers)],
+                switch_block_every=args.switch_block_every,
+                switch_mode="random", active_modules=["final_norm."], verbose=1)
+            print(f"[badam] {n_layers} blocks | switch every "
+                  f"{args.switch_block_every} steps | base={args.optimizer} "
+                  f"| embedding+lm_head frozen")
+        return Optims([base], ["adamw"])   # "adamw" = follow the max_lr/min_lr track
     muon_p, adam_p = [], []
     for name, p in model.named_parameters():
         if not p.requires_grad:
@@ -285,7 +312,22 @@ def train_single(args):
         vocab_size=meta["vocab_size"],
         use_gradient_checkpointing=not args.no_checkpoint,
     )
-    model = RionTransformer(cfg).to(device)
+    if args.badam:
+        # Build directly in bf16 ON the device. The 4b in fp32 is 12.9 GiB of
+        # weights alone (plus grads + Adam states = ~51 GiB), so a full-parameter
+        # fp32 run cannot fit a 16 GiB card at this size -- BAdam holding fp32
+        # masters for ONE block at a time is what makes it possible.
+        # precompute_rope_frequencies calls .float() explicitly, so its complex64
+        # buffer survives the default-dtype switch.
+        old_dtype = torch.get_default_dtype()
+        torch.set_default_dtype(torch.bfloat16)
+        try:
+            with torch.device(device):
+                model = RionTransformer(cfg)
+        finally:
+            torch.set_default_dtype(old_dtype)
+    else:
+        model = RionTransformer(cfg).to(device)
     params = sum(p.numel() for p in model.parameters())
     print(f"Rion-{args.model} parameters: {params:,}")
 
@@ -294,11 +336,15 @@ def train_single(args):
     start_step = 0
     if args.resume:
         print(f"Resuming from {args.resume}")
-        ckpt = torch.load(args.resume, map_location=device, weights_only=False)
+        # map_location="cpu": the grown 4b checkpoint is a 12.9 GiB fp32 state
+        # dict; loading it straight onto the GPU would blow past the
+        # already-resident bf16 model. load_state_dict casts on assignment.
+        ckpt = torch.load(args.resume, map_location="cpu", weights_only=False)
         model.load_state_dict(ckpt["model"])
         if "optimizer" in ckpt:
             optimizer.load_state_dict(ckpt["optimizer"])
         start_step = ckpt.get("step", 0)
+        del ckpt
 
     raw_model = model
     if args.compile:
@@ -737,8 +783,17 @@ def main():
                         help="disable gradient checkpointing (~30 percent faster "
                              "if activations fit in VRAM)")
     parser.add_argument("--gpu", type=str, default=None, help="(consumed pre-torch)")
-    parser.add_argument("--optimizer", choices=["adamw", "muon"], default="adamw",
-                        help="adamw (default) or muon (2D matrices->Muon, embed/norms->AdamW)")
+    parser.add_argument("--optimizer", choices=["adamw", "muon", "soap"], default="adamw",
+                        help="adamw (default), soap (second-order), or muon "
+                             "(2D matrices->Muon, embed/norms->AdamW)")
+    parser.add_argument("--badam", action="store_true",
+                        help="block-coordinate training: optimizer state for ONE "
+                             "transformer block at a time, model resident in bf16. "
+                             "REQUIRED at --model 4b (full fp32 AdamW needs ~51 GiB)")
+    parser.add_argument("--switch-block-every", type=int, default=100,
+                        help="BAdam: optimizer steps between block switches")
+    parser.add_argument("--precond-freq", type=int, default=10,
+                        help="SOAP preconditioner eigendecomposition interval")
     parser.add_argument("--muon-lr", type=float, default=0.02,
                         help="Muon learning rate for weight matrices (sanity-check vs AdamW early loss)")
     parser.add_argument("--muon-momentum", type=float, default=0.95)
