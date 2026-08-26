@@ -1,11 +1,15 @@
 {
   "sources": {
     "no_robots": 7786,
-    "hotpotqa": 13974
+    "hotpotqa": 13974,
+    "longform": 3958,
+    "wildchat": 7063
   },
   "skipped": {
     "no_robots": 198,
-    "hotpotqa": 26
+    "hotpotqa": 26,
+    "longform": 2392,
+    "wildchat": 3033
   },
   "merge": "data/rag_sft_v2_mt16_think3",
   "n_distract": 1,
