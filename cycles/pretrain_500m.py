@@ -261,6 +261,29 @@ def build_optimizers(model, args):
     return Optims([muon, adam], ["muon", "adamw"])
 
 
+def _prune_checkpoints(out_dir, keep_last):
+    """Keep only the newest `keep_last` rolling step_*.pt files.
+
+    A 4b checkpoint is ~6.9 GB. Unpruned, a full epoch at ckpt_interval=2500
+    writes ~171 of them (~1.2 TB) and fills the disk mid-run. best.pt, final.pt
+    and t0_* are never touched -- only the rolling step_N.pt series.
+    """
+    if not keep_last or keep_last <= 0:
+        return
+    import re as _re
+    ckpts = []
+    for fn in os.listdir(out_dir):
+        m = _re.fullmatch(r"step_(\d+)\.pt", fn)
+        if m:
+            ckpts.append((int(m.group(1)), fn))
+    for _, fn in sorted(ckpts, reverse=True)[keep_last:]:
+        try:
+            os.remove(os.path.join(out_dir, fn))
+            print(f"[ckpt] pruned {fn}")
+        except OSError as e:
+            print(f"[ckpt] could not prune {fn}: {e}")
+
+
 def get_batch(mm, batch_size, ctx, device):
     """Sample a random batch of (x, y) windows from a uint16 memmap."""
     ix = np.random.randint(0, len(mm) - ctx - 1, size=batch_size, dtype=np.int64)
@@ -488,6 +511,7 @@ def train_single(args):
                         "optimizer": optimizer.state_dict(),
                         "step": step + 1},
                        os.path.join(args.out, f"step_{step + 1}.pt"))
+            _prune_checkpoints(args.out, args.keep_last)
 
         if (step + 1) % args.gen_interval == 0:
             print(f"[sample] {sample_text(model, sp, device)!r}")
@@ -787,6 +811,10 @@ def main():
     parser.add_argument("--eval-interval", type=int, default=500)
     parser.add_argument("--eval-steps", type=int, default=40)
     parser.add_argument("--ckpt-interval", type=int, default=2500)
+    parser.add_argument("--keep-last", type=int, default=3,
+                        help="rolling step_*.pt checkpoints to retain (0 = keep all). "
+                             "A 4b checkpoint is ~6.9 GB; unpruned a long run "
+                             "fills the disk. best.pt/final.pt are never pruned")
     parser.add_argument("--gen-interval", type=int, default=2500)
     parser.add_argument("--resume", type=str, default=None)
     parser.add_argument("--compile", action="store_true",
