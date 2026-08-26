@@ -38,7 +38,7 @@ from src.rion_transformer import RionTransformer, RionConfig
 from src.rag_prompt import build_prompt, STOP_STRINGS, SYSTEM_PROMPT, THINK_HINT
 from src.rion_text import sanitize
 from src.mouth import Mouth
-from src.memory import ConversationMemory
+from src.memory import ConversationMemory, is_followup
 
 EOS_ID = 2
 
@@ -516,8 +516,14 @@ def main():
             # retrieves on the current Hot topic, not the bare pronoun ("When was it founded?"
             # on its own retrieves a random 1886 company; "ford motor company When was it
             # founded?" retrieves Ford).
+            # Cycle 82: ALSO require an actual anaphor/ellipsis. "no entity
+            # matched" alone conflates a genuine pronoun follow-up with a
+            # self-contained question about an entity the matcher does not know
+            # ("Who founded the maker of the iPhone?"), and prepending the Hot
+            # topic to the latter is what made a Ferrari conversation answer the
+            # iPhone question with "Ferrari was founded by Enzo Ferrari."
             q_cos, q_mods = get_mentioned_entities(question)
-            if not q_cos and not q_mods:
+            if not q_cos and not q_mods and is_followup(question):
                 topic = None
                 for hq, _ha in reversed(mem.hot):
                     h_cos, h_mods = get_mentioned_entities(hq)

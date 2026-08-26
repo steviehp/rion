@@ -1,0 +1,3 @@
+{"turn": 1, "q": "Who founded Ferrari?", "answer": "Ferrari was founded by Enzo Ferrari.", "route": "rag"}
+{"turn": 2, "q": "When was it founded?", "answer": "Ferrari was founded in 1947.", "route": "rag"}
+{"turn": 3, "q": "Where is it based?", "answer": "Ferrari is based in Maranello, Italy.", "route": "rag"}
