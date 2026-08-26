@@ -105,12 +105,20 @@ overtakes the weights at ~12,800 tokens. The cause is that rion uses full MHA:
 Using BAdam (enabling) and gradient checkpointing (enabling); SOAP vendored but
 unproven; quantization unexplored; streaming measured and rejected.
 
-The unexploited category is **execution**: rion-4b decodes at **4.2 tok/s
-against an 87 tok/s bandwidth ceiling — 4.9%**. Unsloth's entire 2x claim lives
-in that bucket, and there is ~20x available here because `RionTransformer` is
-plain PyTorch with no fused kernels and an unoptimised decode loop. That is a
-better return than any architectural change, and it compounds with every model
-run afterwards.
+**Execution** is the least-exploited category, but the headroom is smaller than
+it first appeared. Isolated decode measures **34-50 tok/s against an ~85 tok/s
+bandwidth ceiling (40-59%)**, so roughly 2x remains -- not the 20x implied by an
+earlier "4.2 tok/s" figure, which was an artifact of timing a ONE-token answer
+and therefore measuring prefill, not decode.
+
+Turn cost splits as **prefill 5-11% / decode 89-95%** (291-token prompt, 12-40
+token answer). Two consequences:
+- Compressing the INPUT is capped at ~11% and realistically buys ~3%. Shorter
+  prompts, symbolic encodings and prompt compression all optimise the small half.
+- Compressing the OUTPUT scales the large half directly. Fewer tokens to say the
+  same thing means proportionally fewer decode steps, which is why **vocabulary
+  size is a throughput parameter**, not just a tokenizer detail. Rion's 32k vocab
+  against Qwen's 248k is the relevant gap; the cost is a larger embedding/softmax.
 
 ## Related
 - [[Concept-Muon-Optimizer]]
