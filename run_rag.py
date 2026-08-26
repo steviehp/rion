@@ -295,6 +295,9 @@ def main():
                         help="repetition penalty (1.0 = no penalty)")
     parser.add_argument("--query", type=str, default=None, help="one-shot mode")
     parser.add_argument("--no-retrieval", action="store_true")
+    parser.add_argument("--no-facts", action="store_true",
+                        help="disable the deterministic fact lookup (Cycle 85) and "
+                             "let the model answer every grounded question")
     parser.add_argument("--no-tools", action="store_true",
                         help="Disable tool dispatch (calc/skill/code) during generation")
     parser.add_argument("--show-sources", action="store_true",
@@ -459,6 +462,23 @@ def main():
             mm = re.match(r"<result>(.*)</result>", res)
             print(mm.group(1) if mm else "I could not compute that.")
             return
+        # facts: same contract as calc -- a deterministic lookup answers straight
+        # from the vault's structured frontmatter, and the Stomach isn't needed.
+        # Cycle 85: every remaining cycle79 error retrieves the RIGHT entity and
+        # emits the WRONG FIELD ("When was BMW founded?" -> "in Munich, Germany").
+        # The lookup returns None whenever it is not confident, so anything it
+        # declines still goes to the model exactly as before.
+        if _FACT_STORE is not None and not args.no_facts and route in ("rag", "create"):
+            _hit = _FACT_STORE.answer(question)
+            if _hit is not None:
+                if args.show_sources:
+                    print(f"  [fact-tool] field={_hit['field']} "
+                          f"entities={_hit['entities']}")
+                print(_hit["answer"])
+                mem.add_turn(question, _hit["answer"], route)
+                cold_log.append({"q": question, "a": _hit["answer"], "route": "fact"})
+                return
+
         if route == "web":
             print("(live web research is not wired in yet.)")
             return

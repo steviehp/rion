@@ -1,0 +1,3 @@
+{"turn": 1, "q": "When was BMW founded?", "answer": "BMW was founded in Munich, Germany.", "route": "rag"}
+{"turn": 2, "q": "Which company was founded first, Airbnb or Apple?", "answer": "Airbnb was founded by Brian Chesky, Joe Gebbia, and Nathan Blecharczyk.", "route": "rag"}
+{"turn": 3, "q": "Who founded the maker of the 3 Series?", "answer": "BMW was founded by Karl Rapp and Gustav Otto.", "route": "rag"}
