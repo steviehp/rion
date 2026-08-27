@@ -109,7 +109,22 @@ class RionConfig:
         """
         cfg = RionConfig(
             n_layers=66, n_heads=32, d_model=2048, d_ff=5632,
-            context_length=1024, vocab_size=32000,
+            # 4096, not the 1024 every other preset uses. rion defers knowledge
+            # to the vault, so the window does not need to hold documents -- but
+            # it does need to hold the model THINKING before it defers. At 1024
+            # the whole generation budget was 120 tokens (run_rag.py:630 leaves
+            # ctx - max_new - 192, then halves it for retrieved chunks) and the
+            # measured <thinking> traces were 12 words. That is not a small
+            # window by design, it is no room to reason.
+            #
+            # Measured on the RTX PRO 2000 before switching (batch 1, BAdam one
+            # block, gradient checkpointing):
+            #     ctx 1024   0.336 s/step   3046 tok/s   1.00x    7.91 GiB
+            #     ctx 2048   0.726 s/step   2821 tok/s   0.93x    9.27 GiB
+            #     ctx 4096   1.714 s/step   2390 tok/s   0.78x   11.98 GiB
+            # 22% throughput for 4x the room. KV at serve time is 2.1 GiB, so
+            # MHA still fits -- GQA only starts mattering past 16k.
+            context_length=4096, vocab_size=32000,
             use_gradient_checkpointing=True,
             # 1e-6 * (1280/2048): keeps RMSNorm exactly invariant to the
             # 1280 -> 2048 widening in cycles/grow_rion.py. Must stay in sync
