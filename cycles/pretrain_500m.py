@@ -213,15 +213,48 @@ class Optims:
 
 
 def build_optimizers(model, args):
-    """--optimizer adamw -> single AdamW (unchanged default).
-    --optimizer soap  -> SOAP (second-order, arXiv:2409.11321).
-    --optimizer muon  -> 2D hidden matrices to Muon; embedding/norms/biases to AdamW.
+    """--optimizer adamw  -> single AdamW (unchanged default, fused on CUDA).
+    --optimizer soap   -> SOAP (second-order, arXiv:2409.11321).
+    --optimizer muon   -> 2D hidden matrices to Muon; embedding/norms/biases to AdamW.
+    --optimizer apollo -> APOLLO-Mini (rank-1 random-projection scaling, near-SGD VRAM
+                          so all layers can train at once without --badam).
     --badam wraps the single base optimizer in BAdam's BlockOptimizer so only
-    ONE transformer block holds gradients + optimizer state at a time. Required
-    at 4b: full-parameter fp32 AdamW there needs ~51 GiB."""
-    if args.badam and args.optimizer == "muon":
-        sys.exit("--badam wraps a single base optimizer; --optimizer muon builds "
-                 "two (Muon + AdamW). Use adamw or soap.")
+    ONE transformer block holds gradients + optimizer state at a time."""
+    if args.badam and args.optimizer in ("muon", "apollo"):
+        sys.exit(f"--badam wraps a single base optimizer (adamw or soap); "
+                 f"--optimizer {args.optimizer} trains all layers directly without --badam.")
+
+    use_cuda_fused = next(model.parameters()).is_cuda
+
+    if args.optimizer == "apollo":
+        try:
+            from apollo_torch import APOLLO
+        except ImportError:
+            sys.exit("[apollo] apollo-torch is not installed. Run:  pip install apollo-torch")
+        lowrank_params, regular_params = [], []
+        for name, p in model.named_parameters():
+            if not p.requires_grad:
+                continue
+            if p.ndim == 2 and "tok_emb" not in name and "lm_head" not in name:
+                lowrank_params.append(p)
+            else:
+                regular_params.append(p)
+        param_groups = [
+            {"params": regular_params},
+            {
+                "params": lowrank_params,
+                "rank": 1,
+                "proj": "random",
+                "scale_type": "tensor",
+                "scale": 128.0,
+                "update_proj_gap": 200,
+                "proj_type": "std",
+            },
+        ]
+        opt = APOLLO(param_groups, lr=args.max_lr, weight_decay=0.01)
+        print(f"[apollo] APOLLO-Mini rank=1 on {len(lowrank_params)} matrices + "
+              f"{len(regular_params)} 1D/embed params (all layers active)")
+        return Optims([opt], ["adamw"])
 
     if args.optimizer in ("adamw", "soap"):
         if args.optimizer == "soap":
@@ -230,7 +263,8 @@ def build_optimizers(model, args):
                         weight_decay=0.01, precondition_frequency=args.precond_freq)
         else:
             base = torch.optim.AdamW(model.parameters(), lr=args.max_lr,
-                                     betas=(0.9, 0.95), weight_decay=0.1)
+                                     betas=(0.9, 0.95), weight_decay=0.1,
+                                     fused=use_cuda_fused)
         if args.badam:
             from src.optim import BlockOptimizer
             n_layers = model.config.n_layers
@@ -257,7 +291,8 @@ def build_optimizers(model, args):
     print(f"[muon] {len(muon_p)} matrices -> Muon(lr={args.muon_lr}) ; "
           f"{len(adam_p)} other -> AdamW(lr={args.max_lr})")
     muon = Muon(muon_p, lr=args.muon_lr, momentum=args.muon_momentum)
-    adam = torch.optim.AdamW(adam_p, lr=args.max_lr, betas=(0.9, 0.95), weight_decay=0.1)
+    adam = torch.optim.AdamW(adam_p, lr=args.max_lr, betas=(0.9, 0.95),
+                             weight_decay=0.1, fused=use_cuda_fused)
     return Optims([muon, adam], ["muon", "adamw"])
 
 
@@ -307,9 +342,9 @@ def estimate_loss(model, train_mm, val_mm, eval_steps, batch_size, ctx, device, 
             x, y = get_batch(mm, batch_size, ctx, device)
             if use_amp:
                 with torch.amp.autocast(device_type="cuda", dtype=torch.bfloat16):
-                    _, loss = model(x, y)
+                    _, loss = model(x, y, return_logits=False)
             else:
-                _, loss = model(x, y)
+                _, loss = model(x, y, return_logits=False)
             total += loss.item()
         losses[name] = total / eval_steps
     model.train()
@@ -346,12 +381,12 @@ def train_single(args):
     cfg = getattr(RionConfig, f"rion_{args.model}")(
         vocab_size=meta["vocab_size"],
         use_gradient_checkpointing=not args.no_checkpoint,
+        checkpoint_every=args.ckpt_every,
     )
-    if args.badam:
+    if args.badam or (args.model == "4b" and args.optimizer == "apollo"):
         # Build directly in bf16 ON the device. The 4b in fp32 is 12.9 GiB of
         # weights alone (plus grads + Adam states = ~51 GiB), so a full-parameter
-        # fp32 run cannot fit a 16 GiB card at this size -- BAdam holding fp32
-        # masters for ONE block at a time is what makes it possible.
+        # fp32 run cannot fit a 16 GiB card at this size.
         # precompute_rope_frequencies calls .float() explicitly, so its complex64
         # buffer survives the default-dtype switch.
         old_dtype = torch.get_default_dtype()
@@ -366,9 +401,8 @@ def train_single(args):
     params = sum(p.numel() for p in model.parameters())
     print(f"Rion-{args.model} parameters: {params:,}")
 
-    optimizer = build_optimizers(model, args)
-
     start_step = 0
+    saved_opt_state = None
     if args.resume:
         print(f"Resuming from {args.resume}")
         # map_location="cpu": the grown 4b checkpoint is a 12.9 GiB fp32 state
@@ -376,15 +410,47 @@ def train_single(args):
         # already-resident bf16 model. load_state_dict casts on assignment.
         ckpt = torch.load(args.resume, map_location="cpu", weights_only=False)
         model.load_state_dict(ckpt["model"])
-        if "optimizer" in ckpt:
-            optimizer.load_state_dict(ckpt["optimizer"])
+        saved_opt_state = ckpt.get("optimizer")
         start_step = ckpt.get("step", 0)
         del ckpt
 
+    if args.fp8:
+        try:
+            from torchao.float8 import convert_to_float8_training
+        except ImportError:
+            sys.exit("[fp8] torchao is not installed. Run:  pip install torchao")
+        def _fp8_filter(mod, fqn):
+            if not isinstance(mod, torch.nn.Linear) or fqn == "lm_head":
+                return False
+            return mod.in_features % 16 == 0 and mod.out_features % 16 == 0
+        convert_to_float8_training(model, module_filter_fn=_fp8_filter)
+        print("[fp8] Enabled torchao Float8Linear training on transformer blocks (lm_head stays bf16/tied)")
+
+    optimizer = build_optimizers(model, args)
+    if saved_opt_state is not None:
+        try:
+            optimizer.load_state_dict(saved_opt_state)
+        except Exception as e:
+            print(f"[resume] optimizer state skipped ({e}); continuing from loaded weights")
+        del saved_opt_state
+
     raw_model = model
     if args.compile:
-        print("Compiling model (first step will be slow) ...")
-        model = torch.compile(model)
+        if args.badam:
+            # Whole-model torch.compile under BAdam recompiles the entire 66-layer
+            # graph on every block switch (66 distinct requires_grad masks) and blows
+            # Dynamo's cache_size_limit=8 after 8 switches. Compiling per-block gives
+            # each block only 2 states (frozen vs active) and preserves raw_model keys.
+            import torch._dynamo
+            torch._dynamo.config.cache_size_limit = max(
+                torch._dynamo.config.cache_size_limit, 256
+            )
+            print("Compiling transformer blocks individually for BAdam (first step will be slow) ...")
+            for blk in model.blocks:
+                blk.compile()
+        else:
+            print("Compiling model (first step will be slow) ...")
+            model = torch.compile(model)
 
     os.makedirs(args.out, exist_ok=True)
     log_path = os.path.join(args.out, "training_log.json")
@@ -456,13 +522,15 @@ def train_single(args):
             tokens_seen += x.numel()
             if use_amp:
                 with torch.amp.autocast(device_type="cuda", dtype=torch.bfloat16):
-                    _, loss = model(x, y)
+                    _, loss = model(x, y, return_logits=False)
             else:
-                _, loss = model(x, y)
+                _, loss = model(x, y, return_logits=False)
             (loss / args.accum).backward()
             ld = loss.detach()
             accum_loss_t = ld if accum_loss_t is None else accum_loss_t + ld
-        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        active_grads = [p for p in raw_model.parameters() if p.grad is not None]
+        if active_grads:
+            torch.nn.utils.clip_grad_norm_(active_grads, 1.0)
         optimizer.step()
 
         if (step + 1) % 10 == 0:
@@ -818,14 +886,19 @@ def main():
     parser.add_argument("--gen-interval", type=int, default=2500)
     parser.add_argument("--resume", type=str, default=None)
     parser.add_argument("--compile", action="store_true",
-                        help="torch.compile (WSL2/Triton required on Windows)")
+                        help="torch.compile (native on Linux/CachyOS; triton-windows or WSL2 on Windows)")
+    parser.add_argument("--fp8", action="store_true",
+                        help="Blackwell FP8 linear training via torchao (requires torchao + --compile)")
     parser.add_argument("--no-checkpoint", action="store_true",
                         help="disable gradient checkpointing (~30 percent faster "
                              "if activations fit in VRAM)")
+    parser.add_argument("--ckpt-every", type=int, default=1,
+                        help="checkpoint every Nth block (1 = all blocks, 2 = half blocks "
+                             "for ~15-20 percent faster backward if VRAM permits)")
     parser.add_argument("--gpu", type=str, default=None, help="(consumed pre-torch)")
-    parser.add_argument("--optimizer", choices=["adamw", "muon", "soap"], default="adamw",
-                        help="adamw (default), soap (second-order), or muon "
-                             "(2D matrices->Muon, embed/norms->AdamW)")
+    parser.add_argument("--optimizer", choices=["adamw", "muon", "soap", "apollo"], default="adamw",
+                        help="adamw (default, fused), soap (second-order), muon "
+                             "(2D matrices->Muon), or apollo (APOLLO-Mini rank-1 low-VRAM)")
     parser.add_argument("--badam", action="store_true",
                         help="block-coordinate training: optimizer state for ONE "
                              "transformer block at a time, model resident in bf16. "
@@ -843,8 +916,9 @@ def main():
     start_step = 0
     if args.resume:
         try:
-            ckpt = torch.load(args.resume, map_location="cpu", weights_only=False)
-            start_step = ckpt.get("step", 0)
+            _hdr = torch.load(args.resume, map_location="cpu", weights_only=False)
+            start_step = _hdr.get("step", 0)
+            del _hdr
         except Exception:
             pass
 

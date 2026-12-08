@@ -77,16 +77,22 @@ Wired in `run_rag.py`: calc route skips the model, smalltalk skips retrieval, ra
 - `finetune_rag.py` defaults to `--model 125m` — always pass `--model 500m --ckpt checkpoints/rion-500m/best.pt`.
 
 ## Next steps
-0. **rion-4b track** (2026-08-25) — grown 66L×2048×32H (3.46B) checkpoint at
+0. **rion-4b track** (updated 2026-12-08) — grown 66L×2048×32H (3.46B, `ctx=4096`) checkpoint at
    `checkpoints/rion-4b/grown.pt`, verified function-preserving (max |Δlogit| 6.0e-04, argmax
-   agreement 1.000). Trainable on the 5070 Ti at **13.0 GiB peak** via SOAP-inside-BAdam
-   (`finetune_rag.py --model 4b --optim soap --badam`). 50-step smoke matched mt2 (val 0.3199 vs
-   0.3172); cycle79 49/53 vs mt2's 47/53 — **inside noise, treat as "no regression", not a win**.
-   Two latent bugs fixed en route: RMSNorm ε must scale with width (`rms_eps` in `RionConfig`),
-   and `model.to(bf16)` destroys the complex RoPE buffer (use `cast_params_`).
-   **NEXT: healing pretrain on `data/pretrain_v2`** — the 1.44B new params are empty until then;
-   at ~680 tok/s that is a weeks-scale run. Then re-run cycle79, then Breathe-Cycle pruning.
-   Serving the 4b needs `--dtype bf16`. See TRAINING_LOG 2026-08-25.
+   agreement 1.000). Two latent bugs fixed en route: RMSNorm ε must scale with width (`rms_eps` in
+   `RionConfig`), and `model.to(bf16)` destroys the complex RoPE buffer (use `cast_params_`).
+   - **Healing progress:** Native `4096`-context healing run reached **step `25,960 / 150,000`**
+     (`checkpoints/rion-4b-healed/step_25000.pt`, loss `2.95`, early `t0` rewind checkpoints saved
+     at steps `1k/2k/4k`).
+   - **2026-12-08 CachyOS eGPU acceleration wired:** RTX PRO 2000 Blackwell (16 GB) moved to a
+     dedicated CachyOS Linux ZBook worker over M.2/OCuLink eGPU (`--gpu "pro 2000"`). Wired
+     512-token chunked cross-entropy (`return_logits=False`, saves ~1 GB VRAM), `--ckpt-every N`,
+     per-block `torch.compile()` under `--badam`, fused CUDA `AdamW`, `--optimizer apollo`
+     (`apollo-torch` rank-1 all-layer updates), and `--fp8` (`torchao` Blackwell `Float8Linear`).
+   - **NEXT:** Run the CachyOS A/B throughput sweep (`BAdam + compile` vs `APOLLO-Mini` vs `FP8`),
+     integrate `Liger-Kernel` / `Cut-Cross-Entropy` + `modded-nanogpt` (`NorMuon`) upgrades, finish
+     healing, then re-run `cycle79` + Breathe-Cycle pruning. Full plan: `docs/plans/futureplans.md`
+     (Section 9). Serving the 4b needs `--dtype bf16`.
 1. ~~Retrain on merged SFT to kill the echo bug~~ — **DONE 2026-07-03** (`rion-500m-rag-mt2`; see
    TRAINING_LOG round-2 entry). Cycle 78 turn-3 clean; turn-5 Warm recall still weak (separate issue).
 2. Optionally **lengthen `SYSTEM_PROMPT`** (`src/rag_prompt.py`) — bake into that same tune (keep it tight;

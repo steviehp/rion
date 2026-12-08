@@ -2,15 +2,16 @@
 
 This document outlines the roadmap for accelerating the training loop, resolving hardware-specific bottlenecks on Windows, and scaling the Rion Transformer up to the 1B parameter target.
 
-> ## Status Review (2026-06-10)
+> ## Status Review (Updated 2026-12-08)
 > | Section | Status |
 > | :--- | :--- |
-> | 1. Triton/WSL2 | **Still open — the highest-value move.** Unlocks torch.compile (+30-50%) AND NCCL (the only viable multi-GPU path, see section 2). |
-> | 2. Asymmetric Multi-GPU | **❌ INVALIDATED on native Windows by Cycle 50**: Gloo's TCP loopback transport measures 0.43 GB/s — a 500M fp32 grad sync costs 9.7s vs 5.6s of compute (174% overhead). The Cycle 37 speedup only existed because 5M-scale syncs (~20MB) were negligible. Multi-GPU training requires WSL2 + NCCL — **or the Cycle 56 revision**: hand-rolled staged all-reduce at 5.5 GB/s makes native-Windows asymmetric DDP viable again at net ~1.2x (optional Cycle 57). |
-> | 3. Memmap data loading | **✅ DONE** — `cycles/prepare_pretrain_data.py` + `cycles/pretrain_500m.py` (uint16 bins, zero-RAM sampling). |
-> | 4. FP8 training | **Deferred until 1B+ and WSL2** — Cycles 38/43: FP8 only wins above ~4096-dim matrices; Python wrapper is 2x slower at small scale; Transformer Engine/compiled kernels unavailable on native Windows. |
-> | 5. Vault integration | **Mostly done** (indexer, retrieval gate, run_rag chat). Remaining: the `watchdog` live re-index monitor — doable anytime, CPU-only. Superseded in ambition by section 7 below. |
-> | 6. Cycles 35-39 | **✅ ALL COMPLETED** — see TRAINING_LOG.md. |
+> | 1. Triton / Linux Compile | **✅ UNBLOCKED (2026-12-08)** — RTX PRO 2000 Blackwell (16 GB) moved to a dedicated **CachyOS Linux** ZBook via M.2/OCuLink eGPU (`--gpu "pro 2000"`). Native Linux Triton + `torch.compile` work out of the box; per-block compilation added for `--badam` so block switches don't trigger 66 recompiles. (`triton-windows` also available on the Windows 5070 Ti rig). |
+> | 2. Asymmetric Multi-GPU | **PARKED (Hardware Split)** — Cards now live in separate machines (5070 Ti in Windows desktop; PRO 2000 Blackwell on CachyOS eGPU worker for 24/7 background training). |
+> | 3. Memmap + Low-VRAM I/O | **✅ DONE** — `uint16` memmap zero-RAM sampling + 512-token chunked cross-entropy (`return_logits=False`, saves ~1 GB VRAM at `ctx=4096`) + fixed 6.8 GB `--resume` host-RAM leak in `pretrain_500m.py`. |
+> | 4. FP8 & All-Layer 4B Training | **WIRED, READY TO BENCHMARK ON CACHYOS** — `--fp8` (`torchao` `Float8Linear`, skipping weight-tied `lm_head`), `--optimizer apollo` (`apollo-torch` rank-1 APOLLO-Mini for all-66-layer updates in 16 GB), and `--ckpt-every N` wired into `cycles/pretrain_500m.py`. See **Section 9** below. |
+> | 5. Vault integration | **Mostly done** (indexer, retrieval gate, `MeshOps` grounded graph edits, `run_rag` chat). Remaining: optional `watchdog` live re-index monitor. |
+> | 6. Cycles 35-39 | **✅ ALL COMPLETED** — see `docs/logs/TRAINING_LOG.md`. |
+> | 9. 2026-12 Roadmap (4B Speed & Sample Efficiency) | **ACTIVE NEXT** — CachyOS eGPU throughput sweep (`--compile`, `--ckpt-every 2`, `APOLLO-Mini`, `torchao` FP8), Liger/CCE Triton fusions, and `modded-nanogpt` / NorMuon sample-efficiency upgrades. |
 
 
 ---
@@ -321,3 +322,165 @@ token — i.e. the section 4.1 thought-span idea WITHOUT spending output tokens.
 High value at 500M where every decode token is expensive, but a more radical
 bet than trained thought-spans. Revisit only after the trained thought-span
 SFT (Q5.3) gives a baseline to compare against.
+
+---
+
+## 9. CachyOS eGPU Worker & 4B Acceleration Plan (Added 2026-12-08)
+
+### Context & Hardware Setup
+- **Why the August `rion-4b-healed` (`3.46B`, `ctx=4096`) run stalled at step `25,960 / 150,000`:** On Windows (without `torch.compile`, full `(4096 × 32000)` logits allocation, full 66-layer checkpointing, and unfused optimizer steps), the 70W RTX PRO 2000 Blackwell ran at `~1,208 tok/s` (~23 days wall-clock).
+- **New hardware layout:**
+  - **Main Windows rig:** RTX 5070 Ti (16 GB) kept free for interactive dev, benchmarks, and serving.
+  - **Dedicated Linux training worker:** HP ZBook running **CachyOS Linux**, connected to the **RTX PRO 2000 Blackwell (16 GB)** over an M.2 NVMe / OCuLink eGPU adapter (`--gpu "pro 2000"`).
+  - **Why M.2 x4 eGPU doesn't bottleneck training:** Weights, activations, gradients, and optimizer states stay 100% resident inside the PRO 2000's 16 GB VRAM. Only `(1, 4096)` token IDs (~32 KB) cross PCIe per microbatch. Because the laptop display runs on the internal GPU, 100% of the PRO 2000's 16.3 GiB VRAM is free, and CachyOS provides native Linux Triton + `torch.compile()` out of the box.
+
+### Shipped Baseline Upgrades (`2026-12-08`, wired in `src/rion_transformer.py` & `cycles/pretrain_500m.py`)
+1. **Chunked Cross-Entropy (`return_logits=False`, 512-token chunks):** Computes `lm_head` + cross-entropy in 512-token slices instead of materializing `(4096 × 32000)` logits at once (~1+ GB peak VRAM saved; verified bit-accurate `loss_diff = 4.8e-7`).
+2. **Selective Gradient Checkpointing (`--ckpt-every N`):** Checkpoints every $N$-th block (`--ckpt-every 2` skips recomputing half the blocks during backward for ~15–20% higher throughput using the freed VRAM).
+3. **BAdam-Safe Per-Block `torch.compile()`:** Under `--compile --badam`, compiles each `TransformerBlock` individually (with `cache_size_limit >= 256`) so BAdam's 100-step block switches only hit 2 cached states (active vs. frozen) instead of triggering 66 whole-model recompilations.
+4. **Fused CUDA `AdamW` + Active-Only `clip_grad_norm_` + 6.8 GB `--resume` RAM Fix:** Enabled `fused=True` on CUDA `AdamW`, filtered `clip_grad_norm_` to active parameters only, and freed the header-probe checkpoint copy in `main()` before `train_single()` loads weights.
+5. **All-Layer Low-VRAM Training (`--optimizer apollo`):** Wired `apollo-torch` (`APOLLO-Mini`, rank-1 random-projection gradient scaling) so all 66 layers of `rion-4b` can update every step in ~SGD-level optimizer VRAM instead of freezing 65/66 blocks under BAdam.
+6. **Blackwell FP8 Linear Training (`--fp8`):** Wired `torchao.float8.convert_to_float8_training` across all 16-aligned transformer linear layers while keeping `lm_head` in `bf16` to preserve `tok_emb` weight tying.
+
+### Next Experiments to Build Off
+
+#### 9A. CachyOS Throughput & Loss-Per-Hour Sweep (First Run on the ZBook Worker)
+Resume from `checkpoints/rion-4b-healed/step_25000.pt` for 200 timed steps each (after compile warmup) and record both **`tok/s`** and **validation loss drop per wall-clock hour**:
+1. **Baseline compiled BAdam:** `--badam --compile --ckpt-every 2`
+2. **All-layer APOLLO-Mini:** `--optimizer apollo --compile` (test `--ckpt-every 1` vs `2` for peak VRAM fit; if `6.5 GiB` weights + `6.5 GiB` grads pushes close to 16 GiB, fuse backward+step via `register_post_accumulate_grad_hook` so peak grad memory drops from `6.5 GiB → 0.1 GiB`!).
+3. **Blackwell FP8 / MXFP8 (`torchao`):** Add `--fp8` on top of the winner (`pytorch/ao` — check `Float8LinearConfig` / Blackwell MXFP8 block-32 recipes on `compute_cap 12.0`).
+
+#### 9B. Single-Pass Triton Kernel Fusions (`Liger-Kernel` & `Cut-Cross-Entropy`)
+- **Repos:** [`linkedin/Liger-Kernel`](https://github.com/linkedin/Liger-Kernel) and [`apple/ml-cut-cross-entropy`](https://github.com/apple/ml-cut-cross-entropy).
+- **What to build:** Swap Python-loop chunked cross-entropy for `LigerFusedLinearCrossEntropyLoss` (or Apple's `linear_cross_entropy`) and optionally drop in Liger's Triton-fused `RMSNorm`, `RoPE`, and `SwiGLU`.
+- **Why:** Eliminates intermediate HBM reads/writes inside each of the 66 blocks (~20% throughput lift + up to 50–60% lower activation memory, freeing enough VRAM on 16 GB to push `--ckpt-every 3` or `4`).
+
+#### 9C. `modded-nanogpt` Sample-Efficiency Stack (Cut Steps Needed, Not Just Step Time)
+- **Repos:** [`KellerJordan/modded-nanogpt`](https://github.com/KellerJordan/modded-nanogpt) and [`KellerJordan/Muon`](https://github.com/KellerJordan/Muon).
+- **What to steal:**
+  1. **Low-VRAM / Layer-wise Muon (or `NorMuon` + 8-bit momentum buffer):** Muon converges in ~1.5× fewer tokens than AdamW and only stores **one** momentum buffer per 2D matrix. Quantizing Muon's single momentum buffer to `bf16` or `int8` (or stepping layer-wise in backward hooks) lets all 66 layers of `rion-4b` train with Muon inside 16 GB VRAM.
+  2. **QK-Norm + U-Net Value/Residual Skip Connections + FlexAttention Sliding Windows:** For a future `v3` architecture or long-context continual pretrain, sliding-window FlexAttention (`window=1024` on most layers, full `4096` every 4th layer) cuts 4k attention cost while keeping full-window reasoning.
+
+#### 9D. Post-Heal Validation, 4k `<thinking>` SFT, and Breathe-Cycle Pruning
+Once `rion-4b-healed` converges on `data/pretrain_v2`:
+1. Fine-tune on the `rion-500m-rag-mt2` multi-turn + tool + `<thinking>` SFT mix at native `4096` context (where `<thinking>` finally has a 500+ token reasoning budget instead of 12 words).
+2. Run `cycles/cycle79_error_taxonomy.py` head-to-head against `rion-500m-rag-mt2` (especially multi-hop / comparison / Warm-memory recall where 500M plateaued).
+3. Run **Breathe-Cycle structured pruning** (`t0` early checkpoints at steps `1000 / 2000 / 4000` are already saved in `checkpoints/rion-4b-healed/`) to test whether the healed `3.46B` circuits compress cleanly down into a fast `1B–1.5B` deployment model ($C_{\text{learn}} \gg C_{\text{store}}$).
+4. **Laptop "Shitbox" Benchmark:** Benchmark the finished `500M` (and pruned `1B`) model directly on the ZBook's internal 4 GB laptop GPU (`fp16` + `torch.compile`) with the eGPU unplugged to publish an end-to-end `<2 GB VRAM` offline RAG benchmark in `README.md`.
+
+---
+
+## 10. 2026 Open-Source Gems Worth Stealing (Added 2026-12-08)
+
+Curated from current GitHub repos and papers — filtered strictly for **single-16GB-GPU speed**, **small-model reasoning**, and **local markdown RAG** (no datacenter-only fluff).
+
+### Tier 1: Cut `rion-4b` Healing Time From Weeks to Hours/Days
+
+1. **Heal With Teacher Logits Instead of Raw Text (`40×` Fewer Tokens) — [`NVlabs/Minitron`](https://github.com/NVlabs/Minitron)**
+   - **Plain English:** Right now `rion-4b-healed` is trying to teach 1.44B blank weights from scratch using raw text next-word prediction (~2.5B tokens = weeks). NVIDIA's Minitron team showed that if you instead train the stretched/pruned model to match the **top-k probability distribution (KL divergence on logits)** of a teacher model, it heals in **up to 40× fewer tokens** (~50M–150M tokens instead of billions).
+   - **How to use in Rion:** Pre-save top-64 teacher logits on a small slice of `data/pretrain_v2` (using either `rion-500m` to anchor existing behavior or an open 4B/8B teacher on the 5070 Ti), then run distillation on the PRO 2000 in under a day.
+
+2. **Delete the 6.5 GB Gradient Buffer via Backward Hooks — [`OpenLMLab/LOMO`](https://github.com/OpenLMLab/LOMO) (`pip install lomo-optim`)**
+   - **Plain English:** The main reason all 66 layers of `rion-4b` barely fit in 16 GB without BAdam is that PyTorch normally holds `6.5 GB` of weights *plus* `6.5 GB` of gradients in VRAM at the same time before calling `optimizer.step()`. `LOMO` / `AdaLOMO` attaches a PyTorch backward hook so the instant layer `i`'s gradient is computed, it updates layer `i`'s weights right there and frees the gradient immediately.
+   - **Payoff:** Peak gradient VRAM drops from **`6.5 GB → ~0.1 GB`**, letting **all 66 layers train on every step** comfortably inside 16 GB (pairs cleanly with `APOLLO-Mini` too).
+
+3. **One-Line "Cautious" Optimizer Mask (`~1.3×–1.47×` Faster Convergence, `0` Extra VRAM) — [`kyleliang919/C-Optim`](https://github.com/kyleliang919/C-Optim)**
+   - **Plain English:** Momentum sometimes keeps pushing weights in the old direction even after the current batch's gradient says "stop, go the other way." Cautious AdamW / Cautious Muon adds a 3-line check: only apply the optimizer update `u` on weights where `u * grad > 0` (they agree on direction), zero out conflicting ones, and rescale by `u.numel() / (mask.sum() + 1)`.
+   - **How to use in Rion:** Drop 3 lines straight into `Muon.step()` in `cycles/pretrain_500m.py` — zero extra memory, free convergence boost.
+
+4. **Blackwell `sm_120` Kernel Reality Check — [`thu-ml/SageAttention`](https://github.com/thu-ml/SageAttention) & [`unsloth/unsloth`](https://github.com/unsloth/unsloth)**
+   - **Trap to avoid on CachyOS:** Both the RTX 5070 Ti and RTX PRO 2000 Blackwell use consumer/workstation Blackwell compute capability **`sm_120`**. Standard `flash-attn` v2 source builds frequently segfault `nvcc` on `sm_120` backward kernels — don't waste an evening compiling `flash-attn` v2 from source.
+   - **What works natively on `sm_120`:** PyTorch's built-in cuDNN `F.scaled_dot_product_attention` / `FlexAttention`, **`SageAttention`** (`sm_120` quantized attention kernels, 2–5× faster than SDPA), and **`Unsloth` / `TorchAO`** `MXFP8` & `NVFP4` kernels (`TORCH_CUDA_ARCH_LIST="12.0"`).
+
+5. **Stop Cross-Document Attention Bleed at `ctx=4096` — [`huggingface/smollm`](https://github.com/huggingface/smollm) (SmolLM3 Recipe)**
+   - **Plain English:** Random 4096-token slices from `train.bin` pack multiple unrelated articles together, so article #2 wastes attention heads looking back at article #1 across `<eos>`. SmolLM3 added **intra-document masking** (resetting attention at `<eos>` boundaries via PyTorch `FlexAttention`) plus **dropping RoPE on every 4th layer (NoPE)** — improving long-context stability at virtually zero compute cost.
+
+---
+
+### Tier 2: Architecture Gems Aligned With Rion's "Tiny Core, Big Brain" Thesis
+
+6. **Loop Shared Layers Instead of Stacking 66 Layers — [`seal-rg/recurrent-pretraining`](https://github.com/seal-rg/recurrent-pretraining) (`Huginn-3.5B`)**
+   - **Plain English:** Instead of storing 66 unique layers in VRAM (`6.9 GB`), Huginn uses an entry block, a **shared middle core that loops 4 to 32 times in hidden space**, and an exit block. Easy tokens loop 2–4 times; hard reasoning tokens loop 16–32 times *without* printing slow `<thinking>` text tokens.
+   - **Why it fits Rion (`v3` candidate):** Reuses `Cycle 55`'s entropy gate directly — tiny `<1 GB` VRAM footprint, variable "thinking depth" per token at runtime.
+
+7. **Zero-VRAM Hashed Fact Lookup Tables in CPU RAM — [`deepseek-ai/Engram`](https://github.com/deepseek-ai/Engram) & [`AutoArk/TinyEngram`](https://github.com/AutoArk/TinyEngram)**
+   - **Plain English:** DeepSeek validated Rion's exact philosophy in 2026: early Transformer layers waste capacity reconstructing common names/phrases. `Engram` hashes local word $n$-grams in **$O(1)$ time** into a massive static embedding table sitting in **system RAM or NVMe** (0 GPU VRAM) and gates the lookup straight into the residual stream.
+
+8. **4-Token Conv1d "Canon Layers" for Small-Model Reasoning — [`facebookresearch/PhysicsLM4`](https://github.com/facebookresearch/PhysicsLM4)**
+   - **Plain English:** Zeyuan Allen-Zhu's *Physics of Language Models Part 4* showed that adding tiny depthwise 1D causal convolutions (`kernel_size=4`, `<0.1%` extra params) inside Transformer blocks dramatically upgrades multi-hop reasoning and local token composition in small models.
+
+---
+
+### Tier 3: Instant Wins for `run_rag.py` & `rion_memory/` (No Retraining Needed!)
+
+9. **1-Call Multi-Hop Vault Search via Personalized PageRank — [`OSU-NLP-Group/HippoRAG`](https://github.com/OSU-NLP-Group/HippoRAG)**
+   - **Plain English:** `rion_memory/` *already* has **1,402 `[[wikilink]]` edges** (`src/mesh_ops.py`), yet `VaultRetriever` in `run_rag.py` currently scores chunks with flat cosine similarity only. HippoRAG seeds **Personalized PageRank** from the top cosine matches and walks the graph links in ~1 millisecond of NumPy/PyTorch matrix math.
+   - **Why this is a huge quick win for Rion:** `Cycle 77` proved 3-call agentic search was `3×` slower and worse than 1-call RAG. Adding a 20-line PageRank walk over `rion_memory/`'s existing `[[wikilinks]]` gives **multi-hop retrieval inside the existing single `0.18s` RAG call** — zero retraining required!
+
+10. **Solved RoPE Stitching for Pre-Cached Vault Chunks — [`MooreThreads/TurboRAG`](https://github.com/MooreThreads/TurboRAG), [`YaoJiayi/CacheBlend`](https://github.com/YaoJiayi/CacheBlend) ([`LMCache`](https://github.com/LMCache/LMCache)), & [`Pleias/Pleias-RAG-Library`](https://github.com/Pleias/Pleias-RAG-Library)**
+    - **Plain English:** Reference implementations for **Section 7 (KV-Cache RAG)** above: `TurboRAG` and `CacheBlend` solve the RoPE position-collision bug when stitching pre-saved `.kvc` vault chunks together (re-indexing RoPE positions + recomputing only the ~15% highest-cross-attention tokens for `3×–8×` faster time-to-first-token). Meanwhile, `Pleias-RAG-350M` open-sourced the exact training trace structure that gets a **350M** model to quote sources and say *"I don't know"* reliably.
+
+---
+
+### Tier 4: Viral ML X / Twitter & `r/LocalLLaMA` Indie-Builder Hacks
+
+11. **Kill the GPU BERT Encoder — `500×` Faster Static CPU Embeddings (`0 MB` VRAM) — [`MinishLab/model2vec`](https://github.com/MinishLab/model2vec) (`pip install model2vec`)**
+    - **Plain English:** Right now `run_rag.py` loads `SentenceTransformer("all-MiniLM-L6-v2")` onto the GPU and runs a full BERT forward pass on every user question. `model2vec` distills `all-MiniLM-L6-v2` (in ~30 seconds on a CPU!) into a tiny ~8–30 MB Rust-backed token vector lookup (`minishlab/potion-base-8M`).
+    - **Payoff for Rion:** Encodes queries in **microseconds on CPU**, uses **0 MB of GPU VRAM** (huge for the 4 GB laptop benchmark), and re-indexes the entire `rion_memory/` vault almost instantaneously.
+
+12. **`2×–4×` Faster RAG Generation With ZERO Draft Model — [`apoorvumang/prompt-lookup-decoding`](https://github.com/apoorvumang/prompt-lookup-decoding)**
+    - **Plain English:** In `upgrades.md`, speculative decoding was **BLOCKED** waiting on retraining a v2-tokenizer `125M` draft model. **Prompt Lookup Decoding (PLD)** skips having a draft model completely: in RAG, 60–80% of multi-word names, dates, and phrases in the answer already appear verbatim in the retrieved vault chunks inside the prompt! PLD does a microsecond string match against the prompt to guess the next 5–10 tokens and verifies them in **one parallel forward pass** of Rion.
+    - **Payoff for Rion:** **100% mathematically identical output**, **0 extra VRAM**, **30 lines of Python** in `RionTransformer.generate()`, and `2×–4×` faster replies (especially big when serving `rion-4b`).
+
+13. **Turn the 70W CachyOS eGPU Box Into an Overnight Autonomous Lab — [`karpathy/autoresearch`](https://github.com/karpathy/autoresearch)**
+    - **Plain English:** Andrej Karpathy's viral 2026 single-GPU repo automates the exact workflow behind Rion's `cycles/` folder: lock a read-only evaluator (`cycle79` or `val_bpb`), give a coding agent a `program.md` taste file + mutable `train.py`, and let it run **time-boxed 5-minute single-GPU experiments all night** — auto-committing changes that improve val loss and `git revert`-ing anything that loses or adds ugly complexity.
+
+14. **Fix Cycle 77's Agentic Search Failure in ~2 Hours With 1-GPU GRPO — [`PeterGriffinJin/Search-R1`](https://github.com/PeterGriffinJin/Search-R1) & [`Alibaba-NLP/ZeroSearch`](https://github.com/Alibaba-NLP/ZeroSearch)**
+    - **Plain English:** In `Cycle 77`, SFT-trained 3-call Think-Search-Think (`TST`) lost to 1-call RAG because SFT only teaches the model to *imitate* search formatting, not *which* query actually retrieves the right note or *when* searching hurts. `Search-R1` trains small `0.5B–3B` models with **critic-free GRPO** (no second value model in VRAM) + **retrieved-token loss masking** (gradients only apply to model-generated tokens, never pasted chunks) using simple exact-match outcome rewards (`+1` right answer, small penalty for wasted search calls). With Rion's sub-millisecond local vault, 500M GRPO rollouts run on a single 16 GB GPU in **1–2 hours**.
+
+15. **2-Line Attention-Sink Killer (NeurIPS Best Paper) — [`qiuzh20/gated_attention`](https://github.com/qiuzh20/gated_attention)**
+    - **Plain English:** Standard softmax attention dumps unused probability onto token 0 ("attention sinks"), creating massive activation spikes (`1000+`) that wreck `FP8` training and `4-bit` quantization. The Qwen team won NeurIPS Best Paper by adding **one query-dependent sigmoid gate right after SDPA** (`attn_out = attn_out * sigmoid(W_g(x))` before `out_proj`, shipped in `Qwen3-Next`). Kills attention sinks completely, smooths activations for FP8/INT4, and tolerates higher learning rates.
+
+16. **Noise-Canceling RAG Attention & Hypersphere `4×–20×` Step Speedup — [`NVIDIA/ngpt`](https://github.com/NVIDIA/ngpt) & [`kyegomez/DifferentialTransformer`](https://github.com/kyegomez/DifferentialTransformer)**
+    - **Differential Attention (Microsoft):** Computes `softmax(Q1 K1) - λ softmax(Q2 K2)` to cancel common-mode "attention noise" like noise-canceling headphones — specifically lethal against **RAG distraction** (when 1 good vault chunk is surrounded by 2 irrelevant chunks, Rion's #1 remaining error bucket in `Cycle 79`!).
+    - **NVIDIA `nGPT`:** Keeps all embeddings, weights, and hidden vectors unit-normalized on a hypersphere; converged in **4× to 20× fewer training steps** on nanoGPT-scale runs.
+
+17. **Multi-Lane Residual Streams (`mHC`) & Normalization-Free `DyT` / `Derf` — [`lucidrains/hyper-connections`](https://github.com/lucidrains/hyper-connections), [`jiachenzhu/DyT`](https://github.com/jiachenzhu/DyT), [`zlab-princeton/Derf`](https://github.com/zlab-princeton/Derf)**
+    - **DeepSeek `mHC` (Manifold-Constrained Hyper-Connections):** Replaces the single residual stream with 2–4 parallel streams mixed by Sinkhorn-projected doubly-stochastic matrices (spectral norm $\le 1$, zero gradient explosion at 66+ layers).
+    - **Meta `DyT` / Princeton `Derf`:** Replaces `RMSNorm`'s cross-channel mean-square reduction with a pure elementwise `tanh(α * x)` or `erf(α * x)` — faster kernels, no `rms_eps` width-scaling edge cases.
+
+18. **Test-Time Surprise Memory (The Inference Twin of Rion's Equation 3) — [`lucidrains/titans-pytorch`](https://github.com/lucidrains/titans-pytorch) & [`facebookresearch/blt`](https://github.com/facebookresearch/blt)**
+    - **Google `Titans`:** Updates a tiny neural fast-weight memory *live at inference time* using gradient descent driven by **prediction surprise** — literally Rion's `Equation 3` memory-gating rule flipped from training time to live conversation memory (a futuristic upgrade path for `src/memory.py`'s Warm/Cold tiers).
+    - **Meta `BLT` (Byte Latent Transformer):** Drops fixed BPE/SentencePiece vocabularies entirely and groups raw bytes dynamically using **local prediction entropy** (spending compute only where entropy spikes — matching Rion's `Cycle 34` / `Cycle 55` entropy routing!).
+
+---
+
+### Tier 5: "N64 Game Cartridges" & Offline Dreaming Over `rion_memory/`
+
+19. **Compress the Entire Vault Into a Few-MB KV "Game Cartridge" (`26×` Throughput) — [`HazyResearch/cartridges`](https://github.com/HazyResearch/cartridges)**
+    - **Plain English:** Takes `Section 7 (KV-Cache RAG)` to its logical extreme. Instead of retrieving 3 separate markdown chunks per question, Stanford's Hazy Research freezes the LLM weights, runs offline **"self-study"** (generating synthetic multi-hop Q&A over a folder of notes/code), and trains a tiny **~512-token KV-cache prefix file (`vault.cartridge`, just a few MB)** that holds the compressed knowledge of the *entire* folder.
+    - **Why this is wild for Rion:** Snap `companies.cartridge` or `codebase.cartridge` straight into Rion's KV cache at startup like an N64 cartridge — `0` retrieval latency, **26× higher throughput**, and multi-hop facts across notes are already baked together inside the cartridge without touching Rion's base weights.
+
+20. **Let Rion "Dream" Over Your Notes While Your PC Is Idle (`5×` Less Live Compute, `+13–18%` Accuracy) — [`letta-ai/sleep-time-compute`](https://github.com/letta-ai/sleep-time-compute)**
+    - **Plain English:** Instead of forcing a small 500M model to figure out hard comparisons and multi-note connections on the clock in `180 ms`, **Sleep-Time Compute** runs in the background whenever the machine is idle (or whenever a note in `rion_memory/` changes). It anticipates follow-up/comparison questions, pre-computes verified answers and graph links (guarded by `src/mesh_ops.py`!), and indexes them so live chat turns a hard multi-step reasoning problem into an instant lookup.
+
+---
+
+### Tier 6: Zero-Training Free IQ, `5×` Decode Speed & `~150 MB` Compression
+
+21. **Swap `top_k=50` for `Min-p` + `DRY` + `XGrammar-2` (Instant IQ & 100% Valid Tools, Zero Retraining) — [`mlc-ai/xgrammar`](https://github.com/mlc-ai/xgrammar)**
+    - **Plain English:** Right now `RionTransformer.generate()` (`src/rion_transformer.py:543`) uses `top_k=50` — which still leaves 49 wrong tokens in the roulette wheel even when Rion is 98% sure of a date or name!
+      - **`Min-p` (`min_p=0.05`, 4 lines of PyTorch):** Cuts off any token below `5%` of the #1 token's probability. Tight and factual when confident; flexible when uncertain.
+      - **`DRY` ("Don't Repeat Yourself") penalty:** Penalizes repeated *multi-word n-gram sequences* rather than single words — directly kills the small-model repetition bug diagnosed in `docs/plans/repetition_and_eos_diagnosis.md`.
+      - **`XGrammar-2` (`mlc-ai/xgrammar`):** Masks invalid syntax tokens at near-zero (`<0.1 ms`) overhead so `<calc>`, `<search>`, JSON, and `MeshOps` tool calls are **100.0% guaranteed valid syntax** on the first try.
+
+22. **Static KV Buffer + CUDA Graphs (`400–700+ tok/s` Decode) — [`pytorch-labs/gpt-fast`](https://github.com/pytorch-labs/gpt-fast)**
+    - **Plain English:** Right now `RionTransformer.generate()` runs `torch.cat` to grow `k_cache` / `v_cache` by 1 token on every loop iteration. Dynamic tensor shapes block CUDA Graph capture and leave small models bottlenecked by Python kernel-launch overhead. Pre-allocating a fixed `(B, n_heads, max_seq, head_dim)` static KV buffer (`gpt-fast` style, ~25 lines) lets `torch.compile(mode="reduce-overhead")` fuse all 24 layers into **one single CUDA Graph replay** (`3×–5×` faster token streaming).
+
+23. **Shrink `rion-500m` to `~150–280 MB` (`4×` Faster Inference, Zero Outlier Loss) — [`facebookresearch/ParetoQ`](https://github.com/facebookresearch/ParetoQ), [`facebookresearch/SpinQuant`](https://github.com/facebookresearch/SpinQuant), & `GGUF` Export**
+    - **Plain English:**
+      - **Direct `GGUF` / `llama.cpp` export:** Because `RionTransformer` is already `RMSNorm + RoPE + SwiGLU + tied embeddings`, a 30-line weight converter (splitting `qkv` into `q/k/v` and un-interleaving complex RoPE pairs) exports Rion straight to `.gguf` (`Q4_K_M` ≈ **280 MB** total, running at hundreds of `tok/s` even on bare laptop CPUs!).
+      - **`SpinQuant` & `ParetoQ`:** Learned orthogonal rotations (`SpinQuant`) wipe out activation outliers before 4-bit quantization, while Meta's `ParetoQ` shows **2-bit QAT** (`~125 MB` for 500M!) sits on the optimal size-vs-accuracy frontier for sub-1B/3B local models with up to **4.1× faster** GPU kernels.
+
+24. **Free Loss Drop From Checkpoints You Already Saved ("Checkpoint Soups" / LAWA) — [`arcee-ai/mergekit`](https://github.com/arcee-ai/mergekit)**
+    - **Plain English:** `pretrain_500m.py` already keeps the last 3 rolling checkpoints (`step_20000.pt`, `step_22500.pt`, `step_25000.pt`). Averaging (or SLERP-merging) the last 3–5 checkpoints along the same training trajectory takes **10 seconds and 0 GPU training**, smooths out noisy gradient steps, and routinely yields a free validation perplexity drop equal to **15–25% extra training steps**.
