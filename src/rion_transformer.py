@@ -36,6 +36,7 @@ class RionConfig:
     dropout: float = 0.0
     bias: bool = False
     use_gradient_checkpointing: bool = False
+    checkpoint_every: int = 1  # when checkpointing, checkpoint every Nth block (1 = all, 2 = half)
     rope_theta: float = 10000.0
     # RMSNorm epsilon. Width-growth (cycles/grow_rion.py) must scale this by
     # d_old/d_new alongside the norm weights: rsqrt(mean(x^2)+eps) only stays
@@ -404,8 +405,9 @@ class RionTransformer(nn.Module):
         # Initialize weights
         self._init_weights()
 
-        # Gradient checkpointing flag
+        # Gradient checkpointing flags
         self.use_gradient_checkpointing = config.use_gradient_checkpointing
+        self.checkpoint_every = max(1, int(getattr(config, "checkpoint_every", 1)))
 
         # Count parameters
         n_params = sum(p.numel() for p in self.parameters())
@@ -441,7 +443,9 @@ class RionTransformer(nn.Module):
     def forward(self, idx: torch.Tensor, targets: Optional[torch.Tensor] = None,
                 past_key_values: Optional[list] = None,
                 start_pos: int = 0,
-                return_cache: bool = False):
+                return_cache: bool = False,
+                return_logits: bool = True,
+                loss_chunk_tokens: int = 512):
         """Forward pass.
 
         Args:
@@ -450,9 +454,12 @@ class RionTransformer(nn.Module):
             past_key_values: list of (k_cache, v_cache) for each layer
             start_pos: offset for RoPE calculation
             return_cache: if True, returns logits, loss, and new past_key_values
+            return_logits: if False (when targets is given), computes cross-entropy
+                in token chunks without materializing the full (B, T, V) logits tensor
+            loss_chunk_tokens: token chunk size for memory-efficient cross-entropy
 
         Returns:
-            logits: (B, T, V) raw logits
+            logits: (B, T, V) raw logits (or None when return_logits=False and targets is given)
             loss: scalar cross-entropy loss (if targets provided)
             new_past_key_values: list of (k_cache, v_cache) (only if return_cache is True)
         """
@@ -464,10 +471,11 @@ class RionTransformer(nn.Module):
         x = self.emb_dropout(self.tok_emb(idx))  # (B, T, D)
 
         # Transformer blocks
+        ckpt_every = getattr(self, "checkpoint_every", 1)
         new_past_key_values = []
         for i, block in enumerate(self.blocks):
             past_key_value = past_key_values[i] if past_key_values is not None else None
-            if self.use_gradient_checkpointing and self.training:
+            if self.use_gradient_checkpointing and self.training and (i % ckpt_every == 0):
                 x, new_past = torch.utils.checkpoint.checkpoint(
                     block, x, self.rope_freqs, None, 0,
                     use_reentrant=False,
@@ -478,16 +486,33 @@ class RionTransformer(nn.Module):
 
         # Final norm + output head
         x = self.final_norm(x)
-        logits = self.lm_head(x)  # (B, T, V)
 
         loss = None
-        if targets is not None:
-            # Flatten for cross-entropy: (B*T, V) vs (B*T,)
-            loss = F.cross_entropy(
-                logits.view(-1, logits.size(-1)),
-                targets.view(-1),
-                ignore_index=-1,  # padding token
-            )
+        if targets is not None and not return_logits:
+            logits = None
+            flat_x = x.reshape(-1, x.size(-1))
+            flat_t = targets.reshape(-1)
+            if flat_x.size(0) <= loss_chunk_tokens:
+                loss = F.cross_entropy(self.lm_head(flat_x), flat_t, ignore_index=-1)
+            else:
+                valid = (flat_t != -1).sum().clamp_min(1)
+                total_loss = torch.zeros((), device=x.device, dtype=torch.float32)
+                for s in range(0, flat_x.size(0), loss_chunk_tokens):
+                    c_logits = self.lm_head(flat_x[s : s + loss_chunk_tokens])
+                    c_targets = flat_t[s : s + loss_chunk_tokens]
+                    total_loss = total_loss + F.cross_entropy(
+                        c_logits.float(), c_targets, ignore_index=-1, reduction="sum"
+                    )
+                loss = total_loss / valid
+        else:
+            logits = self.lm_head(x)  # (B, T, V)
+            if targets is not None:
+                # Flatten for cross-entropy: (B*T, V) vs (B*T,)
+                loss = F.cross_entropy(
+                    logits.view(-1, logits.size(-1)),
+                    targets.view(-1),
+                    ignore_index=-1,  # padding token
+                )
 
         if return_cache:
             return logits, loss, new_past_key_values
