@@ -23,8 +23,9 @@ scratch/
 *.npz
 *.safetensors
 
-# --- Obsidian workspace churn (keep the notes, drop the app state) ---
+# --- Obsidian & local agent workspace churn ---
 .obsidian/
+.claude/
 
 # --- OS ---
 .DS_Store
