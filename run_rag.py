@@ -314,7 +314,7 @@ def main():
                              "serving failures on 2026-07-05; see TRAINING_LOG)")
     parser.add_argument("--think", action="store_true",
                         help="prefill '<thinking>' after the assistant marker on vault turns so a "
-                             "thinking-tuned ckpt ALWAYS thinks (it emits tags on only ~5% of its "
+                             "thinking-tuned ckpt ALWAYS thinks (it emits tags on only ~5%% of its "
                              "training mix, so unforced thinking is a coin flip)")
     parser.add_argument("--think-mode", default="model", choices=["model", "scaffold"],
                         help="model = the ckpt writes its own thought (prefill the tag only); "
