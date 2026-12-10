@@ -864,7 +864,11 @@ def main():
                         print(f"  [Topic shift: demoted {demoted} to Warm]")
 
         if ground:
-            search_query = ticket.get("search_query") or question     # cleaned query from the Mouth
+            # Cycle 104: retrieve (and search the web) on the question itself, not the Mouth's search_query.
+            # That query keeps only the vault names it finds and drops the words that say what is asked:
+            # "Who founded the maker of the Model T?" -> "Model", "What is the C-Suite architecture?" ->
+            # "Suite Architecture". Company gold answers in the top 3: 97.4% on it, 99.4% on the question.
+            search_query = ticket.get("clean") or question
             # reference resolution (Cycle 78's validated win): a follow-up that names no entity
             # retrieves on the current Hot topic, not the bare pronoun ("When was it founded?"
             # on its own retrieves a random 1886 company; "ford motor company When was it
