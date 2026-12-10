@@ -38,3 +38,6 @@
 {"id": "s02", "kind": "smalltalk", "q": "Thanks, that was helpful!"}
 {"id": "c01", "kind": "calc", "q": "What is 17 * 23?", "expect": ["391"]}
 {"id": "c02", "kind": "calc", "q": "What is 1250 divided by 5?", "expect": ["250"]}
+{"id": "r01", "kind": "lookup", "q": "Tell me about Bugatti", "expect": ["1909", "ettore"], "note": "request phrasing (was routed to smalltalk before v0.14.1)"}
+{"id": "r02", "kind": "lookup", "q": "hey who founded Patagonia", "expect": ["yvon chouinard"], "note": "greeting + question (was smalltalk before v0.14.1)"}
+{"id": "r03", "kind": "vault", "q": "tell me about Ferrari", "expect": ["enzo", "maranello", "1947"], "note": "request phrasing, in the vault"}

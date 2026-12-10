@@ -594,6 +594,10 @@ def main():
                 
         return cos, models
 
+    NO_CONSENSUS = "\x00no-consensus"      # web_lookup: results found, but they don't back each other up
+    NO_CONSENSUS_MSG = ("I searched the web, but the sources I found don't agree on an answer, so I won't "
+                        "guess. The links are above if you want to look.")
+
     def web_lookup(query: str, why: str, quiet_fail: bool = False) -> str | None:
         """Search SearXNG and return note-shaped Context text, or None. Prints "  [web] url | title"
         per result (rion_web shows them as web source chips). quiet_fail: on no results / no
@@ -613,6 +617,11 @@ def main():
             return None
         for r in res:
             print(f"  [web] {r['url']} | {r['title'][:90]}")
+        agree = web_search.agreement(res)
+        if agree < web_search.MIN_AGREEMENT:
+            # one site's word isn't enough (a subreddit's "capital of Mars"): say so rather than guess
+            print(f"  [web-lookup] sources don't agree (best support {agree:.2f})")
+            return NO_CONSENSUS
         budget = max((ctx_len - args.max_new - 192) // 2, 128)     # tokens, as for vault context
         return web_search.to_context(res, max_chars=budget * 3)
 
@@ -661,6 +670,9 @@ def main():
                 return
             web_ctx = web_lookup(ticket.get("query") or question, "asked to search")
             if web_ctx is None:
+                return
+            if web_ctx == NO_CONSENSUS:
+                print(NO_CONSENSUS_MSG)
                 return
         if route == "shell":
             print("(file/vault commands are not wired in yet.)")
@@ -795,6 +807,10 @@ def main():
                 _where, _why = lookup_gate.decide(question, [t + " " + f for t, f, _s in results])
                 if _where == "web":
                     web_ctx = web_lookup(search_query, _why, quiet_fail=True)
+                    if web_ctx == NO_CONSENSUS:
+                        print(NO_CONSENSUS_MSG)
+                        mem.add_turn(question, NO_CONSENSUS_MSG, route=route)
+                        return
             fallback = False
             if web_ctx is None and not results and not args.no_fallback_context:
                 results = retriever.search(search_query, k=k,
@@ -902,7 +918,7 @@ def main():
         if (clean and web_ctx is None and ground and not extra_context and not args.no_web_lookup
                 and lookup_gate.is_refusal(clean)):
             retry_ctx = web_lookup(question, "the vault answer was \"I don't know\"", quiet_fail=True)
-            if retry_ctx is not None:
+            if retry_ctx is not None and retry_ctx != NO_CONSENSUS:     # no agreement: the refusal stands
                 print("\n  [web-retry]")
                 prompt = build_prompt(question, context=retry_ctx, history=hot)
                 text, n, dt = generate_stream(model, sp, prompt, device, max_new=args.max_new, temp=args.temp,
