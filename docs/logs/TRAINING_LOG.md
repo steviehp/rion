@@ -2254,3 +2254,489 @@ CUDA_VISIBLE_DEVICES=0 python cycles/pretrain_500m.py --model 4b \
     --out checkpoints/rion-4b-healed --batch-size 1 --accum 16 \
     --max-lr 6e-5 --min-lr 6e-6 --warmup 2000
 ```
+
+## Cycle 91 — futureplans §10 gems: what got built, what won, what's default now (2026-12-08)
+
+Script for the PageRank arm: `cycles/cycle91_ppr_retrieval.py`. First session on the CachyOS box (RTX PRO 2000 Blackwell 16 GB, Python 3.14, torch 2.11 cu128).
+Every gem below was built behind a flag, measured, and then either made the default or left
+opt-in. **Verdicts first, numbers after.**
+
+| Gem | Verdict | Now |
+|---|---|---|
+| #12 prompt-lookup decoding (`src/prompt_lookup.py`) | **WIN** — 1.6–1.9× decode, provably identical output | `run_rag --pld 8` **default** |
+| #21 DRY sampler (`src/sampling.py`) | **WIN** — repetition 4× lower, accuracy unchanged | `--dry 0.8` **default** |
+| #21 min-p | tie — no measurable effect | `--min-p` opt-in, off |
+| #9 HippoRAG PageRank (`src/vault_graph.py`) | **LOSS** — never beats flat retrieval | `enable_ppr()` opt-in, off |
+| #11 model2vec (`src/encoders.py`) | trade-off — 800× faster query, −1.2 to −3.2 pp gold@3 | `--encoder model2vec:…` opt-in; MiniLM stays |
+| #3 Cautious mask (`src/optim/cautious.py`) | tie — early lead, gone by step 400 | `--cautious` opt-in |
+| 9A 4B throughput: BAdam vs APOLLO vs FP8 | **BAdam + compile + FP8 wins** (3,414 tok/s) | use for the healing run |
+| #2 LOMO fused step (`src/optim/fused_step.py`) | **WIN** (decided by the Cycle 92 A/B below) — 2.6× fewer tok/s, but learns far faster per token AND per hour, and BAdam OOMs at ctx 4096 | `--fused-step --optimizer apollo` for the healing run |
+
+### Decode / sampling (500M `rion-500m-rag-mt2`, plain chat + tool path)
+- **Prompt lookup decoding**: greedy output token-identical on 30/30 plain and 22/22 tool-path
+  prompts (sampled: same distribution, TV 0.025 in the toy self-test). Plain 33 → 64 tok/s
+  greedy, 34.4 → 63.3 tok/s at temp 0.3 + DRY; tool path 29.7 → 46.5. **Better: PLD on — free speed.**
+- **Sampler A/B** (cycle79 `--live`, n=52 + 72 multi-turn turns): every config within ±1 question
+  (90.4–92.3%) → accuracy-neutral. Open-question repetition test: DRY 0.8 cut repeated 4-grams
+  1.2% → 0.3% and loops (>20% repeated) 1/36 → 0/36 at ~2% tok/s. **Better: DRY on; min-p adds
+  nothing.**
+
+### Retrieval
+- Fixed first: the index stored Windows `\` paths, so every retrieval benchmark scored **0%** on
+  Linux. Normalised in all loaders + the indexer. After: cycle88 gold@3 96.9%, cycle89 flat k=3
+  94.9%, per-entity 2-each 100%.
+- **PageRank over `[[wikilinks]]`** (`cycles/cycle91_ppr_retrieval.py`; 224 notes / 738 edges):
+  flat gold@3 98.6% (indirect 93.0%); every PPR weight ≤ flat, higher weights *hurt* `compare`
+  (down to 80.4%). Only 1 of the 4 indirect misses (Claude→Anthropic) is even reachable by a
+  graph walk. **Better: flat retrieval.** Revisit only if the vault grows real multi-hop chains.
+- **model2vec**: potion-base-8M 95.4% (−3.2 pp), potion-retrieval-32M 97.4% (−1.2 pp); query
+  encode 15.7 ms → 0.02 ms. A MiniLM rebuild on Linux reproduces the original index exactly.
+  **Better: MiniLM** for quality; model2vec only for a CPU-only box where 15 ms matters.
+
+### Optimizers
+- **Cautious** (125M from scratch, 500 steps, seed 7, bs 8 × accum 2, lr 6e-4): val 5.5204 vs
+  AdamW 5.5178 — tie (Cautious led 6.588 vs 6.638 at step 100, gone by 400). ~18.4k vs 18.75k
+  tok/s. **Better: neither; AdamW stays default.**
+- **9A — rion-4b throughput** (resume `rion-4b-healed/step_25000.pt`, ctx 4096, `--compile`,
+  steady tok/s after step 25020, b1×a4):
+
+  | Config | tok/s | peak VRAM |
+  |---|---|---|
+  | BAdam + compile | 3,245 | 14.7 GiB |
+  | **BAdam + compile + FP8** | **3,414** | 14.7 GiB |
+  | APOLLO all-layer + compile | OOM | 15.5 GiB (6.9 GB of bf16 grads don't fit) |
+
+  FP8's +5% sits inside this rig's noise band (2026-08-25 entry: ~2× spread on identical runs) —
+  it's "not slower", not a proven win. Losses in the 2.6–3.4 band for all runs (no divergence).
+  **Better: BAdam+compile(+FP8).** ~125k steps remaining ≈ ~7 days, vs the stalled Windows run's
+  ~23 days at 1,208 tok/s.
+- **#2 LOMO `--fused-step`** — each tensor's optimizer steps from a post-accumulate-grad hook and
+  frees its grad, so no full grad buffer ever exists. Per-tensor clip (share of the global
+  1.0 budget); requires `--accum 1`; per-block compile. Verified: self-test (== AdamW to 1e-6,
+  tied weight stepped once, clip budget exact) and 125M 300-step A/B vs normal AdamW (val 6.251
+  vs 6.266, 16.3k vs 16.1k tok/s). On rion-4b, APOLLO on all 66 layers (b1, ctx 4096, compile):
+
+  | Config | tok/s | peak VRAM |
+  |---|---|---|
+  | fused APOLLO b1 | 1,157 | 13.7 GiB |
+  | fused APOLLO b1 + FP8 | 1,318 | 13.3 GiB |
+  | fused APOLLO b2 | OOM | — |
+
+  It fits — the point of the gem — but at ~1,300 tok/s it is **2.6× slower than BAdam+FP8**: it
+  computes weight grads for all 66 blocks (BAdam: one) and pays a full-model optimizer step every
+  4,096 tokens (can't accumulate). **Better for now: BAdam+FP8.** All-layer updates only win if
+  they cut loss >2.6× faster *per token*; these 100-step runs ran at the cosine floor (lr 1e-5)
+  and can't show that. The deciding test: ~1,000 steps each arm from step_25000 at the real lr,
+  compared on val loss at equal tokens.
+
+### Bugs found and fixed today
+- `pretrain_500m.train_single`: `import torch._dynamo` made `torch` a local name →
+  UnboundLocalError on the first line of **every single-GPU run**. Now `import torch._dynamo as _dynamo`.
+- `--optimizer apollo` imported a nonexistent `APOLLO`; the package exports `APOLLOAdamW`.
+- `run_rag.py` built the 4B in fp32 on CPU + loaded the checkpoint beside it (~20 GB host RAM)
+  → OOM-killed the desktop. New `load_for_inference()` (meta device + mmap'd checkpoint):
+  4B peak RSS 7.3 GiB, 500M 4.6 → 2.8 GiB, logits bit-identical.
+- Vault index Windows paths (above); `run_rag.py` argparse `%` escape for Python 3.14.
+
+### Recommended healing command (updated) — SUPERSEDED, see Cycle 92: this BAdam command OOMs whenever BAdam activates an early block
+```
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 python cycles/pretrain_500m.py --model 4b \
+    --data data/pretrain_v2 --resume checkpoints/rion-4b-healed/step_25000.pt \
+    --out checkpoints/rion-4b-healed --max-steps 150000 --batch-size 1 --accum 4 \
+    --badam --ckpt-every 2 --compile --fp8 --max-lr 1e-4 --min-lr 1e-5 --warmup 2000
+```
+
+## Cycle 92 — 4B healing A/B: all-layer APOLLO (LOMO) beats BAdam, and BAdam OOMs at ctx 4096 (2026-12-09)
+
+**Question**: `--fused-step` APOLLO trains all 66 layers at 1,318 tok/s; BAdam+FP8 trains one block
+at a time at 3,414 tok/s. All-layer only wins if it learns >2.6× more per token. **Answer: it does,
+by a wide margin — and BAdam can't even run the healing shape reliably.**
+
+**Script**: `cycles/cycle92_heal_ab.py` (~3 h; logs to gitignored `scratch/cycle92_logs/`).
+
+**Setup**: both arms resume `rion-4b-healed/step_25000.pt`, ctx 4096, `--compile --fp8`, lr from
+the real run's schedule (`--max-steps 150000`, lr ≈ 9.5e-5 here; new `--stop-at` flag ends the probe
+without changing the schedule). Equal tokens: 8.19M each. Val = 64 **fixed** windows (seed 1234;
+`estimate_loss` now pins val windows so every eval in every run scores the same text — when the
+model barely moves, consecutive evals agree to ±0.001, so differences below are real).
+- **A — BAdam + AdamW + FP8**, b1×a4 (16,384 tok/step), switch every 100 steps; reuses its saved
+  optimizer state.
+- **B — fused-step APOLLO-Mini + FP8**, b1×a1 (4,096 tok/step), all layers; starts with *fresh*
+  optimizer state (handicap: the old BAdam state can't be reused).
+
+**Val loss** (A stopped at 3.28M tokens — see the OOM below):
+
+| tokens | A BAdam val | A wall | B fused-APOLLO val | B wall |
+|---|---|---|---|---|
+| 0.82M | 2.9563 | 5.5 min | 2.9772 | 12.5 min |
+| 1.64M | 2.9555 | 10.3 min | 2.9730 | 24.6 min |
+| 2.46M | 2.9555 | 15.4 min | 2.9505 | 36.6 min |
+| 3.28M | 2.9552 | 20.4 min | 2.9423 | 48.6 min |
+| 4.10M | — | | 2.9297 | 60.6 min |
+| 5.73M | — | | 2.9012 | 84.6 min |
+| 8.19M | — | | **2.8786** | 120.8 min |
+
+- **Per token**: A is flat (−0.001 over 3.3M tokens — BAdam touched only 3 of 66 blocks). B pays
+  ~0.02 up front for its cold optimizer state, crosses A at ~2.2M tokens and is 0.013 lower by
+  3.3M; then keeps falling ~0.012 per 0.82M tokens. **B wins per token.**
+- **Per hour**: B passes A's level after ~35 min and is at 2.879 after 2 h. A's slope
+  (~0.0001/100 s) projects to ~2.948 at 2 h. **B wins per hour** — the number that decides the
+  real run — by ~0.07 nats at 2 h.
+- **Stability**: B ran 2 h at 13.3 GiB, no issues. **A OOMed three times out of three attempts:**
+  seeded run (active block 24) on step 1, twice; unseeded run fine on blocks 55 and 53, then died
+  right after switching to block 30. **Mechanism**: the earlier the active block, the longer the
+  backward chain through the later frozen blocks — at ctx 4096 an early block pushes the first
+  forward/backward to 14.9 GiB of a 15.5 GiB card. The 2026-12-08 sweep fit only because its
+  random block happened to be a late one. **The BAdam healing command crashes as soon as it draws
+  an early block, which happens within hours** (blocks switch every 100 steps).
+
+**Verdict: heal with fused-step APOLLO.** It's the only config that is memory-stable at ctx 4096
+on this card, and it learns more per hour despite 2.6× lower raw tok/s. (BAdam might be rescued with
+`--ckpt-every 1`, but its per-block learning would still lose on these numbers.)
+
+**Unknowns**: how long B keeps improving at this rate (8.2M tokens is 0.1% of an epoch);
+whether APOLLO-Mini's rank-1 scaling plateaus earlier than AdamW would. Watch val in the real run.
+
+**Healing command** — steps are now 4,096 tokens, so step counts are 4× the old ones for the same
+tokens. `--max-steps 150000` = 125k more steps × 4,096 = 512M tokens ≈ **5.3 days** at the measured
+~1,130 tok/s (≈ 98M tokens/day), cosine-decaying to min-lr at the end. If val is still falling
+steeply near the end, resume with a larger `--max-steps` (the lr will jump back up — a deliberate
+re-warm, not a bug):
+```
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 python cycles/pretrain_500m.py --model 4b \
+    --data data/pretrain_v2 --resume checkpoints/rion-4b-healed/step_25000.pt \
+    --out checkpoints/rion-4b-healed --max-steps 150000 --batch-size 1 --accum 1 \
+    --optimizer apollo --fused-step --compile --fp8 \
+    --max-lr 1e-4 --min-lr 1e-5 --warmup 2000 --eval-interval 500 --eval-steps 64
+```
+
+## Cycle 93 — gpt-fast decode (Gem #22) and XGrammar (Gem #21): exact, not yet faster; XGrammar skipped (2026-12-09)
+
+**Verdicts**
+| Gem | Verdict | Now |
+|---|---|---|
+| #22 static KV cache + CUDA graphs (`src/fast_decode.py`) | **exact, speed undecided** — token-identical to eager; on the T2000 it ties/edges eager (+3–8%); the real test (PRO 2000) waits for the healing run | `run_rag --fast-decode`, opt-in (off) |
+| #21 XGrammar constrained tool calls | **skipped — nothing to fix** | not installed |
+
+**#22 build.** `FastDecoder` wraps the model with the same call signature, so `generate_stream`,
+`generate_stream_tools` and prompt lookup run unchanged. Preallocated per-layer K/V buffers written
+with `index_copy_`; attention masked by position, so a rejected PLD draft just sits past the cursor
+(`_truncate` is a no-op on it); single-token steps captured as a CUDA graph per 256-token length
+bucket (shared memory pool). Self-test (`python -m src.fast_decode`): greedy identical to eager,
+logits diff 0.0, rollback invisible, across bucket boundaries, graph on/off.
+
+**Exactness on the real model** (`cycles/cycle93_fast_decode.py`, 500M `rion-500m-rag-mt2`, fp16, T2000):
+greedy output identical to eager on **30/30 plain + 21/21 tool-path prompts, PLD off AND on** (102/102).
+Measured before the bucket change; the bucket change only drops masked (exactly-zero-weight) slots and
+the self-test re-confirms identity after it.
+
+**Speed — the T2000 is the wrong instrument.** It drives the desktop (KWin, an animated wallpaper,
+the krfb virtual monitor) and sits at 100% utilisation, so decoding is GPU-bound and noisy (the
+end-to-end bench even had sampling outrunning greedy). Decode-step microbenchmark (400-token prompt,
+150 steps, fp16):
+
+| | eager | fast + graph | fast, no graph |
+|---|---|---|---|
+| v1 (attend over all 1,024 slots) | 36–37 tok/s | 27 | 28 |
+| **v2 (attend over 256-token bucket)** | 34–36 | **36–37** | **39** |
+
+- v1 lost because masked full-context attention did ~2× eager's attention work — fixed by buckets.
+- Graphs add nothing on a GPU-bound card; they remove CPU launch overhead. That overhead is what
+  should dominate on the PRO 2000: the 500M decodes there at ~33 tok/s greedy, ~10× under its memory
+  bandwidth limit. **Decisive test: rerun `cycles/cycle93_fast_decode.py --dtype bf16` on the PRO 2000
+  after the healing run** (not during it — any extra VRAM risks OOM-killing training). If it wins
+  there, make `--fast-decode` the default.
+- First attempt in fp32 OOMed: the T2000 has ~2.7 GB free after the desktop.
+
+**#21 XGrammar — why skipped.** It installs fine on Python 3.14 (xgrammar 0.2.9), but a grammar only
+prevents *malformed* calls, and Rion doesn't make those: `calc` is the only tool; the Mouth router
+sends math straight to it without the model; and when the model does call it, `calc_query`
+recomputes from the user's question because the model's real failure is *transcribing operands*
+("9 times 9 times 1" → `9*9*9`) — syntactically valid, so no grammar catches it. Revisit if more
+tools with structured arguments (JSON, paths) get registered.
+
+## Cycle 94 — Gem #23 GGUF / llama.cpp export (+ Gem #24 checkpoint-soup tool) (2026-12-09)
+
+Scripts: `src/export_gguf.py` (exporter), `cycles/cycle94_gguf.py` (verification), `src/ckpt_soup.py` (#24).
+Run on CPU + the T2000 only; the PRO 2000 healing run was not touched.
+
+| Gem | Verdict | Now |
+|---|---|---|
+| #23 GGUF export | **WIN**: f16 is exact; q8_0 is near-lossless; 3–7× faster decode than PyTorch on the same hardware | `python -m src.export_gguf` + `llama-quantize`; run_rag stays PyTorch (PLD/DRY/tools live there) |
+| #24 checkpoint soup | tool built + self-test passes; **quality not measured yet** (needs a GPU eval of 4B soups) | `python -m src.ckpt_soup`; test on the last 3 healing ckpts after Cycle 92 finishes |
+
+### Mapping
+Rion is Llama-shaped. The mapping splits the fused `qkv` into q/k/v, needs no RoPE permutation (Rion rotates adjacent pairs, the same as
+llama.cpp's `llama` arch), omits `output.weight` (tied), and uses a SentencePiece-BPE vocab with `add_bos=False`.
+`rion-500m` (no stored config) needs `--model 500m`. Sizes: f16 0.99 GB, q8_0 524 MB, q4_k_m 324 MB
+(24/218 tensors fell back from Q4_K because `ffn_down`'s 3456 columns aren't a multiple of 256).
+
+### Finding: Rion has never seen a newline
+Rion's tokenizer normalises text first (`nmt_nfkc` + `remove_extra_whitespaces`). Newlines and tabs become
+spaces, repeated whitespace collapses, and leading and trailing whitespace is dropped. So the `### User:\n` prompt format is
+really `### User: ` to the model, in training and inference alike (consistent, not a bug). llama.cpp
+does not normalise, so raw prompts tokenized differently (12/28: only the newline-free texts matched).
+Fix: `src.export_gguf.normalize_text()` (SentencePieceNormalizer with the same rules) must be applied
+before handing text to llama.cpp. With it, tokenization was **28/28 identical**.
+
+### Results (16 RAG prompts from `rion-500m-rag-mt2`, 48 greedy tokens; ppl on 24×512 val windows from `rion-500m`)
+| Format | PPL (PyTorch fp32 = 13.755) | greedy identical | CPU decode | T2000 decode | T2000 prefill |
+|---|---|---|---|---|---|
+| PyTorch fp32 | 13.755 | — | 5.9 tok/s | ~35 (fp16, Cycle 93) | — |
+| GGUF f16 | 13.776 (+0.15%) | **16/16** | 17.9 | 81.8 | 412 |
+| GGUF q8_0 | 13.763 (+0.06%) | 12/16 (88% prefix) | 30.9 | 132.8 | 1,173 |
+| GGUF q4_k_m | 13.895 (+1.0%) | 7/16 (66% prefix) | 41.8 | **193.3** | 1,186 |
+
+The first greedy run showed 0/16 at an identical 24% prefix for every quant. That was a harness bug, not the
+weights: llama.cpp's `--ignore-eos` *bans* EOS, while PyTorch picked EOS and kept going. After banning EOS
+on both sides, f16 matched 16/16.
+
+**Which is better:** for anything that is just "run the model fast on small hardware", **GGUF q8_0**. It's
+indistinguishable in perplexity, 5× PyTorch's CPU decode speed, and 3.8× the T2000's PyTorch decode speed.
+q4_k_m is fastest (193 tok/s on the 4 GB laptop GPU; 324 MB) at a +1% ppl cost and more greedy drift. We keep
+PyTorch for `run_rag.py`, because PLD, DRY, the tool loop and the Mouth router live there. A llama-server
+front end would need those ported (llama.cpp has DRY and a lookup decoder built in).
+
+### #24 soup
+`src/ckpt_soup.py` streams one tensor at a time from mmap'd checkpoints (fp32 accumulate, keeps the dtype,
+strips `_orig_mod.`, drops optimizer state) and refuses mismatched names or shapes. The self-test is in the battery.
+It is not yet evaluated: a 4B soup can't be scored without the PRO 2000. To-do after healing: soup the last
+3 `rion-4b-heal-c92` checkpoints and compare val against the last single checkpoint on the same fixed val windows.
+
+## Cycle 95 — Gem #20 sleep-time compute: already solved, deterministically (2026-12-09)
+
+**Question:** would letting Rion "dream" over the vault while idle help? That means pre-writing answers to likely
+comparison and multi-hop questions so live chat becomes a lookup.
+
+**Measured headroom first.** `src/fact_lookup.py` (Cycle 90) already is sleep-time compute in its
+safest form: the vault's frontmatter is precomputed into a deterministic store that answers before
+the model runs, including product→maker→founder hops and "which was founded first" orderings.
+Over every auto-scorable question (cycle77 `build_qbank` + `build_hard_qbank`, all 95 companies, n=350):
+
+| kind | right | abstain | wrong |
+|---|---|---|---|
+| founded | 95 | 0 | 0 |
+| founder | 65 | 0 | 0 |
+| hq | 87 | 0 | 0 |
+| compare | 46 | 0 | 0 |
+| indirect | 56 | 1 | 0 |
+
+The one abstention ("Who founded the maker of the Dell PCs?") is the ambiguity guard working:
+"PCs" also matches HP, so the tool hands the question to the model instead of guessing.
+`cycle90_fact_audit.py` still passes, with no wrong entity and every must-abstain shape refused.
+
+**Verdict: nothing to build.** On the questions we can grade, precompute is already at 349/350 with zero
+wrong answers. A model-generated "dream" pass would only add a way to be confidently wrong (a 500M
+writing unverified answers into the lookup path, which run_rag trusts without the model).
+Revisit only for open-ended questions over prose notes, and build a graded question set for those first.
+
+## Cycle 96 — Gem #13 overnight experiment harness (autoresearch) + first T2000 gem queue (2026-12-09)
+
+**What was built** (`autoresearch/`, Karpathy style):
+- **`train.py` (mutable):** a self-contained ~22.9M LM (6L, d384, ctx 512, tied embeddings, Rion's
+  adjacent-pair RoPE). Gem flags: `--canon`, `--gated-attn`, `--dyt`, `--doc-mask`, `--nope-every N`.
+- **`harness.py` (read-only):** a fixed evaluator (val bits-per-byte on 64 seeded windows of
+  `data/pretrain_v2`) and a wall-clock budget. Each run goes under `systemd-run --scope -p MemoryMax=6G`,
+  and results append to `results.tsv`.
+  - Modes: `run`, `queue` (baseline seeds first, noise band = max(2·stdev, 0.002), WIN/LOSS/tie),
+    `agent-step` (KEEP snapshots to `best/`, REVERT restores it, no git) and `report`.
+  - **GPU safety:** it refuses the PRO 2000 while `rion-heal-c92` is active, and auto-picks the T2000.
+- **`program.md`:** rules for an agent loop. Change one thing in `train.py`, run `agent-step`, and
+  never touch healing, `src/`, `cycles/` or checkpoints.
+- **Verified:** the PRO 2000 refusal fires. A dry `agent-step` kept the baseline, then reverted a bad
+  change (lr 3e-5, bpb 2.33→2.91), and `train.py` came back byte-identical.
+
+**Hardware finding:** the T2000 (TU117) has no tensor cores. fp16 matmul runs at 0.38 TFLOPS against
+1.77 for fp32, so fp16 autocast made training 4× *slower* (2.4k vs 9.3k tok/s). With no bf16
+available the harness uses fp32, at batch 4 on cards under 6 GB.
+
+**First queue:** T2000, 300 s per run, 2 seeds (~2.8M tokens each).
+
+| experiment | bpb (mean of 2) | Δ vs baseline | tok/s | verdict |
+|---|---|---|---|---|
+| baseline | 2.0500 | — | 9,447 | — |
+| canon (depthwise causal conv k=4) | 2.0298 | −0.020 | 9,150 | tie |
+| gated-attn (per-head sigmoid gate) | 2.0317 | −0.018 | 9,328 | tie |
+| dyt (DynamicTanh instead of RMSNorm) | 2.4508 | **+0.401** | 9,865 | **LOSS** |
+| doc-mask (no attention across EOS) | 2.0344 | −0.016 | 8,654 | tie |
+| nope-every-4 (no RoPE in every 4th layer) | 2.0373 | −0.013 | 9,543 | tie |
+| **canon + gated-attn** | **1.9990** | **−0.051** | 9,133 | **WIN** |
+
+Noise band ±0.028: the two baseline seeds differ by 0.020 bpb, so single gems can't separate here.
+
+**Which is better:**
+- **canon + gated-attn is the one clear win:** −2.5% bpb, and both seeds (1.993 and 2.005) beat both baseline seeds.
+  It costs about 3% throughput. Each part alone leans the same way, and together they add up.
+- **DyT is a clear loss at this scale and LR.** Drop it.
+- **doc-mask and NoPE lean positive but sit inside the noise.** doc-mask also costs about 8% speed on the T2000
+  because the dense boolean mask skips flash attention.
+
+**Caveat, and it matters:** this is a 23M model trained on about 2.8M tokens for 5 minutes. Early-training
+effects like these often shrink or flip at scale. Treat it as a ranking of what to try, not evidence
+for changing the 4B.
+**Next step:** after healing, rerun the same queue on the PRO 2000 with bf16, a longer budget and 3 seeds.
+If canon+gated still wins there, prototype it in `src/rion_transformer.py` behind a flag. Both pieces are
+zero-init, so they can be grafted onto a trained checkpoint without changing its outputs at step 0.
+
+**Follow-ups armed (2026-12-09 20:52):**
+- **Round 2 on the T2000** (`autoresearch/queue2.json`, unit `rion-autoresearch-r2`): 600 s per run with
+  3 seeds, covering canon, gated, canon+gated, and canon+gated with doc-mask and/or NoPE, about 3.9 h.
+  The aim is to see whether the canon+gated win holds at twice the tokens and with a third seed.
+- **Post-heal autopilot** (`cycles/post_heal_autopilot.sh`, unit `rion-post-heal`). It fires only on the
+  trainer's clean `Done.` line, so a crash never triggers it. Steps:
+  1. soup the last 3 checkpoints;
+  2. score final, soup and best on the same 256 val windows (`cycles/eval_ckpt_val.py`), giving `winner.txt`;
+  3. run the bf16 fast-decode bench;
+  4. export the winner to GGUF, quantize to q8_0 and run llama-bench;
+  5. run the gem queue on the PRO 2000 (`queue_pro2000.json`, 900 s × 3 seeds).
+
+  Output goes to `scratch/post_heal/`. Every heavy step runs under a MemoryMax scope. Results will be
+  logged as Cycle 98 (Cycle 97 went to the MCP client and web app below).
+
+
+---
+
+## Cycle 97: MCP client and the Rion web app (2026-12-09)
+
+**What:** Rion can now **connect to MCP servers**, the same way Claude Desktop and Hermes do, and it has a
+modern web UI to drive it. No training was involved; this is harness work.
+
+**Pieces:**
+- `src/mcp_client.py`: an `MCPManager` running one asyncio task per server. It supports stdio, Streamable
+  HTTP and legacy SSE.
+  - Config is Claude-format `{"mcpServers": {...}}` at `~/.config/rion/mcp.json`, written atomically with
+    mode 0600. A config pasted from Claude or Cursor imports as-is.
+  - Health checks: a `list_tools` ping every 30 s when idle and after any protocol error. A dead server is
+    reconnected with backoff from 1 to 60 s.
+  - Tool errors come back as data (`is_error`) instead of exceptions. Env vars and headers are masked as
+    `••••` in every API response.
+- `src/tool_mcp_bridge.py`: registers every connected tool into Rion's tool registry
+  (`trust="verify"`), plus a generic `mcp` tool for servers added after the model started.
+- `run_rag.py`: `answer(question, extra_context=...)` plus a `/ctx {json}` command, so a tool result is
+  used as the context for the answer instead of retrieval.
+- `rion_web.py` (port 8770): a stdlib server that runs `run_rag.py` as a child under a MemoryMax scope and
+  turns its stdout into SSE events (token, source, fact, tool, stats).
+  - It refuses requests with a non-local Host or a cross-origin Origin, and POSTs that aren't JSON; that
+    blocks CSRF and DNS rebinding.
+  - It refuses to put the model on GPU 1 while healing is running.
+- `src/webui/` (React 19, Vite 8, Tailwind v4, motion):
+  - streaming chat with source chips, fact badges, a thinking card and a pipeline trace;
+  - a sidebar with the healing-progress card;
+  - **MCP panel**: add a server by command, URL or pasted config; per-server status, toggle, reconnect and
+    remove; per-tool forms generated from the JSON schema with **Try it**;
+  - **tool attach** in the chat box: you pick a tool and fill its arguments, the result shows as a tool card,
+    and Rion answers from it.
+
+**Tests:** `cycles/cycle97_mcp_client.py` passes all 21 checks: stdio and HTTP, tool errors, a crashing
+server reconnecting, bad arguments, secrets not echoed, config mode 0600, disable/enable, remove, and reload.
+It is wired into `test_all_methods.py` as `mcp`.
+
+**End-to-end check in the browser:** I attached `test › echo` with a sentence about the Miura's 1966 Geneva
+debut and asked "When was the Miura first shown?". The tool card showed the call (8 ms) and the 500M
+answered **"1966"**. The model's bridge registered all 8 tools from 2 servers at start.
+
+**Which is better:** before this, tools were hard-coded Python and there was no UI beyond the terminal.
+Now any MCP server plugs in without code. **The limit is the model, not the plumbing:** a 500M model can't
+reliably choose and call tools by itself, so the dependable path today is the user attaching the tool and
+the model reading the result. Autonomous tool choice waits for the healed 4B plus tool-use SFT data. Browser
+automation, code execution, image generation and sub-agents stay deferred (futureplans section 11).
+
+## Cycle 96, round 2: canon + gated-attn holds at 2× tokens and 3 seeds (2026-12-10)
+
+**Question:** does the round-1 canon+gated win (−0.051 bpb, 2 seeds, 300 s) hold with twice the
+wall-clock and a third seed, and does doc-mask or NoPE stack on top?
+
+**Setup:**
+- Queue: `autoresearch/queue2.json` on the T2000 (unit `rion-autoresearch-r2`).
+- Each run: 600 s wall-clock, 3 seeds, the same 22.9M toy model, and the same fixed val windows as round 1.
+- Noise band: ±0.033 bpb, from the spread of the three baseline seeds (1.954 to 1.987).
+- Rows are in `autoresearch/results.tsv`, logs in `scratch/autoresearch/`.
+
+| Arm | bpb (mean of 3) | Δ vs baseline | tok/s | Verdict |
+|---|---|---|---|---|
+| baseline | 1.9696 | — | 9,312 | — |
+| canon | 1.9204 | −0.049 | 8,837 | **WIN** |
+| gated-attn | 1.9775 | +0.008 | 9,302 | tie |
+| **canon + gated-attn** | **1.9128** | **−0.057** | 8,934 | **WIN** (best) |
+| canon + gated + doc-mask | 1.9132 | −0.057 | 8,165 | WIN, no gain over canon+gated |
+| canon + gated + NoPE every 4 | 1.9133 | −0.056 | 8,800 | WIN, no gain over canon+gated |
+| canon + gated + doc + NoPE | 1.9470 | −0.023 | 6,614 | tie (confounded, see below) |
+
+**Findings:**
+- **Canon is the real driver.**
+  - Round 1 put it in the noise; with twice the tokens it is a clear win on its own (−2.5%).
+  - All three canon seeds (1.936, 1.919, 1.907) beat all three baseline seeds.
+- **Gated attention adds a little on top of canon** (1.920 → 1.913) but nothing alone. The pair gives −2.9% bpb for about 4% throughput.
+- **doc-mask and NoPE add nothing once canon+gated is in.**
+  - Both land within 0.0005 bpb of canon+gated.
+  - doc-mask also costs about 9% throughput on the T2000.
+- **The four-way stack's result is not trustworthy.**
+  - Its throughput fell well below every other arm (7,088, 7,014 and then 5,740 tok/s on seed 2), so in a fixed 600 s it saw fewer tokens (3.4–4.3M vs ~5.3M).
+  - The seed-2 slowdown looks like GPU contention around 00:10–00:20, not the method.
+  - Read it as "no evidence it helps", not as a loss.
+
+**Which is better:**
+- **canon + gated-attn.** It's the winner of both rounds, and the simplest stack that captures the full gain.
+- Drop DyT (round-1 loss); leave doc-mask and NoPE off.
+
+**Next:**
+- Prototype `--canon --gated-attn` in `src/rion_transformer.py` behind flags.
+- Both pieces start at zero, so a trained checkpoint's outputs are unchanged at step 0. That makes it graftable onto the healed 4B.
+- Do that only after healing ends, since the trainer must not change while `rion-heal-c92` runs.
+- The post-heal autopilot results (Cycle 98) come first.
+
+## Cycle 99: looped middle layers (2026-12-10)
+Idea taken from Inkling 2 Mini: run the middle third of the blocks more than once with shared weights (`--loop-mid K` in `autoresearch/train.py`). T2000, 300 s per run, 2 seeds, on top of `--canon --gated-attn`.
+
+| run | blocks run per token | val bpb (mean of 2) | seeds | tok/s | verdict |
+|---|---|---|---|---|---|
+| baseline (6 layers) | 6 | 2.0329 | 2.0323 / 2.0335 | 6,940 | — |
+| loop 2 (6 layers) | 8 | 2.0790 | 2.0749 / 2.0831 | 5,870 | **loss** |
+| loop 3 (6 layers) | 10 | 2.0858 | 2.0876 / 2.0840 | 5,190 | **loss** |
+| 4 layers, loop 2 | 6 | 2.0265 | 2.0179 / 2.0351 | 7,200 | **tie** (harness said WIN, but the two seeds differ by 0.017 and seed 1 is worse than baseline) |
+
+- At a fixed time budget, looping costs throughput (15–25% fewer tokens), and the extra depth doesn't pay that back at this scale: a clear loss.
+- Four layers with the middle two looped matches the 6-layer baseline with about a third fewer block parameters. That's the interesting part: the same quality from fewer weights. It's worth a 3-seed recheck before it's trusted, and it only matters if parameter count (memory) is the limit, as it is for fitting the 4B on the T2000.
+- Not grafted into the 500M or 4B. Next: recheck `--layers 4 --loop-mid 2` at 3 seeds and 600 s.
+
+## Cycle 100: sentence-level context packing (2026-12-10)
+Idea taken from context-compress (MIT, ideas only): fill the 500M's note budget with the sentences that match
+the question instead of whole chunks. `src/context_pack.py`, `cycles/cycle100_context_pack.py`. Bank: cycle 77's
+350 company questions with gold answers. Retrieval is replayed exactly as served (route types, Cycle 89 per-entity
+budget, min-score 0.30).
+
+**Part A: is the gold answer in the packed context?** (CPU, no model)
+
+| packer | budget 128 | budget 316 (the real one) | tokens used at 316 |
+|---|---|---|---|
+| whole chunks, k=3 (old) | 91.7% | 92.6% | 241 |
+| sentences, k=3 (first version) | 94.0% | 98.6% | 277 |
+| sentences, k=3 (+ named-note bonus, stemming) | **98.3%** | **98.9%** | 277 |
+| sentences, k=6 | 96.3% | 99.4% | 284 |
+| sentences, k=10 | 86.3% | 98.6% | 280 |
+
+Comparison questions ("which was founded first, X or Y?") went from 54.3% to 100% on screen: whole chunks ran
+out of room before the second company. Retrieving more chunks doesn't help: k stays 3.
+
+**Part B: 500M answer accuracy** (T2000, greedy, `--no-facts --no-tools`, /clear per question)
+
+| arm | accuracy | vs whole chunks |
+|---|---|---|
+| whole chunks (old) | 85.1% | — |
+| sentences, first version | 87.7% | 19 fixed, 10 broken |
+| sentences, best-last ordering (MORSE-lite) | 82.6% | worse: ordering stays best-first |
+| **sentences (shipped)** | **88.6%** | 19 fixed, 7 broken, sign test p = 0.029 |
+| sentences + focus (drop notes the question doesn't name) | 88.6% | tie with shipped (8 fixed, 8 broken): kept as `--pack-focus`, off |
+
+- Shipped as the default (`--pack sentences`). Both gates passed: more answers on screen, and better answers.
+- Found and fixed between runs: with names removed from scoring, another retrieved company's "Headquarters:" line
+  scored as well as the named company's (Boeing → "Hawthorne", SpaceX's HQ). Fix: a bonus for notes the question
+  names, plus light suffix stemming so "headquartered" meets "Headquarters". Regression tests in `tests/`.
+- Caveat: the shipped version and the focus arm were tuned and measured on the same 350 questions. The
+  first-version result (+2.6 points, untuned) is the cleaner estimate of the gain.
+- What's left is the model, not the packer: in the remaining misses the right answer is on screen, first, often
+  three times, and the 500M still reads a neighbouring note ("Audi was founded in 1919"). That's a fine-tuning
+  problem (or the 4B), not a retrieval one.
+- Ops note: plain `CUDA_VISIBLE_DEVICES=0` selects the PRO 2000 (CUDA orders devices fastest-first). Three
+  early part B launches tried to load there next to healing and failed out-of-memory before allocating; healing
+  was unaffected (checked). The script now forces `CUDA_DEVICE_ORDER=PCI_BUS_ID`.
