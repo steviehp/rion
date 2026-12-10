@@ -22,7 +22,9 @@ def load_index(index_path):
     # Extract tensor and convert to numpy for cupy transfer
     embeddings_np = index["embeddings"].numpy()
     metadata = index["metadata"]
-    
+    for m in metadata:  # indexes built on Windows store '\' paths
+        m["file"] = m["file"].replace("\\", "/")
+
     # Load into GPU memory via CuPy
     print(f"Transferring {embeddings_np.shape[0]} embeddings (dim={embeddings_np.shape[1]}) to GPU VRAM...")
     gpu_embeddings = cp.asarray(embeddings_np)
@@ -32,8 +34,9 @@ def load_index(index_path):
     # Prevent divide by zero
     norms[norms == 0] = 1e-12
     gpu_embeddings_norm = gpu_embeddings / norms
-    
-    return gpu_embeddings_norm, metadata
+
+    from src.encoders import index_encoder
+    return gpu_embeddings_norm, metadata, index_encoder(index)
 
 def main():
     parser = argparse.ArgumentParser(description="Query the Obsidian vault using fast GPU CuPy search")
@@ -46,12 +49,13 @@ def main():
     args = parser.parse_args()
     
     # 1. Load the index into CuPy GPU VRAM
-    gpu_emb, metadata = load_index(args.index)
+    gpu_emb, metadata, encoder_name = load_index(args.index)
     
     # 2. Load the embedding model (can run on cpu or cuda, cuda matches indexing)
     device = "cuda" if torch.cuda.is_available() else "cpu"
     print(f"Loading embedding model on {device} to encode query...")
-    model = SentenceTransformer("all-MiniLM-L6-v2").to(device)
+    from src.encoders import load_encoder
+    model = load_encoder(encoder_name, device)
     
     # 3. Encode user query
     q_emb = model.encode([args.query], convert_to_numpy=True)

@@ -142,7 +142,7 @@ class FactStore:
     """
 
     def __init__(self, companies_dir="rion_memory/03-Knowledge/companies",
-                 products_dir="rion_memory/_fixtures/cars", use_known_for=True):
+                 products_dir="rion_memory/_fixtures/cars", use_known_for=True, short_names=True):
         self.facts = {}       # canonical lower name -> {field: value}
         self.alias = {}       # lower alias (name, stem, model) -> canonical
         self.stem = {}        # canonical -> real filename casing (BMW, xAI, OpenAI)
@@ -179,6 +179,10 @@ class FactStore:
         if use_known_for:
             for a, canon in self._known_for_products().items():       # tier 5
                 self._claim(a, canon, 5)
+        if short_names:
+            for a, canon in self._short_names().items():              # tier 6
+                if a not in self.alias:     # never contests a name: adds no conflicts
+                    self._claim(a, canon, 6)
 
     @staticmethod
     def _car_products(products_dir):
@@ -232,6 +236,33 @@ class FactStore:
                     continue
                 claims.setdefault(item.lower(), set()).add(canon)
         return {a: next(iter(s)) for a, s in claims.items() if len(s) == 1}
+
+    # first words that name a kind of thing, not a company: "General Motors" must not own "general"
+    _SHORT_STOP = {"the", "general", "american", "united", "national", "international", "first",
+                   "new", "royal", "global", "standard", "advanced", "applied", "digital", "open",
+                   "meta", "data", "north", "south", "east", "west", "great", "best", "home", "air",
+                   # ordinary words or people's names that also start a company name in the vault
+                   "character", "scale", "land", "stability", "hugging", "harvey", "johnson",
+                   "saudi", "alphabet", "berkshire"}
+
+    def _short_names(self):
+        """Tier 6: the first word of a multi-word company name ("Ford Motor Company" -> "ford"),
+        kept only when no other company's name contains that word and it isn't a generic word.
+        Lowest tier, so it can only fill gaps; it never takes a name any note already owns."""
+        words_of = {}
+        for canon, stem in self.stem.items():
+            names = {stem.replace("-", " "), self.display.get(canon, "")}
+            words_of[canon] = (names, {w for n in names for w in re.findall(r"[a-z0-9]+", n.lower())})
+        out = {}
+        for canon, (names, _) in words_of.items():
+            for n in names:
+                ws = re.findall(r"[a-z0-9]+", n.lower())
+                if len(ws) < 2 or len(ws[0]) < 3 or ws[0] in self._SHORT_STOP:
+                    continue
+                if any(ws[0] in w for c, (_, w) in words_of.items() if c != canon):
+                    continue
+                out.setdefault(ws[0], canon)
+        return out
 
     def _claim(self, alias, canon, tier):
         """First tier to claim an alias keeps it. A collision is recorded rather
