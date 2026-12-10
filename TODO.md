@@ -141,7 +141,7 @@ python cycles/pretrain_500m.py \
   - [x] PageRank over wikilinks built, never beat flat retrieval, off (Gem #9).
   - [x] model2vec built: 800× faster query but −1.2 to −3.2 pp; MiniLM stays (Gem #11).
 - [x] **Round-3 gems (Tier 7):** #25 hybrid retrieval (Cycles 103/104), #26 security pass (v0.16.7). #24 soup runs in the
-  post-heal autopilot. #28 phone pings needs your pick; #29/#32 wait for the 4B; #27/#30/#31 have no data yet.
+  post-heal autopilot. #28 phone pings via ntfy (v0.17.0); #29/#32 wait for the 4B; #27/#30/#31 have no data yet.
 - [ ] **Big-Swing Training Multipliers:**
   - [ ] Test **Minitron top-k logit distillation** (`40×` fewer tokens to heal `rion-4b` than raw text — Gem #1).
   - [x] Cautious mask built (`--cautious`): tie by step 400, AdamW stays default (Gem #3, Cycle 91).

@@ -15,6 +15,14 @@ Training and research results still go in [`TRAINING_LOG.md`](TRAINING_LOG.md). 
 
 <!-- entries below; newest first; keep the "## vX.Y.Z (YYYY-MM-DD): title" heading format (the web app parses it) -->
 
+## v0.17.0 (2026-12-10): Phone pings for healing through ntfy (gem #28)
+- Phone pings through ntfy (gem #28): `scripts/heal_notify.sh`, running as the user unit `rion-heal-notify`.
+  It pings when healing finishes, stops, stalls 25 min or goes NaN, every 25k steps (with val loss), when a
+  post-heal step fails, and when the post-heal autopilot is done.
+- The topic is a random name in `~/.config/rion/ntfy_topic`, not in git. Messages hold only step and loss numbers.
+  Each ping goes out once, even across restarts. `--test` sends a test ping.
+- Separate from the old chat's watchdog, which keeps running unchanged.
+
 ## v0.16.9 (2026-12-10): About-me questions keep the Rion search; Cycle 104 as served
 - About-me questions keep searching for "Rion", as before v0.16.6. Everything else searches on the question.
   Cycle 104 rerun as served (PageRank off): company answers 97.4% → 99.4%, nothing lost.

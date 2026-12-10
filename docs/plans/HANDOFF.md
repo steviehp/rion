@@ -9,9 +9,16 @@ Read this, then `CLAUDE.md`, then the top of `docs/logs/BUILD_LOG.md`.
 |---|---|---|
 | 4B healing (Cycle 92) | user unit `rion-heal-c92`, **GPU 1 (RTX PRO 2000)** | active, step ~60,870 of 150,000, loss ~2.65, ~1,220 tok/s |
 | Post-heal autopilot | user unit `rion-post-heal` runs `cycles/post_heal_autopilot.sh`; it waits for healing to finish, then runs the follow-up evals | active (waiting) |
-| Web app | user unit `rion-web-dev`, port 8770, **GPU 0 (T2000)** | active, v0.16.3 |
+| Web app | user unit `rion-web-dev`, port 8770, **GPU 0 (T2000)** | active, v0.17.0 |
+| Phone pings (gem #28) | user unit `rion-heal-notify` (enabled) runs `scripts/heal_notify.sh` | active; pings via ntfy.sh |
 
 Healing log: `checkpoints/rion-4b-heal-c92/train.log`.
+
+Phone pings: `scripts/heal_notify.sh` sends to ntfy.sh on a private topic stored in `~/.config/rion/ntfy_topic`
+(never in git; anyone with the name can read the pings, so don't paste it anywhere). Events: healing finished,
+stopped, stalled or NaN; every 25k steps with val loss; a post-heal step FAILED; post-heal done (the unit then
+exits). `scripts/heal_notify.sh --test` sends a test ping. Sent pings are remembered in
+`~/.local/state/rion/heal_notify/`. Unit file: `~/.config/systemd/user/rion-heal-notify.service`.
 
 Web search: docker container `rion-searxng` on 127.0.0.1:8892 (restarts on its own). `arcana-searxng`
 (port 8888) belongs to the separate Arcana Rion project on the Desktop and is stopped on purpose; Odysseus is down.

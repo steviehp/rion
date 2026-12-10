@@ -498,7 +498,7 @@ Spotted in Threads/Instagram screenshots. Ideas only, no copied code: check each
 27. **Facts That Change Over Time (Temporal Knowledge Graph) — [`getzep/graphiti`](https://github.com/getzep/graphiti)**
     - **Plain English:** Memory cards already close old facts with `since`/`until`. Extend the same validity windows to facts pulled from vault notes, so "where does X work" returns the newest fact and "where did X work in 2024" still works.
 
-28. **Phone Ping When Healing Crashes or Finishes — `termchat.app` idea**
+28. **(DONE v0.17.0, ntfy) Phone Ping When Healing Crashes or Finishes — `termchat.app` idea**
     - **Plain English:** Have `heal_watchdog.sh` and `post_heal_autopilot.sh` send a one-line message to the phone. termchat is a third-party Rust tool (ask before installing); ntfy or the Claude app's own push notification would also do.
 
 29. **Small Model First, Big Model When Needed (model-routing post)**
