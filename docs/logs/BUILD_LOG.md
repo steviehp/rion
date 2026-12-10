@@ -15,6 +15,11 @@ Training and research results still go in [`TRAINING_LOG.md`](TRAINING_LOG.md). 
 
 <!-- entries below; newest first; keep the "## vX.Y.Z (YYYY-MM-DD): title" heading format (the web app parses it) -->
 
+## v0.16.3 (2026-12-10): Web app and git hook run on Windows
+- `rion_web.py` runs on Windows: it finds the venv's Python in `.venv\Scripts\python.exe` as well as `.venv/bin/python`, uses the `systemd-run` memory cap only where it exists (Linux), and runs the model child with `PYTHONUTF8=1` so the pipes are UTF-8 on Windows too. Linux behaviour is unchanged (checked: same memory-capped child, same answers).
+- The pre-commit hook finds the Windows venv too.
+- `docs/plans/HANDOFF.md`: step-by-step setup for the Windows desktop, and the stale parts brought up to date. Not yet tried on Windows.
+
 ## v0.16.2 (2026-12-10): Questions that name a note find it
 - Retrieval: a note's name counts as much as its body in the keyword score (`--title-weight`, default 1.0), and when a note's name contains every keyword of the question ("What was Decision 003 about?" → `Decision-003-TinyStories-Dataset`), its chunks are ranked in and pass the 0.30 cutoff even though their embedding score is ~0.0. `VaultRetriever.keep()` is the cutoff now (app and scorecard). The reported score is still raw cosine.
 - Cycle 103b: right note first 71.1% → 98.2%, in the top 3 90.4% → 99.1%; "What was Decision/Lesson 00N about?" 0/10 → 10/10; company answers 99.4% and vault-or-web decisions 32/32 unchanged. A cosine floor for strong keyword hits was tried and added nothing on top, so it's not in.

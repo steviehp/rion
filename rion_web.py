@@ -27,6 +27,7 @@ import os
 import queue
 import re
 import secrets
+import shutil
 import subprocess
 import sys
 import threading
@@ -45,7 +46,22 @@ from src.mcp_client import MCPManager
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "src" / "webui" / "dist"
-PY = str(ROOT / ".venv" / "bin" / "python")
+def _venv_python() -> str:
+    """The project's venv Python on Linux (.venv/bin/python) or Windows (.venv\\Scripts\\python.exe)."""
+    for p in (ROOT / ".venv" / "bin" / "python", ROOT / ".venv" / "Scripts" / "python.exe"):
+        if p.exists():
+            return str(p)
+    return sys.executable
+
+
+PY = _venv_python()
+
+
+def capped(cmd: list[str], mem: str) -> list[str]:
+    """Run under a memory cap where systemd is available (Linux); on Windows/macOS run the command as is."""
+    if shutil.which("systemd-run"):
+        return ["systemd-run", "--user", "--scope", "-q", "-p", f"MemoryMax={mem}"] + cmd
+    return cmd
 PORT = int(os.environ.get("RION_WEB_PORT", "8770"))
 HEAL_UNIT = "rion-heal-c92"
 HEAL_STATUS = ROOT / "checkpoints" / "rion-4b-heal-c92" / "pretrain_status.json"
@@ -227,8 +243,7 @@ class RagWorker:
                 self.think = bool(think)
             self.stop()
             size = "4b" if "4b" in self.ckpt else "500m"
-            cmd = ["systemd-run", "--user", "--scope", "-q", "-p", f"MemoryMax={MEM_MAX}",
-                   PY, "-u", "run_rag.py", "--show-sources", "--ckpt", self.ckpt, "--model", size]
+            cmd = capped([PY, "-u", "run_rag.py", "--show-sources", "--ckpt", self.ckpt, "--model", size], MEM_MAX)
             if self.gpu not in ("", "0"):
                 cmd += ["--dtype", "bf16"]          # T2000 (GPU 0) has no bf16
             if self.think:
@@ -241,7 +256,8 @@ class RagWorker:
                 else:
                     cmd += [flag, str(val)]
             env = dict(os.environ, CUDA_DEVICE_ORDER="PCI_BUS_ID", CUDA_VISIBLE_DEVICES=self.gpu,
-                       PYTHONUNBUFFERED="1", RION_MCP_URL=f"http://127.0.0.1:{PORT}",
+                       PYTHONUNBUFFERED="1", PYTHONUTF8="1",     # UTF-8 pipes on Windows too (cp1252 there)
+                       RION_MCP_URL=f"http://127.0.0.1:{PORT}",
                        RION_INTERNAL_TOKEN=INTERNAL_TOKEN)
             self.log.clear()
             self._pending = {}
@@ -515,7 +531,7 @@ def start_reindex():
 def _reindex_job():
     """Rebuild data/vault_index.pt (same default command as the README), then reload the model so it
     sees new notes. CPU only and memory-capped, so it never touches the healing GPU."""
-    cmd = ["systemd-run", "--user", "--scope", "-q", "-p", "MemoryMax=4G", PY, "run_vault_indexer.py"]
+    cmd = capped([PY, "run_vault_indexer.py"], "4G")
     try:
         r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=1800,
                            env=dict(os.environ, CUDA_VISIBLE_DEVICES=""))
