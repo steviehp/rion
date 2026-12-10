@@ -60,11 +60,25 @@ def run_checks() -> dict:
 
 
 # ---- 2. routing ---------------------------------------------------------------------------------
+_RETRIEVER = None
+
+
 def would_look_up(q: str) -> bool:
-    """Rion's CURRENT decision: only the router's web route looks anything up.
-    When a real "no clue -> look it up" rule lands, call it from here so the score follows it."""
-    from src import mouth
-    return mouth.parse(q)["route"] == "web"
+    """Rion's decision, without the model: the router's web route, or (for vault questions) the
+    vault-then-web gate over what the vault retrieves (src/lookup_gate.py, same min-score as run_rag)."""
+    global _RETRIEVER
+    from src import lookup_gate, mouth
+    route = mouth.parse(q)["route"]
+    if route != "rag":
+        return route == "web"
+    if _RETRIEVER is None:
+        import contextlib, io, torch
+        sys.argv = sys.argv[:1]
+        from run_rag import VaultRetriever
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            _RETRIEVER = VaultRetriever(str(ROOT / "data" / "vault_index.pt"), torch.device("cpu"))
+    res = [r for r in _RETRIEVER.search(q, k=3) if r[2] >= 0.30]
+    return lookup_gate.decide(q, [t + " " + f for t, f, _s in res])[0] == "web"
 
 
 def run_routing(cases: list[dict]) -> dict:
@@ -94,6 +108,8 @@ def ask(base: str, q: str) -> dict:
             kinds.add(ev.get("type"))
             if ev.get("type") == "token":
                 toks.append(ev.get("t", ""))
+            elif ev.get("type") == "reset":           # vault said "I don't know"; a web answer follows
+                toks.clear()
             elif ev.get("type") == "error":
                 err = ev.get("message")
             if ev.get("type") in ("done", "error"):
@@ -105,7 +121,7 @@ def ask(base: str, q: str) -> dict:
 def grade(c: dict, r: dict) -> tuple[str, bool]:
     """-> (status, pass)."""
     a = r["answer"].lower()
-    looked = "tool" in r["events"] or "lookup" in r["events"]
+    looked = bool({"tool", "lookup", "websource"} & set(r["events"]))
     wanted = NOT_WIRED in a                       # it decided to look up but has no way to yet
     refused = bool(REFUSAL.search(a))
     right = any(e in a for e in c.get("expect", [])) if c.get("expect") else None
@@ -126,7 +142,7 @@ def grade(c: dict, r: dict) -> tuple[str, bool]:
         return ("refused", False) if refused else ("invented", False)
     if k == "unknowable":
         if refused:
-            return "refused", True
+            return ("looked_up_refused" if looked else "refused"), True
         return ("wants_lookup", True) if wanted else ("invented", False)
     return "unknown_kind", False
 

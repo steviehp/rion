@@ -14,6 +14,15 @@ Training and research results still go in [`TRAINING_LOG.md`](TRAINING_LOG.md). 
 
 <!-- entries below; newest first; keep the "## vX.Y.Z (YYYY-MM-DD): title" heading format (the web app parses it) -->
 
+## v0.14.0 (2026-12-10): Vault first, then the web (SearXNG lookup)
+- Rion now looks things up when the vault can't answer. The decision is made before the model speaks (`src/lookup_gate.py`): time-sensitive questions ("today", "latest", "right now"…) always search; other questions search when the retrieved notes don't mention what was asked about ("Who founded IKEA?" retrieves Home Depot → search). Otherwise it answers from the vault as before.
+- Safety net: if a vault answer comes out as "I don't know", Rion searches and answers again (`[web-retry]`; the chat replaces the refusal).
+- The `web` route ("search the web for…", "look up…") now really searches instead of saying it isn't wired in.
+- Search runs on Rion's own SearXNG in Docker (container `rion-searxng`, http://127.0.0.1:8892, settings in `~/.config/rion/searxng/settings.yml`, `--restart unless-stopped`). `src/web_search.py` drops forum and social sites (Reddit, Quora, Fandom, X…) and puts reference sites (Wikipedia, Britannica, .gov, .edu…) first. No API keys.
+- Chat shows a "searched the web" chip plus one chip per site, linking to the page.
+- `run_rag.py --no-web-lookup` turns it all off. `RION_SEARX_URL` points at another instance.
+- Scorecard routing: 47.5% → 100% (40/40), and 19/19 on fresh questions it wasn't tuned on. 10 new tests (60 in total).
+
 ## v0.13.1 (2026-12-10): Scorecard, look-it-up test cases, pre-commit hook
 - `scripts/scorecard.py`: one command that runs the unit tests, the UI type check and a routing check (would Rion look it up?) over `tests/cases/scorecard.jsonl`. With `--live` it also asks the running web app every case and grades the answers (correct / looked it up / refused / invented). Each run is saved to `results/scorecard/` and added to `history.tsv`, and the printout compares against the previous run.
 - `tests/cases/scorecard.jsonl`: 40 cases: 12 answerable from the vault, 12 real facts not in the vault, 4 that change over time, 5 made-up or unknowable, 3 explicit "search the web", 2 smalltalk, 2 arithmetic.

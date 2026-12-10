@@ -60,3 +60,4 @@ time	name	gpu	seed	flags	val_loss	val_bpb	tokens	tok_s	params_m	peak_mem_gb	verd
 2026-12-10T10:52:17	baseline	t2000	0	--canon --gated-attn	6.27828	1.96322	4046848	6742	22.94	1.85	
 2026-12-10T11:02:23	baseline	t2000	1	--canon --gated-attn	6.22943	1.94794	4192256	6986	22.94	1.85	
 2026-12-10T11:12:28	baseline	t2000	2	--canon --gated-attn	6.25226	1.95508	4190208	6983	22.94	1.85	
+2026-12-10T11:22:34	c99r-L4-loop2	t2000	0	--canon --gated-attn --layers 4 --loop-mid 2	6.19214	1.93628	4108288	6846	19.39	1.81	

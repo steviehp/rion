@@ -41,6 +41,7 @@ from src.sampling import SamplerConfig, sample_next
 from src.mouth import Mouth
 from src.memory import ConversationMemory, is_followup
 from src.fact_lookup import FactStore as _FactStore
+from src import lookup_gate, web_search
 
 try:
     _FACT_STORE = _FactStore()
@@ -410,6 +411,9 @@ def main():
     parser.add_argument("--no-entity-budget", action="store_true",
                         help="disable the Cycle-89 per-entity retrieval budget and use "
                              "flat top-k for multi-entity questions too")
+    parser.add_argument("--no-web-lookup", action="store_true",
+                        help="never search the web: no vault-then-web lookup (src/lookup_gate.py) and the "
+                             "web route says it is off")
     parser.add_argument("--no-fallback-context", action="store_true",
                         help="when nothing clears --min-score, answer with NO context "
                              "block (the old behaviour, which hallucinates because "
@@ -590,6 +594,28 @@ def main():
                 
         return cos, models
 
+    def web_lookup(query: str, why: str, quiet_fail: bool = False) -> str | None:
+        """Search SearXNG and return note-shaped Context text, or None. Prints "  [web] url | title"
+        per result (rion_web shows them as web source chips). quiet_fail: on no results / no
+        SearXNG, return None silently so the caller can fall back to the vault."""
+        print(f"  [web-lookup] {why}")
+        try:
+            res = web_search.search(query, n=4)
+        except RuntimeError as e:
+            print(f"  [web-lookup failed] {e}")
+            if not quiet_fail:
+                print("I couldn't search the web just now (is the rion-searxng container running?).")
+            return None
+        if not res:
+            print("  [web-lookup] no results")
+            if not quiet_fail:
+                print("I searched the web but found nothing about that.")
+            return None
+        for r in res:
+            print(f"  [web] {r['url']} | {r['title'][:90]}")
+        budget = max((ctx_len - args.max_new - 192) // 2, 128)     # tokens, as for vault context
+        return web_search.to_context(res, max_chars=budget * 3)
+
     def answer(question: str, extra_context: str | None = None, context_label: str = "Tool result"):
         """extra_context: an attached tool result (rion_web `/ctx` turns, e.g. an MCP call). When set,
         the question is answered FROM it -- the shortcut routes (calc, fact lookup, recall) and
@@ -628,9 +654,14 @@ def main():
                 cold_log.append({"q": question, "a": _hit["answer"], "route": "fact"})
                 return
 
+        web_ctx = None                      # set when this turn answers from a web search
         if route == "web":
-            print("(live web research is not wired in yet.)")
-            return
+            if args.no_web_lookup:
+                print("(web lookup is turned off.)")
+                return
+            web_ctx = web_lookup(ticket.get("query") or question, "asked to search")
+            if web_ctx is None:
+                return
         if route == "shell":
             print("(file/vault commands are not wired in yet.)")
             return
@@ -758,8 +789,14 @@ def main():
             # trained on. Amending SYSTEM_PROMPT instead was measured and
             # changed NOTHING -- a model this size follows its training, not its
             # instructions. Smalltalk never reaches here (it skips retrieval).
+            # vault first, then the web (Cycle 102): decided BEFORE the model speaks, from whether the
+            # retrieved notes mention what was asked about -- the model can't tell when it doesn't know.
+            if not args.no_web_lookup and not extra_context:
+                _where, _why = lookup_gate.decide(question, [t + " " + f for t, f, _s in results])
+                if _where == "web":
+                    web_ctx = web_lookup(search_query, _why, quiet_fail=True)
             fallback = False
-            if not results and not args.no_fallback_context:
+            if web_ctx is None and not results and not args.no_fallback_context:
                 results = retriever.search(search_query, k=k,
                                            types=_inc, exclude_types=_exc)
                 fallback = bool(results)
@@ -767,7 +804,7 @@ def main():
                     print(f"  [fallback] no chunk cleared {args.min_score}; "
                           f"supplying top-{len(results)} anyway so the refusal "
                           f"instruction applies")
-            if results:
+            if results and web_ctx is None:
                 # budget: leave room for generation + prompt/history overhead
                 budget = ctx_len - args.max_new - 192
                 context = fit_context(sp, results, max(budget // 2, 128), pack=args.pack, question=question,
@@ -777,6 +814,9 @@ def main():
             warm = mem.warm_note()
             if warm:
                 context = f"{warm}\n\n{context}" if context else warm
+
+        if web_ctx is not None:
+            context = web_ctx                  # the vault didn't have it: answer from the search only
 
         if extra_context:
             _ids = sp.Encode(extra_context)
@@ -857,6 +897,20 @@ def main():
             clean = re.sub(r"<thinking>.*?</thinking>\s*", "", text, flags=re.S).strip()
             if THOUGHT_PARROT_RE.match(clean):
                 clean = ""                       # still a thought: treat as no-answer
+        # safety net (Cycle 102): answered from the vault but said "I don't know" -> search and answer again.
+        # "[web-retry]" tells rion_web to clear the streamed refusal before the new answer.
+        if (clean and web_ctx is None and ground and not extra_context and not args.no_web_lookup
+                and lookup_gate.is_refusal(clean)):
+            retry_ctx = web_lookup(question, "the vault answer was \"I don't know\"", quiet_fail=True)
+            if retry_ctx is not None:
+                print("\n  [web-retry]")
+                prompt = build_prompt(question, context=retry_ctx, history=hot)
+                text, n, dt = generate_stream(model, sp, prompt, device, max_new=args.max_new, temp=args.temp,
+                                              top_k=args.top_k, repetition_penalty=args.repetition_penalty,
+                                              min_p=args.min_p, dry=args.dry, pld=args.pld)
+                if n and dt > 0:
+                    print(f"  ({n} tokens, {n / dt:.1f} tok/s)")
+                clean = re.sub(r"<thinking>.*?</thinking>\s*", "", text, flags=re.S).strip() or clean
         if clean:
             mem.add_turn(question, clean, route=route)
             cold_log.append({"q": question, "answer": clean, "route": route})

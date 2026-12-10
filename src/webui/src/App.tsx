@@ -164,6 +164,8 @@ export default function App() {
         switch (e.type) {
           case 'token': patch((m) => ({ ...m, text: m.text + e.t })); break
           case 'source': patch((m) => ({ ...m, sources: [...(m.sources ?? []), { file: e.file, score: e.score }] })); break
+          case 'websource': patch((m) => ({ ...m, web: [...(m.web ?? []), { url: e.url, title: e.title }] })); break
+          case 'reset': patch((m) => ({ ...m, text: '', sources: [], stats: undefined })); break
           case 'fact': patch((m) => ({ ...m, fact: { field: e.field, entities: e.entities } })); break
           case 'note': patch((m) => ({ ...m, notes: [...(m.notes ?? []), e.text] })); break
           case 'stats': patch((m) => ({ ...m, stats: { tokens: e.tokens, tps: e.tps } })); break

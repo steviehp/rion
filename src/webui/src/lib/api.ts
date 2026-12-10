@@ -3,6 +3,8 @@
 export type ChatEvent =
   | { type: 'token'; t: string }
   | { type: 'source'; file: string; score: number }
+  | { type: 'websource'; url: string; title: string }
+  | { type: 'reset'; reason: string }
   | { type: 'fact'; field: string; entities: string }
   | { type: 'note'; text: string }
   | { type: 'stats'; tokens: number; tps: number }
