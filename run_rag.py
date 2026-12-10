@@ -60,6 +60,9 @@ THOUGHT_PARROT_RE = __import__("re").compile(
 # Retrieval
 # ---------------------------------------------------------------------------
 
+BM25_WEIGHT = 0.3     # hybrid retrieval default (Cycle 103: other-note hits@3 72.8% -> 91.2%, company 98.9 -> 99.4)
+
+
 class VaultRetriever:
     """Cosine-similarity retrieval over the vault index (torch, CPU/GPU)."""
 
@@ -109,12 +112,51 @@ class VaultRetriever:
         k = min(k, int((scores > float("-inf")).sum().item()))
         if k <= 0:
             return []
+        rank = scores
+        if getattr(self, "bm25_w", 0) > 0:
+            # hybrid (Cycle 103, gem #25 / txtai idea): add a keyword score so exact names and rare words the
+            # 384-d encoder blurs still win. Ranking only -- the reported score stays raw cosine.
+            kw = self._bm25(query).to(scores.device)
+            top_kw = float(kw.max())
+            if top_kw > 0:
+                rank = scores + self.bm25_w * kw / top_kw
         graph = getattr(self, "graph", None)
-        rank = graph.boost(scores, **self.ppr_kw) if graph is not None else scores
+        rank = graph.boost(rank, **self.ppr_kw) if graph is not None else rank
         top = torch.topk(rank, k)
         # rank by the PPR-boosted score, but report raw cosine so --min-score keeps its meaning
         return [(self.metadata[i]["text"], self.metadata[i]["file"], s)
                 for i, s in zip(top.indices.tolist(), scores[top.indices].tolist())]
+
+    def enable_bm25(self, weight=0.2, k1=1.2, b=0.75):
+        """Keyword (BM25) index over the chunks, each with its note's name, for hybrid ranking. 0 disables."""
+        import math
+        from collections import Counter, defaultdict
+        from src.context_pack import terms, title_of
+        self.bm25_w = weight
+        if weight <= 0:
+            return self
+        docs = [terms(title_of(m["file"], []) + " " + m["text"]) for m in self.metadata]
+        n = len(docs)
+        avg = sum(map(len, docs)) / max(n, 1)
+        post = defaultdict(list)
+        for i, d in enumerate(docs):
+            for t, tf in Counter(d).items():
+                post[t].append((i, tf * (k1 + 1) / (tf + k1 * (1 - b + b * len(d) / (avg or 1)))))
+        self._bm25_post = {t: (math.log(1 + (n - len(ps) + 0.5) / (len(ps) + 0.5)),
+                               torch.tensor([i for i, _ in ps]), torch.tensor([w for _, w in ps]))
+                           for t, ps in post.items()}
+        self._bm25_n = n
+        return self
+
+    def _bm25(self, query: str) -> torch.Tensor:
+        from src.context_pack import terms
+        out = torch.zeros(self._bm25_n)
+        for t in set(terms(query)):
+            hit = self._bm25_post.get(t)
+            if hit is not None:
+                idf, idx, w = hit
+                out.index_add_(0, idx, idf * w)
+        return out
 
     @property
     def _has_hidden(self):
@@ -144,6 +186,8 @@ class VaultRetriever:
                                "status": a["status"]} for a in add]
         if getattr(self, "graph", None) is not None:
             self.enable_ppr(**self.ppr_kw, vault_root=vault)   # new notes change the link graph
+        if getattr(self, "bm25_w", 0) > 0:
+            self.enable_bm25(self.bm25_w)                      # and new words
         if save:
             tmp = self.index_path + ".tmp"
             torch.save({"embeddings": self.embeddings.cpu(), "metadata": self.metadata,
@@ -385,6 +429,9 @@ def main():
                         help="bf16 halves resident weights; required for 4b on a 16 GB card")
     parser.add_argument("--tokenizer", default="data/tokenizer_v2/tokenizer.model")
     parser.add_argument("--index", default="data/vault_index.pt")
+    parser.add_argument("--bm25-weight", type=float, default=BM25_WEIGHT,
+                        help="hybrid retrieval: weight of the keyword (BM25) score added to cosine when ranking "
+                             "chunks (Cycle 103); 0 = embeddings only")
     parser.add_argument("--k", type=int, default=3, help="chunks to retrieve")
     parser.add_argument("--min-score", type=float, default=0.30,
                         help="drop chunks below this cosine similarity; if "
@@ -478,6 +525,8 @@ def main():
     if not args.no_retrieval:
         if os.path.exists(args.index):
             retriever = VaultRetriever(args.index, device)
+            if args.bm25_weight > 0:
+                retriever.enable_bm25(args.bm25_weight)
             retriever.no_memory = args.no_memory
             try:                                  # cards saved while the model was down
                 print(retriever.sync_cards())

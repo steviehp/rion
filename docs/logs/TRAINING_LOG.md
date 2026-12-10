@@ -2849,3 +2849,25 @@ every query, so the model "answered" from that ("Huawei was founded by Wang Chua
   answer news ("latest Super Bowl", "NVDA today") from Wikipedia.
 - Option if this keeps happening: a free-tier keyed API (Brave Search API) as a second provider. Needs the
   user's OK and an account.
+
+## Cycle 103: hybrid keyword + vector chunk retrieval (2026-12-10, CPU)
+Gem #25 (txtai, ideas only). `cycles/cycle103_hybrid_retrieval.py`; results in `results/cycle103_hybrid.json`.
+Rank = cosine + w · BM25/max(BM25), BM25 over chunk text + note name; the reported score stays cosine.
+
+| w | A: company gold in top-3 | A: gold in packed ctx (316) | B: note @1 | B: note @3 | C: gate right |
+|---|---|---|---|---|---|
+| 0 (old) | 98.9% | 98.9% | 52.6% | 72.8% | 32/32 |
+| 0.05 | 99.4% | 99.4% | 61.4% | 79.8% | 32/32 |
+| 0.1 | 99.4% | 99.4% | 64.0% | 85.1% | 32/32 |
+| 0.2 | 99.4% | 99.4% | 68.4% | 88.6% | 32/32 |
+| **0.3 (adopted)** | **99.4%** | **99.4%** | **71.1%** | **91.2%** | 32/32 |
+| 0.5 | 99.1% | 99.1% | 71.1% | 93.0% | 32/32 |
+
+- A = 350 cycle-77 company questions; B = 114 "What is <note title>?" questions over non-company notes; C = the
+  scorecard's vault/lookup/unknowable questions through the vault-then-web gate.
+- B leans toward keywords (the question contains the note's name, which is in the BM25 text), so treat its gain as
+  "asking by name now works", not a general-recall number. A is unbiased: a small gain, no loss up to 0.3.
+- At 0.3: 23 B questions fixed, 0 broken. Live: Ford/Nvidia/Ferrari/C-Suite answered from the vault, no web.
+- Gap: the 0.30 cosine cutoff still drops keyword hits with low cosine ("What was Decision 003 about?": the right
+  note ranks third at cosine 0.27). Next: let a strong keyword hit (≥0.8 of max) pass a slightly lower cutoff,
+  measured the same way.
