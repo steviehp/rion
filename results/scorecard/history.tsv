@@ -1,2 +1,4 @@
 time	version	unit_tests	ui_typecheck	routing_pct	live_pct	invented	median_secs	ckpt
 2026-12-10T11:18:29	0.13.1	True	True	47.5				
+2026-12-10T11:43:20	0.14.1	True	True	100.0	86.0	5	3.33	checkpoints/rion-500m-rag-mt2/best.pt
+2026-12-10T11:46:56	0.14.1			100.0	95.3	2	2.77	checkpoints/rion-500m-rag-mt2/best.pt

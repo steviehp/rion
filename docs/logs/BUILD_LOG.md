@@ -14,6 +14,12 @@ Training and research results still go in [`TRAINING_LOG.md`](TRAINING_LOG.md). 
 
 <!-- entries below; newest first; keep the "## vX.Y.Z (YYYY-MM-DD): title" heading format (the web app parses it) -->
 
+## v0.14.2 (2026-12-10): Web coverage check, acknowledgements, live scorecard 95%
+- Web answers need the results to mention what was asked about, like vault answers do. If no result mentions it (a made-up company), Rion says "I couldn't find anything about … in your notes or on the web, so I don't know." instead of answering about something else.
+- Router: acknowledgements ("thanks, that was helpful!", "got it, makes sense", "perfect, thanks!") stay smalltalk even when a word matches a vault name; requests after filler words ("great, now tell me about lego", "ok so explain …") reach retrieval.
+- Scorecard: "sources don't agree / won't guess" now counts as declining, not inventing.
+- Live scorecard on the running app: 86.0% → **95.3%**; invented answers 5 → 2 (both fiction: "capital of Mars", "president of Atlantis").
+
 ## v0.14.1 (2026-12-10): Router fixes and cross-checked web answers
 - Router (`src/mouth.py`): requests phrased as commands ("tell me about lego", "explain …", "describe …", "what about …", "I wonder …") now count as questions. Before, anything not already in the vault fell through to open chat and was never looked up.
 - Router: a greeting followed by a real question ("hey who founded ikea", "thanks, tell me about bmw") is routed on the question; only greetings and chit-chat ("hi", "thanks so much", "how are you?") stay smalltalk.

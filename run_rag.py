@@ -595,8 +595,16 @@ def main():
         return cos, models
 
     NO_CONSENSUS = "\x00no-consensus"      # web_lookup: results found, but they don't back each other up
+    def not_found_msg(q: str) -> str:
+        terms = lookup_gate.key_terms(q)
+        what = " ".join(terms[:3]).title() if terms else "that"
+        return f"I couldn't find anything about {what} in your notes or on the web, so I don't know."
+
     NO_CONSENSUS_MSG = ("I searched the web, but the sources I found don't agree on an answer, so I won't "
                         "guess. The links are above if you want to look.")
+
+    NOT_FOUND = "\x00not-found"            # web_lookup: no result mentions what was asked about
+    question_now = ""                        # set per turn: what the coverage check compares against
 
     def web_lookup(query: str, why: str, quiet_fail: bool = False) -> str | None:
         """Search SearXNG and return note-shaped Context text, or None. Prints "  [web] url | title"
@@ -617,6 +625,11 @@ def main():
             return None
         for r in res:
             print(f"  [web] {r['url']} | {r['title'][:90]}")
+        not_found = lookup_gate.missing_terms(question_now, [r["title"] + " " + r["content"] for r in res])
+        if not_found:
+            # nothing on the web mentions it (a made-up company): say so rather than answer about something else
+            print(f"  [web-lookup] no result mentions {', '.join(not_found[:3])}")
+            return NOT_FOUND
         agree = web_search.agreement(res)
         if agree < web_search.MIN_AGREEMENT:
             # one site's word isn't enough (a subreddit's "capital of Mars"): say so rather than guess
@@ -631,6 +644,8 @@ def main():
         vault retrieval are skipped, and the result rides in the Context block the model was
         trained on. None (every CLI turn) leaves behaviour exactly as before."""
         question = sanitize(question)
+        nonlocal question_now
+        question_now = question
         
         # --- Mouth digests the turn; the CEO routes it ---
         ticket = mouth.parse(question, compare_gate=args.compare_gate)
@@ -671,8 +686,8 @@ def main():
             web_ctx = web_lookup(ticket.get("query") or question, "asked to search")
             if web_ctx is None:
                 return
-            if web_ctx == NO_CONSENSUS:
-                print(NO_CONSENSUS_MSG)
+            if web_ctx in (NO_CONSENSUS, NOT_FOUND):
+                print(NO_CONSENSUS_MSG if web_ctx == NO_CONSENSUS else not_found_msg(question))
                 return
         if route == "shell":
             print("(file/vault commands are not wired in yet.)")
@@ -807,9 +822,10 @@ def main():
                 _where, _why = lookup_gate.decide(question, [t + " " + f for t, f, _s in results])
                 if _where == "web":
                     web_ctx = web_lookup(search_query, _why, quiet_fail=True)
-                    if web_ctx == NO_CONSENSUS:
-                        print(NO_CONSENSUS_MSG)
-                        mem.add_turn(question, NO_CONSENSUS_MSG, route=route)
+                    if web_ctx in (NO_CONSENSUS, NOT_FOUND):
+                        msg = NO_CONSENSUS_MSG if web_ctx == NO_CONSENSUS else not_found_msg(question)
+                        print(msg)
+                        mem.add_turn(question, msg, route=route)
                         return
             fallback = False
             if web_ctx is None and not results and not args.no_fallback_context:
@@ -918,7 +934,7 @@ def main():
         if (clean and web_ctx is None and ground and not extra_context and not args.no_web_lookup
                 and lookup_gate.is_refusal(clean)):
             retry_ctx = web_lookup(question, "the vault answer was \"I don't know\"", quiet_fail=True)
-            if retry_ctx is not None and retry_ctx != NO_CONSENSUS:     # no agreement: the refusal stands
+            if retry_ctx is not None and retry_ctx not in (NO_CONSENSUS, NOT_FOUND):     # no agreement: the refusal stands
                 print("\n  [web-retry]")
                 prompt = build_prompt(question, context=retry_ctx, history=hot)
                 text, n, dt = generate_stream(model, sp, prompt, device, max_new=args.max_new, temp=args.temp,

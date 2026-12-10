@@ -36,7 +36,7 @@ PY = str(ROOT / ".venv" / "bin" / "python")
 
 SHOULD_LOOK_UP = {"lookup", "live", "unknowable", "web_explicit"}
 REFUSAL = re.compile(r"\b(don'?t know|do not know|not sure|no information|doesn'?t contain|does not contain|"
-                     r"couldn'?t find|can'?t find|cannot find|unable to|no record|not aware)\b", re.I)
+                     r"couldn'?t find|can'?t find|cannot find|unable to|no record|not aware|don'?t agree|won'?t guess)\b", re.I)
 NOT_WIRED = "live web research is not wired in yet"
 
 

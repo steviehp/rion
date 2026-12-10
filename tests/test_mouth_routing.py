@@ -8,9 +8,10 @@ from src import mouth
 RAG = ["tell me about porsche", "tell me about lego", "Explain photosynthesis", "please describe the eiffel tower",
        "what about tesla", "hey who founded ikea", "thanks, tell me about bmw", "ok thanks, when was lego founded",
        "i wonder when lego was founded", "could you summarize the history of nintendo",
-       "how are tariffs affecting nvidia?"]
+       "how are tariffs affecting nvidia?", "great, now tell me about lego", "ok so explain transformers"]
 SMALLTALK = ["hi", "hey rion", "thanks so much", "ok cool", "good morning rion", "thank you!", "lol", "nice one",
-             "yes please", "bye", "Hi, how are you?", "hey whats up", "how is it going?", "Thanks, that was helpful!"]
+             "yes please", "bye", "Hi, how are you?", "hey whats up", "how is it going?", "Thanks, that was helpful!",
+             "got it, makes sense", "perfect, thanks!", "that helps"]
 
 
 class Routing(unittest.TestCase):
