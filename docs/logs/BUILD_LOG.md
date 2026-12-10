@@ -14,6 +14,12 @@ Training and research results still go in [`TRAINING_LOG.md`](TRAINING_LOG.md). 
 
 <!-- entries below; newest first; keep the "## vX.Y.Z (YYYY-MM-DD): title" heading format (the web app parses it) -->
 
+## v0.13.1 (2026-12-10): Scorecard, look-it-up test cases, pre-commit hook
+- `scripts/scorecard.py`: one command that runs the unit tests, the UI type check and a routing check (would Rion look it up?) over `tests/cases/scorecard.jsonl`. With `--live` it also asks the running web app every case and grades the answers (correct / looked it up / refused / invented). Each run is saved to `results/scorecard/` and added to `history.tsv`, and the printout compares against the previous run.
+- `tests/cases/scorecard.jsonl`: 40 cases: 12 answerable from the vault, 12 real facts not in the vault, 4 that change over time, 5 made-up or unknowable, 3 explicit "search the web", 2 smalltalk, 2 arithmetic.
+- Pre-commit hook (`scripts/git-hooks/pre-commit`, enabled with `git config core.hooksPath scripts/git-hooks`): runs the unit tests, plus the UI type check when UI files are staged.
+- `data/traces/` (your questions) and `autoresearch/*.out` are now git-ignored.
+
 ## v0.13.0 (2026-12-10): PDF import and offline dictation
 - Documents → Import now takes PDFs (up to 20 MB, 500 pages). The server pulls out the text layer with pypdf (`src/pdf_import.py`, `POST /api/import/pdf`), joins lines that the PDF's layout split, and gives multi-page files a `## Page N` heading per page. Scanned PDFs with no text layer get a clear error (there's no OCR).
 - Offline dictation: a mic button in the chat box records, and `src/speech.py` (`POST /api/transcribe`) turns it into punctuated text on the CPU. It uses sherpa-onnx with Moonshine tiny int8 (MIT, 120 MB in `models/asr/moonshine-tiny/`, git-ignored). Clips can be up to 2 minutes, split into ~25 s pieces at the quietest point. The button only shows when the model is installed (`GET /api/speech`). The audio never leaves the machine.

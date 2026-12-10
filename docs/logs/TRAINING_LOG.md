@@ -2740,3 +2740,33 @@ out of room before the second company. Retrieving more chunks doesn't help: k st
 - Ops note: plain `CUDA_VISIBLE_DEVICES=0` selects the PRO 2000 (CUDA orders devices fastest-first). Three
   early part B launches tried to load there next to healing and failed out-of-memory before allocating; healing
   was unaffected (checked). The script now forces `CUDA_DEVICE_ORDER=PCI_BUS_ID`.
+
+## Cycle 101: does Rion look things up when it has no clue? (baseline, 2026-12-10)
+The intended behaviour: when the vault can't answer, look it up instead of guessing. New scorecard
+(`scripts/scorecard.py`, 40 cases in `tests/cases/scorecard.jsonl`), routing part only (no model).
+
+| kind | cases | right look-up decision today |
+|---|---|---|
+| vault (should NOT look up) | 12 | 12/12 |
+| real facts not in the vault | 12 | **0/12** |
+| changes over time ("today", "right now", "most recent") | 4 | **0/4** |
+| made-up / unknowable | 5 | **0/5** |
+| explicit "search the web" / "look up" | 3 | 3/3 |
+| smalltalk, arithmetic | 4 | 4/4 |
+| **total** | 40 | **47.5%** |
+
+- Why: the look-up step was never built. The router (`src/mouth.py`) only sends a question to the `web` route on
+  keywords ("look up", "search the web", "latest", "current"), and the web route just says "(live web research
+  is not wired in yet.)". Every other unanswerable question goes to the vault, gets the nearest notes (Cycle 86
+  fallback) and the 500M either refuses or invents.
+- **The retrieval score can't be the "no clue" signal.** Top cosine (min-score 0.30): vault questions 0.51–0.80, but
+  questions about companies NOT in the vault still score 0.38–0.53 because "who founded X" matches every
+  "who founded" note (Rolex → SpaceX 0.526 beats Anthropic → Anthropic 0.514). No threshold separates them.
+- **A coverage check does:** take the question's names (capitalised words minus question words) and ask whether the
+  top-3 retrieved chunks mention them all. That splits the 33 non-control cases perfectly: 12/12 vault covered,
+  0/21 lookup + unknowable covered (except two "live" ones, Nvidia stock and Tokyo weather, which need a time-word
+  rule since the vault never has live data). The stop-word list was written while looking at these cases, so
+  check it on fresh questions before trusting it.
+- Next: (1) add the coverage check + time words ("today", "right now", "newest", "most recent") to the router as a
+  `lookup` decision; (2) give the web route a real search backend (needs a choice: an MCP search server or a
+  local Wikipedia dump); (3) run `scorecard.py --live` before and after.
