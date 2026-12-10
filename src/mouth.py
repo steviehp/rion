@@ -42,7 +42,8 @@ _QUESTION_RE = re.compile(
 # Requests phrased as commands are questions too ("tell me about lego", "explain transformers"):
 # before this they fell through to open chat, so nothing was retrieved or looked up.
 _REQUEST_RE = re.compile(
-    r"^\s*(?:(?:please|pls|can you|could you|would you)\s+)?"
+    r"^\s*(?:(?:great|ok|okay|cool|nice|alright|right|so|and|now|also|next|then|thanks|perfect)[\s,!.]+)*"
+    r"(?:(?:please|pls|can you|could you|would you)\s+)?"
     r"(tell me|explain|describe|define|summari[sz]e|give me|show me|teach me|walk me through|"
     r"what about|how about|i (?:want|need|would like|'d like) to (?:know|learn)|i wonder|"
     r"(?:any )?(?:info|information|details|facts) (?:on|about)|look into)\b", re.I)
@@ -52,6 +53,11 @@ _CHAT_Q = re.compile(
     r"^\s*(?:and\s+)?(?:how are (?:you|u|things)|how(?:'s| is) it going|how have you been|how do you do|"
     r"what(?:'s| is) up|wh?at'?s good|how(?:'s| is) your day|you (?:good|ok|okay|alright)|are you (?:ok|okay|good|there)|"
     r"how are you doing|how you doing|hru)\b[\s?!.]*$", re.I)
+
+# Thanks/acknowledgements with a few more words ("thanks, that was helpful!", "got it, makes sense").
+_ACK = re.compile(r"^\s*(?:that(?:'s| was| is)? (?:helpful|great|perfect|awesome|useful|it|enough|all)|that helps|"
+                  r"got it|makes sense|sounds good|perfect|awesome|great|amazing|nice|all good|no worries|you rock|"
+                  r"good (?:job|answer|stuff)|well done|i see|understood|appreciate it)\b[\s!.,]*(?:thanks?|thank you)?[\s!.]*$", re.I)
 
 # Words that may follow a greeting without making it more than a greeting ("hey rion", "thanks man").
 _GREET_TAIL = {"", "rion", "there", "man", "dude", "bro", "buddy", "friend", "again", "so much", "a lot",
@@ -177,8 +183,9 @@ def parse(raw, vocab=None, compare_gate=False):
     #    used to count (short + starts with a greeting); now the greeting is stripped and the rest is routed.
     lead = next((g for g in sorted(_GREET, key=len, reverse=True)
                  if re.match(r"\b" + re.escape(g) + r"\b", bare)), None)
-    if bare in _GREET or _CHAT_Q.match(bare) or (lead is not None and (bare[len(lead):].strip(" ,.!?") in _GREET_TAIL
-                                                                      or _CHAT_Q.match(bare[len(lead):].strip(" ,.!?")))):
+    tail = bare[len(lead):].strip(" ,.!?") if lead is not None else None
+    if bare in _GREET or _CHAT_Q.match(bare) or _ACK.match(bare) or (
+            tail is not None and (tail in _GREET_TAIL or _CHAT_Q.match(tail) or _ACK.match(tail))):
         return {**base, "intent": "smalltalk", "route": "smalltalk"}
     if lead is not None:                 # "thanks, tell me about bmw" -> route "tell me about bmw"
         rest = bare[len(lead):].strip(" ,.!?")

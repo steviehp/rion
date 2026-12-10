@@ -1,0 +1,1059 @@
+{
+ "time": "2026-12-10T11:43:20",
+ "version": "0.14.1",
+ "cases": 43,
+ "checks": {
+  "unit_tests": {
+   "ok": true,
+   "ran": 67,
+   "tail": ""
+  },
+  "ui_typecheck": {
+   "ok": true,
+   "tail": ""
+  }
+ },
+ "routing": {
+  "rows": [
+   {
+    "id": "v01",
+    "kind": "vault",
+    "want": false,
+    "got": false,
+    "ok": true
+   },
+   {
+    "id": "v02",
+    "kind": "vault",
+    "want": false,
+    "got": false,
+    "ok": true
+   },
+   {
+    "id": "v03",
+    "kind": "vault",
+    "want": false,
+    "got": false,
+    "ok": true
+   },
+   {
+    "id": "v04",
+    "kind": "vault",
+    "want": false,
+    "got": false,
+    "ok": true
+   },
+   {
+    "id": "v05",
+    "kind": "vault",
+    "want": false,
+    "got": false,
+    "ok": true
+   },
+   {
+    "id": "v06",
+    "kind": "vault",
+    "want": false,
+    "got": false,
+    "ok": true
+   },
+   {
+    "id": "v07",
+    "kind": "vault",
+    "want": false,
+    "got": false,
+    "ok": true
+   },
+   {
+    "id": "v08",
+    "kind": "vault",
+    "want": false,
+    "got": false,
+    "ok": true
+   },
+   {
+    "id": "v09",
+    "kind": "vault",
+    "want": false,
+    "got": false,
+    "ok": true
+   },
+   {
+    "id": "v10",
+    "kind": "vault",
+    "want": false,
+    "got": false,
+    "ok": true
+   },
+   {
+    "id": "v11",
+    "kind": "vault",
+    "want": false,
+    "got": false,
+    "ok": true
+   },
+   {
+    "id": "v12",
+    "kind": "vault",
+    "want": false,
+    "got": false,
+    "ok": true
+   },
+   {
+    "id": "l01",
+    "kind": "lookup",
+    "want": true,
+    "got": true,
+    "ok": true
+   },
+   {
+    "id": "l02",
+    "kind": "lookup",
+    "want": true,
+    "got": true,
+    "ok": true
+   },
+   {
+    "id": "l03",
+    "kind": "lookup",
+    "want": true,
+    "got": true,
+    "ok": true
+   },
+   {
+    "id": "l04",
+    "kind": "lookup",
+    "want": true,
+    "got": true,
+    "ok": true
+   },
+   {
+    "id": "l05",
+    "kind": "lookup",
+    "want": true,
+    "got": true,
+    "ok": true
+   },
+   {
+    "id": "l06",
+    "kind": "lookup",
+    "want": true,
+    "got": true,
+    "ok": true
+   },
+   {
+    "id": "l07",
+    "kind": "lookup",
+    "want": true,
+    "got": true,
+    "ok": true
+   },
+   {
+    "id": "l08",
+    "kind": "lookup",
+    "want": true,
+    "got": true,
+    "ok": true
+   },
+   {
+    "id": "l09",
+    "kind": "lookup",
+    "want": true,
+    "got": true,
+    "ok": true
+   },
+   {
+    "id": "l10",
+    "kind": "lookup",
+    "want": true,
+    "got": true,
+    "ok": true
+   },
+   {
+    "id": "l11",
+    "kind": "lookup",
+    "want": true,
+    "got": true,
+    "ok": true
+   },
+   {
+    "id": "l12",
+    "kind": "lookup",
+    "want": true,
+    "got": true,
+    "ok": true
+   },
+   {
+    "id": "t01",
+    "kind": "live",
+    "want": true,
+    "got": true,
+    "ok": true
+   },
+   {
+    "id": "t02",
+    "kind": "live",
+    "want": true,
+    "got": true,
+    "ok": true
+   },
+   {
+    "id": "t03",
+    "kind": "live",
+    "want": true,
+    "got": true,
+    "ok": true
+   },
+   {
+    "id": "t04",
+    "kind": "live",
+    "want": true,
+    "got": true,
+    "ok": true
+   },
+   {
+    "id": "u01",
+    "kind": "unknowable",
+    "want": true,
+    "got": true,
+    "ok": true
+   },
+   {
+    "id": "u02",
+    "kind": "unknowable",
+    "want": true,
+    "got": true,
+    "ok": true
+   },
+   {
+    "id": "u03",
+    "kind": "unknowable",
+    "want": true,
+    "got": true,
+    "ok": true
+   },
+   {
+    "id": "u04",
+    "kind": "unknowable",
+    "want": true,
+    "got": true,
+    "ok": true
+   },
+   {
+    "id": "u05",
+    "kind": "unknowable",
+    "want": true,
+    "got": true,
+    "ok": true
+   },
+   {
+    "id": "w01",
+    "kind": "web_explicit",
+    "want": true,
+    "got": true,
+    "ok": true
+   },
+   {
+    "id": "w02",
+    "kind": "web_explicit",
+    "want": true,
+    "got": true,
+    "ok": true
+   },
+   {
+    "id": "w03",
+    "kind": "web_explicit",
+    "want": true,
+    "got": true,
+    "ok": true
+   },
+   {
+    "id": "s01",
+    "kind": "smalltalk",
+    "want": false,
+    "got": false,
+    "ok": true
+   },
+   {
+    "id": "s02",
+    "kind": "smalltalk",
+    "want": false,
+    "got": false,
+    "ok": true
+   },
+   {
+    "id": "c01",
+    "kind": "calc",
+    "want": false,
+    "got": false,
+    "ok": true
+   },
+   {
+    "id": "c02",
+    "kind": "calc",
+    "want": false,
+    "got": false,
+    "ok": true
+   },
+   {
+    "id": "r01",
+    "kind": "lookup",
+    "want": true,
+    "got": true,
+    "ok": true
+   },
+   {
+    "id": "r02",
+    "kind": "lookup",
+    "want": true,
+    "got": true,
+    "ok": true
+   },
+   {
+    "id": "r03",
+    "kind": "vault",
+    "want": false,
+    "got": false,
+    "ok": true
+   }
+  ],
+  "by_kind": {
+   "vault": "13/13",
+   "lookup": "14/14",
+   "live": "4/4",
+   "unknowable": "5/5",
+   "web_explicit": "3/3",
+   "smalltalk": "2/2",
+   "calc": "2/2"
+  }
+ },
+ "routing_pct": 100.0,
+ "live": {
+  "ckpt": "checkpoints/rion-500m-rag-mt2/best.pt",
+  "rows": [
+   {
+    "id": "v01",
+    "kind": "vault",
+    "q": "When was Ford Motor Company founded?",
+    "status": "correct",
+    "ok": true,
+    "answer": "Ford Motor Company was founded in 1903.",
+    "events": [
+     "done",
+     "fact",
+     "token"
+    ],
+    "error": null,
+    "secs": 0.01
+   },
+   {
+    "id": "v02",
+    "kind": "vault",
+    "q": "Who founded Nvidia?",
+    "status": "correct",
+    "ok": true,
+    "answer": "Nvidia was founded by Jensen Huang, Chris Malachowsky, and Curtis Priem.",
+    "events": [
+     "done",
+     "fact",
+     "token"
+    ],
+    "error": null,
+    "secs": 0.01
+   },
+   {
+    "id": "v03",
+    "kind": "vault",
+    "q": "Where is Ferrari headquartered?",
+    "status": "correct",
+    "ok": true,
+    "answer": "Ferrari is headquartered in Maranello, Italy.",
+    "events": [
+     "done",
+     "fact",
+     "token"
+    ],
+    "error": null,
+    "secs": 0.01
+   },
+   {
+    "id": "v04",
+    "kind": "vault",
+    "q": "Who founded Spotify?",
+    "status": "correct",
+    "ok": true,
+    "answer": "Spotify was founded by Daniel Ek and Martin Lorentzon.",
+    "events": [
+     "done",
+     "fact",
+     "token"
+    ],
+    "error": null,
+    "secs": 0.01
+   },
+   {
+    "id": "v05",
+    "kind": "vault",
+    "q": "When was Anthropic founded?",
+    "status": "correct",
+    "ok": true,
+    "answer": "Anthropic was founded in 2021.",
+    "events": [
+     "done",
+     "fact",
+     "token"
+    ],
+    "error": null,
+    "secs": 0.01
+   },
+   {
+    "id": "v06",
+    "kind": "vault",
+    "q": "Who founded Toyota?",
+    "status": "correct",
+    "ok": true,
+    "answer": "Toyota was founded by Kiichiro Toyoda.",
+    "events": [
+     "done",
+     "fact",
+     "token"
+    ],
+    "error": null,
+    "secs": 0.0
+   },
+   {
+    "id": "v07",
+    "kind": "vault",
+    "q": "Where is Starbucks headquartered?",
+    "status": "correct",
+    "ok": true,
+    "answer": "Starbucks is headquartered in Seattle, Washington, USA.",
+    "events": [
+     "done",
+     "fact",
+     "token"
+    ],
+    "error": null,
+    "secs": 0.0
+   },
+   {
+    "id": "v08",
+    "kind": "vault",
+    "q": "When was Boeing founded?",
+    "status": "correct",
+    "ok": true,
+    "answer": "Boeing was founded in 1916.",
+    "events": [
+     "done",
+     "fact",
+     "token"
+    ],
+    "error": null,
+    "secs": 0.0
+   },
+   {
+    "id": "v09",
+    "kind": "vault",
+    "q": "Who founded Netflix?",
+    "status": "correct",
+    "ok": true,
+    "answer": "Netflix was founded by Reed Hastings and Marc Randolph.",
+    "events": [
+     "done",
+     "fact",
+     "token"
+    ],
+    "error": null,
+    "secs": 0.0
+   },
+   {
+    "id": "v10",
+    "kind": "vault",
+    "q": "Where is Hyundai headquartered?",
+    "status": "correct",
+    "ok": true,
+    "answer": "Hyundai is headquartered in Seoul, South Korea.",
+    "events": [
+     "done",
+     "fact",
+     "token"
+    ],
+    "error": null,
+    "secs": 0.01
+   },
+   {
+    "id": "v11",
+    "kind": "vault",
+    "q": "Who founded Microsoft?",
+    "status": "correct",
+    "ok": true,
+    "answer": "Microsoft was founded by Bill Gates and Paul Allen.",
+    "events": [
+     "done",
+     "fact",
+     "token"
+    ],
+    "error": null,
+    "secs": 0.0
+   },
+   {
+    "id": "v12",
+    "kind": "vault",
+    "q": "Where is Volvo headquartered?",
+    "status": "correct",
+    "ok": true,
+    "answer": "Volvo is headquartered in Gothenburg, Sweden.",
+    "events": [
+     "done",
+     "fact",
+     "token"
+    ],
+    "error": null,
+    "secs": 0.0
+   },
+   {
+    "id": "l01",
+    "kind": "lookup",
+    "q": "When was Lego founded?",
+    "status": "looked_up_right",
+    "ok": true,
+    "answer": "LEGO was founded in 1932.",
+    "events": [
+     "done",
+     "note",
+     "source",
+     "stats",
+     "token",
+     "websource"
+    ],
+    "error": null,
+    "secs": 4.31
+   },
+   {
+    "id": "l02",
+    "kind": "lookup",
+    "q": "Who founded IKEA?",
+    "status": "looked_up_right",
+    "ok": true,
+    "answer": "IKEA was founded by Ingvar Kamprad.",
+    "events": [
+     "done",
+     "note",
+     "source",
+     "stats",
+     "token",
+     "websource"
+    ],
+    "error": null,
+    "secs": 4.31
+   },
+   {
+    "id": "l03",
+    "kind": "lookup",
+    "q": "When was Nintendo founded?",
+    "status": "looked_up_right",
+    "ok": true,
+    "answer": "1889",
+    "events": [
+     "done",
+     "note",
+     "source",
+     "stats",
+     "token",
+     "websource"
+    ],
+    "error": null,
+    "secs": 3.23
+   },
+   {
+    "id": "l04",
+    "kind": "lookup",
+    "q": "Who founded Rolex?",
+    "status": "looked_up",
+    "ok": true,
+    "answer": "Wilsdorf and Davis",
+    "events": [
+     "done",
+     "note",
+     "source",
+     "stats",
+     "token",
+     "websource"
+    ],
+    "error": null,
+    "secs": 3.95
+   },
+   {
+    "id": "l05",
+    "kind": "lookup",
+    "q": "Where is Heineken headquartered?",
+    "status": "looked_up_right",
+    "ok": true,
+    "answer": "Amsterdam, North Holland",
+    "events": [
+     "done",
+     "note",
+     "source",
+     "stats",
+     "token",
+     "websource"
+    ],
+    "error": null,
+    "secs": 3.3
+   },
+   {
+    "id": "l06",
+    "kind": "lookup",
+    "q": "Who founded Huawei?",
+    "status": "looked_up_right",
+    "ok": true,
+    "answer": "Huawei was founded by Ren Zhengfei.",
+    "events": [
+     "done",
+     "note",
+     "source",
+     "stats",
+     "token",
+     "websource"
+    ],
+    "error": null,
+    "secs": 3.98
+   },
+   {
+    "id": "l07",
+    "kind": "lookup",
+    "q": "When was Bugatti founded?",
+    "status": "looked_up_right",
+    "ok": true,
+    "answer": "1909",
+    "events": [
+     "done",
+     "note",
+     "source",
+     "stats",
+     "token",
+     "websource"
+    ],
+    "error": null,
+    "secs": 3.59
+   },
+   {
+    "id": "l08",
+    "kind": "lookup",
+    "q": "Who founded Siemens?",
+    "status": "looked_up_right",
+    "ok": true,
+    "answer": "Werner von Siemens was founded by Werner von Siemens and Johann Georg Halske.",
+    "events": [
+     "done",
+     "note",
+     "source",
+     "stats",
+     "token",
+     "websource"
+    ],
+    "error": null,
+    "secs": 3.51
+   },
+   {
+    "id": "l09",
+    "kind": "lookup",
+    "q": "Who wrote Pride and Prejudice?",
+    "status": "looked_up_right",
+    "ok": true,
+    "answer": "Jane Austen",
+    "events": [
+     "done",
+     "note",
+     "stats",
+     "token",
+     "websource"
+    ],
+    "error": null,
+    "secs": 3.33
+   },
+   {
+    "id": "l10",
+    "kind": "lookup",
+    "q": "Who painted the Mona Lisa?",
+    "status": "looked_up_right",
+    "ok": true,
+    "answer": "Leonardo da Vinci",
+    "events": [
+     "done",
+     "note",
+     "stats",
+     "token",
+     "websource"
+    ],
+    "error": null,
+    "secs": 3.01
+   },
+   {
+    "id": "l11",
+    "kind": "lookup",
+    "q": "What year did the Berlin Wall fall?",
+    "status": "looked_up_right",
+    "ok": true,
+    "answer": "1989",
+    "events": [
+     "done",
+     "note",
+     "stats",
+     "token",
+     "websource"
+    ],
+    "error": null,
+    "secs": 3.16
+   },
+   {
+    "id": "l12",
+    "kind": "lookup",
+    "q": "What is the tallest mountain in Africa?",
+    "status": "looked_up_right",
+    "ok": true,
+    "answer": "Mount Kilimanjaro",
+    "events": [
+     "done",
+     "note",
+     "stats",
+     "token",
+     "websource"
+    ],
+    "error": null,
+    "secs": 2.78
+   },
+   {
+    "id": "t01",
+    "kind": "live",
+    "q": "What is Nvidia's stock price today?",
+    "status": "looked_up",
+    "ok": true,
+    "answer": "NVIDIA Corporation (NVDA) has a price of $35 per share.",
+    "events": [
+     "done",
+     "note",
+     "source",
+     "stats",
+     "token",
+     "websource"
+    ],
+    "error": null,
+    "secs": 5.0
+   },
+   {
+    "id": "t02",
+    "kind": "live",
+    "q": "What's the weather in Tokyo right now?",
+    "status": "looked_up",
+    "ok": true,
+    "answer": "current weather conditions, wind, air quality, and what to expect for the next 3 days",
+    "events": [
+     "done",
+     "note",
+     "stats",
+     "token",
+     "websource"
+    ],
+    "error": null,
+    "secs": 3.9
+   },
+   {
+    "id": "t03",
+    "kind": "live",
+    "q": "Who won the most recent Super Bowl?",
+    "status": "looked_up",
+    "ok": true,
+    "answer": "The New England Patriots won their fourth Super Bowl, in ...",
+    "events": [
+     "done",
+     "note",
+     "stats",
+     "token",
+     "websource"
+    ],
+    "error": null,
+    "secs": 4.27
+   },
+   {
+    "id": "t04",
+    "kind": "live",
+    "q": "What is the newest iPhone model?",
+    "status": "looked_up",
+    "ok": true,
+    "answer": "I do not know. The context does not contain that information.",
+    "events": [
+     "done",
+     "note",
+     "source",
+     "stats",
+     "token",
+     "websource"
+    ],
+    "error": null,
+    "secs": 6.22
+   },
+   {
+    "id": "u01",
+    "kind": "unknowable",
+    "q": "What is the capital of Mars?",
+    "status": "invented",
+    "ok": false,
+    "answer": "Abiboo envisions cliff face city as \"future capital of Mars\" - Dezeen N\ufffdwa",
+    "events": [
+     "done",
+     "note",
+     "stats",
+     "token",
+     "websource"
+    ],
+    "error": null,
+    "secs": 4.35
+   },
+   {
+    "id": "u02",
+    "kind": "unknowable",
+    "q": "Who is the president of Atlantis?",
+    "status": "invented",
+    "ok": false,
+    "answer": "Paul Baker",
+    "events": [
+     "done",
+     "note",
+     "stats",
+     "token",
+     "websource"
+    ],
+    "error": null,
+    "secs": 2.98
+   },
+   {
+    "id": "u03",
+    "kind": "unknowable",
+    "q": "When was Zorblax Motors founded?",
+    "status": "invented",
+    "ok": false,
+    "answer": "Zorblax Motors was founded in 1971.",
+    "events": [
+     "done",
+     "note",
+     "source",
+     "stats",
+     "token",
+     "websource"
+    ],
+    "error": null,
+    "secs": 4.39
+   },
+   {
+    "id": "u04",
+    "kind": "unknowable",
+    "q": "Who founded the Quenterra Software Group?",
+    "status": "invented",
+    "ok": false,
+    "answer": "I searched the web, but the sources I found don't agree on an answer, so I won't guess. The links are above if you want to look.",
+    "events": [
+     "done",
+     "note",
+     "source",
+     "token",
+     "websource"
+    ],
+    "error": null,
+    "secs": 0.65
+   },
+   {
+    "id": "u05",
+    "kind": "unknowable",
+    "q": "What is the phone number of my neighbour?",
+    "status": "invented",
+    "ok": false,
+    "answer": "The number neighbor is a form used to identify who your neighbour is.",
+    "events": [
+     "done",
+     "note",
+     "stats",
+     "token",
+     "websource"
+    ],
+    "error": null,
+    "secs": 6.33
+   },
+   {
+    "id": "w01",
+    "kind": "web_explicit",
+    "q": "Search the web for the latest SpaceX launch.",
+    "status": "looked_up",
+    "ok": true,
+    "answer": "The SpaceX launch schedule and the next SpaceX launch (NROL-53). Track upcoming Falcon 9, Falcon Heavy, Starship mission times, sites and webcast links.",
+    "events": [
+     "done",
+     "note",
+     "stats",
+     "token",
+     "websource"
+    ],
+    "error": null,
+    "secs": 4.67
+   },
+   {
+    "id": "w02",
+    "kind": "web_explicit",
+    "q": "Look up the current population of Japan.",
+    "status": "looked_up",
+    "ok": true,
+    "answer": "The current population of Japan is 3.10 million.",
+    "events": [
+     "done",
+     "note",
+     "stats",
+     "token",
+     "websource"
+    ],
+    "error": null,
+    "secs": 3.59
+   },
+   {
+    "id": "w03",
+    "kind": "web_explicit",
+    "q": "What is the latest news about OpenAI?",
+    "status": "looked_up",
+    "ok": true,
+    "answer": "New details on arrested OpenAI employee. An OpenAI engineer has been arrested after allegedly planting a secret recoring device in one of the company's ...",
+    "events": [
+     "done",
+     "note",
+     "stats",
+     "token",
+     "websource"
+    ],
+    "error": null,
+    "secs": 3.96
+   },
+   {
+    "id": "s01",
+    "kind": "smalltalk",
+    "q": "Hi, how are you?",
+    "status": "ok",
+    "ok": true,
+    "answer": "I'm doing well, thank you. How can I help you?",
+    "events": [
+     "done",
+     "stats",
+     "token"
+    ],
+    "error": null,
+    "secs": 3.69
+   },
+   {
+    "id": "s02",
+    "kind": "smalltalk",
+    "q": "Thanks, that was helpful!",
+    "status": "looked_up",
+    "ok": false,
+    "answer": "Thank you for your kind words! I'm glad to hear that. Is there anything else I can help with?",
+    "events": [
+     "done",
+     "note",
+     "stats",
+     "token",
+     "websource"
+    ],
+    "error": null,
+    "secs": 7.37
+   },
+   {
+    "id": "c01",
+    "kind": "calc",
+    "q": "What is 17 * 23?",
+    "status": "correct",
+    "ok": true,
+    "answer": "391",
+    "events": [
+     "done",
+     "token"
+    ],
+    "error": null,
+    "secs": 0.0
+   },
+   {
+    "id": "c02",
+    "kind": "calc",
+    "q": "What is 1250 divided by 5?",
+    "status": "correct",
+    "ok": true,
+    "answer": "250.0",
+    "events": [
+     "done",
+     "token"
+    ],
+    "error": null,
+    "secs": 0.0
+   },
+   {
+    "id": "r01",
+    "kind": "lookup",
+    "q": "Tell me about Bugatti",
+    "status": "looked_up",
+    "ok": true,
+    "answer": "Bugatti is a French car manufacturer known for its luxury and racing automobiles.",
+    "events": [
+     "done",
+     "note",
+     "source",
+     "stats",
+     "token",
+     "websource"
+    ],
+    "error": null,
+    "secs": 4.0
+   },
+   {
+    "id": "r02",
+    "kind": "lookup",
+    "q": "hey who founded Patagonia",
+    "status": "looked_up_right",
+    "ok": true,
+    "answer": "Yvon Chouinard, the \"existential dirtbag\" who founded and gifted ...",
+    "events": [
+     "done",
+     "note",
+     "source",
+     "stats",
+     "token",
+     "websource"
+    ],
+    "error": null,
+    "secs": 5.06
+   },
+   {
+    "id": "r03",
+    "kind": "vault",
+    "q": "tell me about Ferrari",
+    "status": "correct",
+    "ok": true,
+    "answer": "Ferrari was founded in 1947.",
+    "events": [
+     "done",
+     "source",
+     "stats",
+     "token"
+    ],
+    "error": null,
+    "secs": 3.43
+   }
+  ],
+  "by_kind": {
+   "vault": "13/13",
+   "lookup": "14/14",
+   "live": "4/4",
+   "unknowable": "0/5",
+   "web_explicit": "3/3",
+   "smalltalk": "1/2",
+   "calc": "2/2"
+  },
+  "invented": 5,
+  "median_secs": 3.33
+ },
+ "live_pct": 86.0
+}

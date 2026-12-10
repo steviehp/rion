@@ -2793,3 +2793,37 @@ queries a local SearXNG.
   guess". CPU check with the 500M: Mars → declined ✓, "hey who founded Patagonia" → Yvon Chouinard ✓,
   "Tell me about Bugatti" → "bugatti.com" ✗ (copied the site name from the context heading) → removed site names
   → "Bugatti is a French car manufacturer known for its luxury and racing automobiles." ✓
+
+## Cycle 99 recheck: 4 layers with the middle looped, 3 seeds × 600 s (2026-12-10)
+`autoresearch/queue_c99_recheck.json` on the T2000, flags `--canon --gated-attn`, harness noise band = 2σ of the baselines.
+
+| seed | baseline (6 layers, 22.94M) | 4 layers, loop 2 (19.39M) | Δ |
+|---|---|---|---|
+| 0 | 1.9632 | 1.9363 | −0.0269 |
+| 1 | 1.9479 | 1.9481 | +0.0002 |
+| 2 | 1.9551 | 1.9467 | −0.0084 |
+| **mean** | **1.9554** | **1.9437** | **−0.0117** (band ±0.0153) |
+
+- Harness verdict: **tie** (inside the noise band), but it holds: never worse on any seed, better on two, with
+  **15% fewer parameters** (19.39M vs 22.94M) and the same compute per token. Throughput −2% (6,846 vs ~6,900 tok/s);
+  peak memory 1.81 vs 1.85 GB.
+- So the Cycle 99 tie was real, not a lucky seed: looping the middle blocks buys back the quality of the two layers
+  it removes. It matters where memory is the limit (the 4B on the T2000).
+- Not grafted into the 500M or 4B: this is a 20M proxy at 10 minutes. Next step, if wanted: the same comparison at a
+  bigger proxy (~100M) or a longer budget, before touching a real model.
+
+## Cycle 102b: live scorecard on the running app (500M mt2, 2026-12-10)
+`scripts/scorecard.py --live`, 43 cases through rion_web on the T2000.
+
+| run | pass | invented | median |
+|---|---|---|---|
+| v0.14.1 | 86.0% | 5 | 3.3 s |
+| v0.14.2 (web coverage check + acknowledgement routing + grading fix) | **95.3%** | 2 | 2.8 s |
+
+- Vault 13/13, lookup 14/14, live 4/4, explicit web 3/3, smalltalk 2/2, calc 2/2, unknowable 3/5.
+- The two left are fiction the web agrees about ("capital of Mars" → a DC Comics wiki's Ma'aleca'andra;
+  "president of Atlantis" → "Paul Baker", support 1.00). Cross-checking can't tell "many sites describe a fictional
+  thing" from a fact. That's model judgement: a job for the 4B fine-tune, not more rules.
+- The scorecard is lenient on lookup/live: "looked it up" passes even when the answer is wrong. Seen this run:
+  "population of Japan is 3.10 million", "NVDA $35 per share", "most recent Super Bowl → Patriots". Next scorecard
+  change: check expected answers for the live cases too (fetch the truth at run time, or date-stamp the expectation).
