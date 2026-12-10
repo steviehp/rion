@@ -2787,3 +2787,9 @@ queries a local SearXNG.
   Wikipedia now tops that query. The made-up-question risk moved from "the model invents" to "the web invents";
   `scorecard.py --live` measures it.
 - Still to do: live scorecard on the GPU once the T2000 is free; the router's "tell me about X" → smalltalk bug.
+- **Follow-up (v0.14.1):** cross-checking instead of blocking sites. Support = share of a snippet's years/names
+  that another domain confirms. Real queries: Lego 1.00, IKEA 1.00, Super Bowl 0.89, capital of Mars 0.33–0.40
+  (fan wikis and novels each name a different capital). Rule: best support < 0.5 → "sources don't agree, won't
+  guess". CPU check with the 500M: Mars → declined ✓, "hey who founded Patagonia" → Yvon Chouinard ✓,
+  "Tell me about Bugatti" → "bugatti.com" ✗ (copied the site name from the context heading) → removed site names
+  → "Bugatti is a French car manufacturer known for its luxury and racing automobiles." ✓

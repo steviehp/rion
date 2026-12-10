@@ -61,12 +61,43 @@ class Client(unittest.TestCase):
         self.assertEqual(res[1]["content"], "Founded in 1932 by Ole Kirk Christiansen.")
         self.assertEqual(res[0]["title"], "Lego - Wikipedia")
 
-    def test_domain_filters_match_whole_domains(self):
-        self.assertTrue(ws._on("https://old.reddit.com/r/x", ws.SKIP_DOMAINS))
-        self.assertTrue(ws._on("https://x.com/someone", ws.SKIP_DOMAINS))
-        self.assertFalse(ws._on("https://www.netflix.com/about", ws.SKIP_DOMAINS))
-        self.assertFalse(ws._on("https://www.dropbox.com", ws.SKIP_DOMAINS))
+    def test_domain_match_is_whole_domain(self):
+        self.assertTrue(ws._on("https://x.com/someone", ("x.com",)))
+        self.assertFalse(ws._on("https://www.netflix.com/about", ("x.com",)))
         self.assertTrue(ws._on("https://www.nasa.gov/mars", ws.PREFER_DOMAINS))
+        self.assertFalse(ws._on("https://old.reddit.com/r/x", ws.SKIP_DOMAINS))   # forums go through the cross-check
+
+
+def _r(url, content, title="t"):
+    return {"title": title, "url": url, "content": content}
+
+
+class CrossCheck(unittest.TestCase):
+    def test_lone_claim_is_dropped_when_others_agree(self):
+        res = [_r("https://www.reddit.com/r/x", "Lego was founded in 1950 by Bob Builder."),
+               _r("https://www.lego.com/a", "Founded in 1932 by Ole Kirk Christiansen."),
+               _r("https://en.wikipedia.org/wiki/Lego", "In 1932 Ole Kirk Christiansen founded the company."),
+               _r("https://www.britannica.com/x", "Ole Kirk Christiansen started it in 1932.")]
+        out = ws.cross_check(res, "when was lego founded")
+        self.assertNotIn("https://www.reddit.com/r/x", [r["url"] for r in out])
+        self.assertGreaterEqual(ws.agreement(out), ws.MIN_AGREEMENT)
+
+    def test_reddit_kept_when_backed_up(self):
+        res = [_r("https://www.reddit.com/r/x", "It was 1932, Ole Kirk Christiansen."),
+               _r("https://www.lego.com/a", "Founded in 1932 by Ole Kirk Christiansen."),
+               _r("https://en.wikipedia.org/wiki/Lego", "In 1932 Ole Kirk Christiansen founded the company.")]
+        self.assertIn("https://www.reddit.com/r/x", [r["url"] for r in ws.cross_check(res, "when was lego founded")])
+
+    def test_disagreement_scores_low(self):
+        res = [_r("https://www.reddit.com/r/wb", "Arestopolis is the capital city."),
+               _r("https://dc.fandom.com/x", "Ma'aleca'andra is the name of its capital."),
+               _r("https://novel.example/y", "Mangala became the administrative capital.")]
+        out = ws.cross_check(res, "what is the capital of mars")
+        self.assertLess(ws.agreement(out), ws.MIN_AGREEMENT)
+
+    def test_same_site_does_not_vouch_for_itself(self):
+        res = [_r("https://a.example/1", "Zorblax was founded in 1888."), _r("https://a.example/2", "Zorblax: 1888.")]
+        self.assertEqual(ws.agreement(ws.cross_check(res, "when was zorblax founded")), 0.0)
 
     def test_unreachable_raises(self):
         with mock.patch("urllib.request.urlopen", side_effect=OSError("refused")):
@@ -76,7 +107,7 @@ class Client(unittest.TestCase):
     def test_context_shape_and_budget(self):
         res = [{"title": f"T{i}", "url": f"https://www.site{i}.com/a", "content": "word " * 100} for i in range(5)]
         ctx = ws.to_context(res, max_chars=900)
-        self.assertTrue(ctx.startswith("# T0 (site0.com)\n"))
+        self.assertTrue(ctx.startswith("# T0\n"))
         self.assertLessEqual(len(ctx), 900)
 
 

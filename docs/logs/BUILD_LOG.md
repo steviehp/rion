@@ -14,6 +14,14 @@ Training and research results still go in [`TRAINING_LOG.md`](TRAINING_LOG.md). 
 
 <!-- entries below; newest first; keep the "## vX.Y.Z (YYYY-MM-DD): title" heading format (the web app parses it) -->
 
+## v0.14.1 (2026-12-10): Router fixes and cross-checked web answers
+- Router (`src/mouth.py`): requests phrased as commands ("tell me about lego", "explain …", "describe …", "what about …", "I wonder …") now count as questions. Before, anything not already in the vault fell through to open chat and was never looked up.
+- Router: a greeting followed by a real question ("hey who founded ikea", "thanks, tell me about bmw") is routed on the question; only greetings and chit-chat ("hi", "thanks so much", "how are you?") stay smalltalk.
+- Web answers are cross-checked (`web_search.cross_check`): Rion reads ~12 results, pulls the years and names out of each snippet, and counts how many other websites confirm them. Results nobody backs up drop out when the rest agree, so Reddit and forums are allowed again but can't decide an answer alone.
+- If the best result is under half confirmed (`MIN_AGREEMENT` 0.5), Rion says the sources don't agree and won't guess, and shows the links ("capital of Mars": 0.40 → no made-up capital).
+- Web context no longer includes the site name: the 500M answered "Tell me about Bugatti" with "bugatti.com".
+- Tests: 67 (+7: routing phrasings, cross-check). Scorecard: 43 cases (+3 request-style), routing 100%.
+
 ## v0.14.0 (2026-12-10): Vault first, then the web (SearXNG lookup)
 - Rion now looks things up when the vault can't answer. The decision is made before the model speaks (`src/lookup_gate.py`): time-sensitive questions ("today", "latest", "right now"…) always search; other questions search when the retrieved notes don't mention what was asked about ("Who founded IKEA?" retrieves Home Depot → search). Otherwise it answers from the vault as before.
 - Safety net: if a vault answer comes out as "I don't know", Rion searches and answers again (`[web-retry]`; the chat replaces the refusal).

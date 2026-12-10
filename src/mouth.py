@@ -39,6 +39,24 @@ _QUESTION_RE = re.compile(
     r"^\s*(who|what|whats|what's|when|where|which|how|why|whose|is|are|was|were|does|do|did|"
     r"can|could|will|would|should)\b|\?\s*$", re.I)
 
+# Requests phrased as commands are questions too ("tell me about lego", "explain transformers"):
+# before this they fell through to open chat, so nothing was retrieved or looked up.
+_REQUEST_RE = re.compile(
+    r"^\s*(?:(?:please|pls|can you|could you|would you)\s+)?"
+    r"(tell me|explain|describe|define|summari[sz]e|give me|show me|teach me|walk me through|"
+    r"what about|how about|i (?:want|need|would like|'d like) to (?:know|learn)|i wonder|"
+    r"(?:any )?(?:info|information|details|facts) (?:on|about)|look into)\b", re.I)
+
+# Chit-chat questions to Rion itself: smalltalk, not facts to look up.
+_CHAT_Q = re.compile(
+    r"^\s*(?:and\s+)?(?:how are (?:you|u|things)|how(?:'s| is) it going|how have you been|how do you do|"
+    r"what(?:'s| is) up|wh?at'?s good|how(?:'s| is) your day|you (?:good|ok|okay|alright)|are you (?:ok|okay|good|there)|"
+    r"how are you doing|how you doing|hru)\b[\s?!.]*$", re.I)
+
+# Words that may follow a greeting without making it more than a greeting ("hey rion", "thanks man").
+_GREET_TAIL = {"", "rion", "there", "man", "dude", "bro", "buddy", "friend", "again", "so much", "a lot",
+               "lots", "all", "everyone", "you", "to you", "too", "very much", "bye"}
+
 _CREATE_KW = re.compile(r"\b(write|create|make|draft|generate|compose|build|put together)\b", re.I)
 _CODE_KW = re.compile(r"\b(code|function|func|script|program|class|method|algorithm|regex|snippet|app)\b", re.I)
 _DOC_KW = re.compile(r"\b(profile|note|notes|document|doc|article|page|report|summary|essay|post|bio|"
@@ -155,10 +173,22 @@ def parse(raw, vocab=None, compare_gate=False):
     base = {"raw": raw, "clean": clean}
     bare = low.strip(" .!?")
 
-    # 1. greeting / acknowledgement (short + starts with a greeting token)
-    if bare in _GREET or (len(bare.split()) <= 4 and any(re.match(r"\b" + re.escape(g) + r"\b", bare)
-                                                         for g in _GREET)):
+    # 1. greeting / acknowledgement: only when nothing but a greeting is there. "hey who founded ikea"
+    #    used to count (short + starts with a greeting); now the greeting is stripped and the rest is routed.
+    lead = next((g for g in sorted(_GREET, key=len, reverse=True)
+                 if re.match(r"\b" + re.escape(g) + r"\b", bare)), None)
+    if bare in _GREET or _CHAT_Q.match(bare) or (lead is not None and (bare[len(lead):].strip(" ,.!?") in _GREET_TAIL
+                                                                      or _CHAT_Q.match(bare[len(lead):].strip(" ,.!?")))):
         return {**base, "intent": "smalltalk", "route": "smalltalk"}
+    if lead is not None:                 # "thanks, tell me about bmw" -> route "tell me about bmw"
+        rest = bare[len(lead):].strip(" ,.!?")
+        while True:                      # "ok thanks, ..." -> strip every leading greeting
+            nxt = next((g for g in sorted(_GREET, key=len, reverse=True)
+                        if re.match(r"\b" + re.escape(g) + r"\b", rest)), None)
+            if nxt is None:
+                break
+            rest = rest[len(nxt):].strip(" ,.!?")
+        low = rest + ("?" if low.rstrip().endswith("?") else "")
 
     # 2. arithmetic -> calc tool (the skill parses the expression)
     if _MATH_RE.search(low):
@@ -200,7 +230,7 @@ def parse(raw, vocab=None, compare_gate=False):
 
     # 7. default: a question (or names a known entity) -> RAG; otherwise open chat
     ents = _entities(clean, vocab)
-    if _QUESTION_RE.search(low) or ents:
+    if _QUESTION_RE.search(low) or _REQUEST_RE.search(low) or ents:
         return {**base, "intent": "answer_question", "route": "rag", "entities": ents}
     return {**base, "intent": "chat", "route": "smalltalk"}
 
