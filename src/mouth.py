@@ -18,6 +18,8 @@ deterministic regardless.
 """
 import re
 
+from src import self_knowledge
+
 try:
     from src.text_normalizer import normalize as _normalize
 except Exception:                                  # standalone / no-dep fallback
@@ -196,6 +198,11 @@ def parse(raw, vocab=None, compare_gate=False):
                 break
             rest = rest[len(nxt):].strip(" ,.!?")
         low = rest + ("?" if low.rstrip().endswith("?") else "")
+
+    # 1b. questions about Rion itself ("what are you?", "can you search the web?") -> answered from the
+    #     About Rion block, never the web: the web knows nothing about this Rion
+    if self_knowledge.is_about_me(low):
+        return {**base, "intent": "about_me", "route": "rag", "about_me": True, "search_query": "Rion"}
 
     # 2. arithmetic -> calc tool (the skill parses the expression)
     if _MATH_RE.search(low):

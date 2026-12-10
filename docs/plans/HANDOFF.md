@@ -57,3 +57,7 @@ Normal log gaps are up to ~2 min (checkpoint saves). To restart after a crash, r
 - Tests: `.venv/bin/python -m unittest discover -s tests` (42 tests, ~2 s, no GPU).
 - Known: with no relevant notes the 500M sometimes invents an answer instead of saying it doesn't know.
 - Details: `docs/plans/stolen_ideas.md` (round 2), TRAINING_LOG Cycles 99–100.
+
+## Round 3 idea candidates
+
+Ranked list (gems #25–33, timestamped 2026-12-10 12:16 EST) is in `docs/plans/futureplans.md` §10, Tier 7. Not yet researched or audited.

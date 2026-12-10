@@ -485,6 +485,39 @@ Curated from current GitHub repos and papers — filtered strictly for **single-
 24. **Free Loss Drop From Checkpoints You Already Saved ("Checkpoint Soups" / LAWA) — [`arcee-ai/mergekit`](https://github.com/arcee-ai/mergekit)**
     - **Plain English:** `pretrain_500m.py` already keeps the last 3 rolling checkpoints (`step_20000.pt`, `step_22500.pt`, `step_25000.pt`). Averaging (or SLERP-merging) the last 3–5 checkpoints along the same training trajectory takes **10 seconds and 0 GPU training**, smooths out noisy gradient steps, and routinely yields a free validation perplexity drop equal to **15–25% extra training steps**.
 
+### Tier 7: Round-3 Finds From the User's Feed (Added 2026-12-10 12:16 EST, not yet researched or audited)
+
+Spotted in Threads/Instagram screenshots. Ideas only, no copied code: check each license before reading code. Plan and audit like round 2 in `stolen_ideas.md`.
+
+25. **Hybrid Keyword + Vector Chunk Retrieval — [`neuml/txtai`](https://github.com/neuml/txtai)**
+    - **Plain English:** Rion picks chunks by embedding similarity only; BM25 is used later, when packing sentences. Fusing BM25 and dense scores at chunk-pick time should catch exact names and rare words the 384-d encoder misses. Cheap, CPU-only, testable with Cycle 100 Part A.
+
+26. **Security Pass on the Web App ("15 Ways Your Vibe-Coded App Will Get Hacked" video)**
+    - **Plain English:** `rion_web.py` is reachable over Tailscale. Check prompt injection via web results and notes, upload type checks, path traversal on every file route, a rate limit on `/api/chat`, no secrets (`.env`) in git, and escaping of note and chat text in the UI.
+
+27. **Facts That Change Over Time (Temporal Knowledge Graph) — [`getzep/graphiti`](https://github.com/getzep/graphiti)**
+    - **Plain English:** Memory cards already close old facts with `since`/`until`. Extend the same validity windows to facts pulled from vault notes, so "where does X work" returns the newest fact and "where did X work in 2024" still works.
+
+28. **Phone Ping When Healing Crashes or Finishes — `termchat.app` idea**
+    - **Plain English:** Have `heal_watchdog.sh` and `post_heal_autopilot.sh` send a one-line message to the phone. termchat is a third-party Rust tool (ask before installing); ntfy or the Claude app's own push notification would also do.
+
+29. **Small Model First, Big Model When Needed (model-routing post)**
+    - **Plain English:** Answer easy questions with the 500M and hand off to the 4B when retrieval confidence is low or the answer looks unsure, the same way Claude Code setups route cheap work to small models.
+
+30. **Concept Map for the Vault — NVIDIA Auto Ontology**
+    - **Plain English:** A glossary of aliases and definitions per entity, so questions that use a different word for the same thing still find it. Overlaps with the fact store and Cycle 88; maybe later.
+
+31. **Learn From Past Sessions — [`microsoft/TokenEconomizer`](https://github.com/microsoft/TokenEconomizer)**
+    - **Plain English:** Turn `data/traces/` into small reusable tips ("micro-skills"), drop tools that never get used, and cut retry loops short. Maybe later.
+
+32. **Knowledge Triples Inside Attention — AtlasKV paper (HKUST + Huawei)**
+    - **Plain English:** Plugs knowledge-graph triples straight into attention instead of the prompt (KBLaM line). Research only: needs adapter training on the 4B. The "RAG is cooked" framing is hype.
+
+33. **Morning Digest + "Ask the Cloud Only When Stuck" (local Qwen MoE post)**
+    - **Plain English:** A daily 08:30 summary pushed to the phone, and an optional, visible escalation to a cloud model when the local one fails. Maybe later.
+
+Skipped from the same batch: code-graph and diagram-design (coding-agent tools, not Rion), the nginx post, and the hermes-agent / langflow / ragflow list (already covered by memory cards and citations).
+
 ## 11. Deferred Agent Tools: Too Heavy for Rion Today (Added 2026-12-09)
 
 While choosing which Hermes-Agent-style tools to give Rion (web search/fetch, session search, approved

@@ -41,3 +41,8 @@
 {"id": "r01", "kind": "lookup", "q": "Tell me about Bugatti", "expect": ["1909", "ettore"], "note": "request phrasing (was routed to smalltalk before v0.14.1)"}
 {"id": "r02", "kind": "lookup", "q": "hey who founded Patagonia", "expect": ["yvon chouinard"], "note": "greeting + question (was smalltalk before v0.14.1)"}
 {"id": "r03", "kind": "vault", "q": "tell me about Ferrari", "expect": ["enzo", "maranello", "1947"], "note": "request phrasing, in the vault"}
+{"id": "m01", "kind": "self", "q": "What are you?", "expect": ["local ai assistant", "rion"]}
+{"id": "m02", "kind": "self", "q": "Who made you?", "expect": ["steve"]}
+{"id": "m03", "kind": "self", "q": "What version are you?", "expect_re": ["\\b\\d+\\.\\d+\\.\\d+\\b"]}
+{"id": "m04", "kind": "self", "q": "Are you ChatGPT?", "expect": ["no.", "not chatgpt", "not any company"]}
+{"id": "m05", "kind": "self", "q": "Can you search the web?", "expect": ["yes", "web search is turned off"]}
