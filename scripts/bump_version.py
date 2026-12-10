@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Bump Rion's version and open a new BUILD_LOG.md entry.
 
-    python scripts/bump_version.py patch "Fix the regenerate button"
-    python scripts/bump_version.py minor --new-generation "Rion 8B"   # only when Steve says so
-    (Every change is a patch: 0.16.0 -> 0.16.1.)
+    python scripts/bump_version.py minor "Add PDF export"            # new feature:  0.16.4 -> 0.17.0
+    python scripts/bump_version.py patch "Fix the regenerate button" # bug fix:      0.17.0 -> 0.17.1
+    python scripts/bump_version.py major --release "First release"   # 1.0, only when Steve says so
     python scripts/bump_version.py --show            # print the current version
 
 Updates VERSION and src/webui/package.json, and inserts
@@ -40,8 +40,8 @@ def main() -> int:
     ap.add_argument("part", nargs="?", choices=["patch", "minor", "major"])
     ap.add_argument("title", nargs="?")
     ap.add_argument("--show", action="store_true", help="print the current version and exit")
-    ap.add_argument("--new-generation", action="store_true",
-                    help="allow minor/major: only when Steve starts a new model generation")
+    ap.add_argument("--release", action="store_true",
+                    help="allow a major bump: only when Steve says Rion is ready for a real release")
     a = ap.parse_args()
 
     cur = VERSION.read_text().strip()
@@ -53,9 +53,9 @@ def main() -> int:
     if not re.fullmatch(r"\d+\.\d+\.\d+", cur):
         sys.exit(f"VERSION holds {cur!r}, expected X.Y.Z")
 
-    if a.part != "patch" and not a.new_generation:
-        sys.exit("Every change is a patch now (0.16.x). A minor bump is a new model generation and only Steve "
-                 "starts one: pass --new-generation only when he says so.")
+    if a.part == "major" and not a.release:
+        sys.exit("A major bump (1.0) is the first real release and only Steve calls it: pass --release only when "
+                 "he says so. New features are `minor`, bug fixes are `patch`.")
     new = bumped(cur, a.part)
     log = LOG.read_text()
     if f"## v{new} " in log:

@@ -4,16 +4,20 @@ Every change to Rion gets a version number and an entry here, newest first.
 The current version is in [`VERSION`](../../VERSION). The web app shows it under Settings → About.
 
 **How versions go up** (`MAJOR.MINOR.PATCH`, still 0.x while Rion is pre-release):
-- **PATCH** (0.16.0 → 0.16.1): every change to the code, app or tooling from 0.16.0 on, however big.
-- **MINOR** (0.16.x → 0.17.0): only when Steve says so (a new model generation, such as the 8B).
-- **MAJOR** (0.x → 1.0.0): the first release you'd hand to someone else.
-- Up to 0.16.0 a new feature got a minor bump; those numbers stay as they are on GitHub.
+- **MINOR** (0.16.4 → 0.17.0): a new feature or new ability.
+- **PATCH** (0.17.0 → 0.17.1): a bug fix, a test fix or a small tweak.
+- **MAJOR** (0.x → 1.0.0): the first release you'd hand to someone else; only when Steve says so.
+- History: up to 0.16.0 features got a minor bump; 0.16.1–0.16.4 were patch-only (features included); from 0.16.4 on it's minor for features, patch for fixes again.
 
-**To bump:** `python scripts/bump_version.py patch "Short title"` (minor/major need `--new-generation`). It updates `VERSION` and
+**To bump:** `python scripts/bump_version.py minor "New feature"` or `... patch "Fix X"` (major needs `--release`). It updates `VERSION` and
 `src/webui/package.json`, and adds a dated entry to the top of this file. Then fill in the bullets.
 Training and research results still go in [`TRAINING_LOG.md`](TRAINING_LOG.md). This file only lists what changed in the build.
 
 <!-- entries below; newest first; keep the "## vX.Y.Z (YYYY-MM-DD): title" heading format (the web app parses it) -->
+
+## v0.16.5 (2026-12-10): Versioning: minor for features, patch for fixes
+- From here on a new feature is a minor bump (next one: 0.17.0) and a bug fix is a patch. Major (1.0) stays the first real release, only when Steve says so.
+- `bump_version.py` accepts `minor` freely; `major` needs `--release` (replaces `--new-generation`). CLAUDE.md, this file's header and HANDOFF.md say the same.
 
 ## v0.16.4 (2026-12-10): Scorecard and a retrieval test run on Windows
 - `scripts/scorecard.py` runs on Windows: it finds the venv's Python in `.venv\Scripts\python.exe` as well as `.venv/bin/python`, and finds `npx` through PATH (it is `npx.cmd` on Windows). Linux behaviour is unchanged.

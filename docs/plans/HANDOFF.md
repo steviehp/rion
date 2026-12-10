@@ -142,4 +142,4 @@ you made one. Tested on Windows at v0.16.4 (2026-12-10): tests, scorecard and we
 
 Ranked list (gems #25–33, timestamped 2026-12-10 12:16 EST) is in `docs/plans/futureplans.md` §10, Tier 7. Not yet researched or audited.
 
-Versions: every change is a patch from 0.16.0 on (0.16.x). A minor bump only when Steve says so (new model generation). `bump_version.py` refuses minor/major without `--new-generation`.
+Versions (from v0.16.4 on): a new feature is a minor bump (0.17.0), a bug fix is a patch (0.17.1). Major (1.0) only when Steve says so; `bump_version.py` refuses it without `--release`.
