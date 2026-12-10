@@ -41,7 +41,7 @@ from src.sampling import SamplerConfig, sample_next
 from src.mouth import Mouth
 from src.memory import ConversationMemory, is_followup
 from src.fact_lookup import FactStore as _FactStore
-from src import lookup_gate, web_search
+from src import lookup_gate, self_knowledge, web_search
 
 try:
     _FACT_STORE = _FactStore()
@@ -469,6 +469,7 @@ def main():
     from src.rion_transformer import load_for_inference
     model = load_for_inference(cfg, args.ckpt,
                                torch.bfloat16 if args.dtype == "bf16" else torch.float32, device)
+    _N_PARAMS = sum(p.numel() for p in model.parameters())     # for "how big are you?" (self_knowledge)
     if args.fast_decode and device.type == "cuda":
         from src.fast_decode import FastDecoder
         model = FastDecoder(model)   # static KV cache + CUDA-graph single-token steps (Gem #22)
@@ -654,6 +655,18 @@ def main():
             route = "rag"
             ticket = dict(ticket, route="rag", retrieve=False)
 
+        # about Rion itself, exact facts (version, size, maker, can-you-X): answered straight, like calc
+        if ticket.get("about_me") and not extra_context:
+            from src import speech as _speech
+            _ans = self_knowledge.direct(question, args.ckpt, _N_PARAMS, web=not args.no_web_lookup,
+                                         speech=_speech.available())
+            if _ans is not None:
+                if args.show_sources:
+                    print("  [about-me] direct answer")
+                print(_ans)
+                mem.add_turn(question, _ans, route=route)
+                return
+
         # calc: the tool computes straight from the question; the Stomach isn't needed
         if route == "calc":
             from src.tool_dispatch import dispatch as _calc, TurnBudget
@@ -667,7 +680,8 @@ def main():
         # emits the WRONG FIELD ("When was BMW founded?" -> "in Munich, Germany").
         # The lookup returns None whenever it is not confident, so anything it
         # declines still goes to the model exactly as before.
-        if _FACT_STORE is not None and not args.no_facts and not extra_context and route in ("rag", "create"):
+        if (_FACT_STORE is not None and not args.no_facts and not extra_context and route in ("rag", "create")
+                and not ticket.get("about_me")):
             _hit = _FACT_STORE.answer(question)
             if _hit is not None:
                 if args.show_sources:
@@ -818,7 +832,14 @@ def main():
             # instructions. Smalltalk never reaches here (it skips retrieval).
             # vault first, then the web (Cycle 102): decided BEFORE the model speaks, from whether the
             # retrieved notes mention what was asked about -- the model can't tell when it doesn't know.
-            if not args.no_web_lookup and not extra_context:
+            if ticket.get("about_me") and not extra_context:
+                # about Rion itself: answer from live facts (version, model, what's switched on), never the web
+                from src import speech as _speech
+                web_ctx = self_knowledge.context(args.ckpt, _N_PARAMS, web=not args.no_web_lookup,
+                                                 speech=_speech.available())
+                if args.show_sources:
+                    print("  [about-me] answering from the About Rion block")
+            elif not args.no_web_lookup and not extra_context:
                 _where, _why = lookup_gate.decide(question, [t + " " + f for t, f, _s in results])
                 if _where == "web":
                     web_ctx = web_lookup(search_query, _why, quiet_fail=True)

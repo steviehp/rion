@@ -16,6 +16,7 @@ Core system blueprints, home indexes, and master architecture specifications for
 
 ### Files
 
+- [[About-Rion]]
 - [[Capabilities]]
 - [[Home]]
 - [[Identity]]

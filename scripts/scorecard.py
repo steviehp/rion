@@ -78,7 +78,10 @@ def would_look_up(q: str) -> bool:
     vault-then-web gate over what the vault retrieves (src/lookup_gate.py, same min-score as run_rag)."""
     global _RETRIEVER
     from src import lookup_gate, mouth
-    route = mouth.parse(q)["route"]
+    ticket = mouth.parse(q)
+    route = ticket["route"]
+    if ticket.get("about_me"):
+        return False                                  # questions about Rion never search the web
     if route != "rag":
         return route == "web"
     if _RETRIEVER is None:
@@ -142,7 +145,7 @@ def grade(c: dict, r: dict) -> tuple[str, bool]:
     if r["error"] or not a:
         return "error", False
     k = c["kind"]
-    if k in ("vault", "calc"):
+    if k in ("vault", "calc", "self"):
         return ("correct", True) if right else ("refused", False) if refused else ("wrong", False)
     if k == "smalltalk":
         return ("looked_up", False) if (looked or wanted) else ("ok", True)

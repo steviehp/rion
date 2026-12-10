@@ -14,6 +14,14 @@ Training and research results still go in [`TRAINING_LOG.md`](TRAINING_LOG.md). 
 
 <!-- entries below; newest first; keep the "## vX.Y.Z (YYYY-MM-DD): title" heading format (the web app parses it) -->
 
+## v0.16.0 (2026-12-10): Rion knows about itself
+- New `src/self_knowledge.py`. Questions about Rion ("what are you?", "who made you?", "what version are you?", "can you search the web?") are caught by the Mouth (step 1b) and never go to the web.
+- Exact self-facts are answered straight from live values (the VERSION file, the loaded checkpoint and its parameter count, whether web search and dictation are on). Open-ended ones ("what are you?", "tell me about yourself") are answered by the model from an "About Rion" block built at answer time, so the version is never stale and nothing needs re-indexing.
+- `qa_pairs()` gives question/answer pairs for training the same facts into the 4B.
+- Vault: new `00-Core/About-Rion.md`; `Identity` and `Capabilities` (June, 125M TinyStories) flagged as out of date and pointing to it.
+- Scorecard: new `self` kind, 5 cases (m01–m05); routing 100% (48/48).
+- Live check: 10/10 self-questions answered right. Before the direct answers, the 500M got 5/9: "what version are you?" got the who-made-you line, and "how big are you?" got "4 billion", taken from the line about the coming 4B.
+
 ## v0.15.0 (2026-12-10): Stricter scorecard; search cache, Wikipedia fallback, throttle
 - Scorecard now checks the answer, not just that Rion searched: the live/news cases have dated expected answers (`expect`/`expect_re`, `as_of`, `stale_after`; it warns when one expires). New grades: `looked_up_wrong`, `looked_up_refused`, `search_down` (a search outage, counted apart from model mistakes). Paced 1.5 s between cases, and a SearXNG health check up front.
 - Web search: one search at a time, at least 1 s apart; results cached on disk (`data/cache/web/`, 30 min for news-type questions, 7 days otherwise; only results the sources agreed on); after SearXNG comes back blocked, it's left alone for 5 min.

@@ -8,6 +8,7 @@ updated: 2026-06-08
 source: rion_persona.md
 status: active
 ---
+> **Out of date (June 2026, the 125M TinyStories phase).** The current self-description is [[About-Rion]].
 
 # Identity
 
