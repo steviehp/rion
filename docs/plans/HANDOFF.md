@@ -13,6 +13,9 @@ Read this, then `CLAUDE.md`, then the top of `docs/logs/BUILD_LOG.md`.
 
 Healing log: `checkpoints/rion-4b-heal-c92/train.log`.
 
+Web search: docker container `rion-searxng` on 127.0.0.1:8892 (restarts on its own). `arcana-searxng`
+(port 8888) belongs to the separate Arcana Rion project on the Desktop and is stopped on purpose; Odysseus is down.
+
 ## Standing instruction from the user (verbatim)
 
 > "monitor it and if it crashes, wake yourself up and diagnose and fix, then restart, rinse and repeat without the need for my input"

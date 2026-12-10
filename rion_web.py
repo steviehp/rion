@@ -159,6 +159,7 @@ if TS_HOST:
 
 RE_SOURCE = re.compile(r"^\s*\[retrieved\]\s+(\S.*?)\s+\(score ([0-9.]+)\)\s*$")
 RE_FACT = re.compile(r"^\s*\[fact-tool\]\s+field=(\S+)\s+entities=(.*)$")
+RE_WEB = re.compile(r"^\s*\[web\]\s+(\S+)\s+\|\s*(.*)$")
 RE_STATS = re.compile(r"^\s*\((\d+) tokens, ([0-9.]+) tok/s\)\s*$")
 PROMPT = "you> "
 ANSWER_PREFIX = "rion> "
@@ -278,6 +279,11 @@ class RagWorker:
         m = RE_SOURCE.match(line)
         if m:
             return {"type": "source", "file": m.group(1), "score": float(m.group(2))}
+        m = RE_WEB.match(line)
+        if m:
+            return {"type": "websource", "url": m.group(1), "title": m.group(2).strip()}
+        if line.strip() == "[web-retry]":                # the vault answer was a refusal: a web answer follows
+            return {"type": "reset", "reason": "searching the web"}
         m = RE_FACT.match(line)
         if m:
             return {"type": "fact", "field": m.group(1), "entities": m.group(2)}

@@ -2770,3 +2770,20 @@ The intended behaviour: when the vault can't answer, look it up instead of guess
 - Next: (1) add the coverage check + time words ("today", "right now", "newest", "most recent") to the router as a
   `lookup` decision; (2) give the web route a real search backend (needs a choice: an MCP search server or a
   local Wikipedia dump); (3) run `scorecard.py --live` before and after.
+
+## Cycle 102: vault first, then the web (2026-12-10)
+Built what Cycle 101 measured as missing: `src/lookup_gate.py` decides before generation, `src/web_search.py`
+queries a local SearXNG.
+
+- Rule: time words → web; else web if any key term of the question appears in none of the top-3 retrieved
+  chunks. Key terms = capitalised names after the first word if there are any, else all words minus a stop list
+  of question words and the relation verbs every note shares (founded, headquartered, developed, …).
+- Routing scorecard: **47.5% → 100%** (40/40). Fresh check on 20 questions I didn't tune on: 19/20 at first (the
+  verb "developed" counted as a topic), 19/19 after preferring capitalised names and adding verbs to the stop list
+  ("tell me about porsche" was dropped from the fresh set: the router sends it to smalltalk, a separate bug).
+- CPU end-to-end with the 500M (mt2): Ford → vault (fact tool) ✓; Lego → web → "1932" ✓; IKEA → web → Ingvar
+  Kamprad, 1943 ✓ but with a garbled middle clause from mixing snippets; capital of Mars → web → "Arestopolis"
+  ✗ (a worldbuilding subreddit was the top hit). Fix: skip forum/social domains and put reference sites first;
+  Wikipedia now tops that query. The made-up-question risk moved from "the model invents" to "the web invents";
+  `scorecard.py --live` measures it.
+- Still to do: live scorecard on the GPU once the T2000 is free; the router's "tell me about X" → smalltalk bug.

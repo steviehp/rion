@@ -22,6 +22,7 @@ export interface Msg {
   attached?: { server: string; tool: string }
   file?: { name: string; chars: number }
   sources?: Source[]
+  web?: { url: string; title: string }[]
   fact?: { field: string; entities: string }
   notes?: string[]
   stats?: { tokens: number; tps: number; secs?: number }

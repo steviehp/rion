@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { AlertTriangle, Brain, Check, ChevronRight, Copy, Database, FilePlus2, FileText, Pencil, Plug, RotateCcw, Workflow } from 'lucide-react'
+import { AlertTriangle, Brain, Check, ChevronRight, Copy, Database, FilePlus2, FileText, Globe, Pencil, Plug, RotateCcw, Workflow } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -14,6 +14,10 @@ function splitThinking(text: string): { thought: string | null; answer: string; 
   const e = text.indexOf('</thinking>', s)
   if (e < 0) return { thought: text.slice(s + 10), answer: text.slice(0, s), thinkingOpen: true }
   return { thought: text.slice(s + 10, e).trim(), answer: (text.slice(0, s) + text.slice(e + 11)).trim(), thinkingOpen: false }
+}
+
+function hostOf(url: string): string {
+  try { return new URL(url).hostname.replace(/^www\./, '') } catch { return url }
 }
 
 function dedupe(sources: Source[]): Source[] {
@@ -106,6 +110,7 @@ export function AssistantMessage({ m, onRegenerate, onOpenNote, onSaveDoc, quest
 }) {
   const { thought, answer, thinkingOpen } = useMemo(() => splitThinking(m.text), [m.text])
   const sources = useMemo(() => dedupe(m.sources ?? []), [m.sources])
+  const web = m.web ?? []
   const [copied, setCopied] = useState(false)
   const waiting = m.streaming && !m.text
   const tools = m.tools ?? []
@@ -119,13 +124,27 @@ export function AssistantMessage({ m, onRegenerate, onOpenNote, onSaveDoc, quest
       <div className="min-w-0 flex-1">
         {/* retrieval + routing trace */}
         <AnimatePresence>
-          {(sources.length > 0 || m.fact) && (
+          {(sources.length > 0 || web.length > 0 || m.fact) && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-2.5 flex flex-wrap gap-1.5">
               {m.fact && (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[12px] font-medium text-emerald-500">
                   <Database size={12} /> fact lookup · {m.fact.field}
                 </span>
               )}
+              {web.length > 0 && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-[12px] font-medium text-sky-400"
+                  title="Your notes didn't cover this, so Rion searched the web (your own SearXNG)">
+                  <Globe size={12} /> searched the web
+                </span>
+              )}
+              {web.map((w, i) => (
+                <motion.a key={w.url} href={w.url} target="_blank" rel="noopener noreferrer" initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.06 }} title={`${w.title}\n${w.url}`}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--panel)] px-2.5 py-1 text-[12px] text-[var(--muted)] transition-colors hover:border-sky-500/40">
+                  <Globe size={12} className="text-sky-400" />
+                  <span className="max-w-44 truncate text-[var(--fg)]">{hostOf(w.url)}</span>
+                </motion.a>
+              ))}
               {sources.map((s, i) => (
                 <motion.button key={s.file} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: i * 0.06 }} title={`Open ${s.file} (similarity ${s.score.toFixed(3)})`} onClick={() => onOpenNote?.(s.file)}
@@ -154,7 +173,7 @@ export function AssistantMessage({ m, onRegenerate, onOpenNote, onSaveDoc, quest
         {waiting ? (
           <div className="flex items-center gap-2 py-1.5 text-[14px]">
             <span className="shimmer font-medium">
-              {toolRunning ? 'Running tool…' : tools.length ? 'Reading the result…' : sources.length ? 'Reading your notes…' : 'Thinking…'}
+              {toolRunning ? 'Running tool…' : tools.length ? 'Reading the result…' : web.length ? 'Reading the search results…' : sources.length ? 'Reading your notes…' : 'Thinking…'}
             </span>
           </div>
         ) : toolOnly ? null : (
