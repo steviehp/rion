@@ -87,9 +87,10 @@ def would_look_up(q: str) -> bool:
     if _RETRIEVER is None:
         import contextlib, io, torch
         sys.argv = sys.argv[:1]
-        from run_rag import VaultRetriever
+        from run_rag import BM25_WEIGHT, VaultRetriever
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             _RETRIEVER = VaultRetriever(str(ROOT / "data" / "vault_index.pt"), torch.device("cpu"))
+            _RETRIEVER.enable_bm25(BM25_WEIGHT)          # rank chunks exactly as the app does
     res = [r for r in _RETRIEVER.search(q, k=3) if r[2] >= 0.30]
     return lookup_gate.decide(q, [t + " " + f for t, f, _s in res])[0] == "web"
 

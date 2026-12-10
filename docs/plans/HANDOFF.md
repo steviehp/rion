@@ -9,7 +9,7 @@ Read this, then `CLAUDE.md`, then the top of `docs/logs/BUILD_LOG.md`.
 |---|---|---|
 | 4B healing (Cycle 92) | user unit `rion-heal-c92`, **GPU 1 (RTX PRO 2000)** | active, step ~60,870 of 150,000, loss ~2.65, ~1,220 tok/s |
 | Post-heal autopilot | user unit `rion-post-heal` runs `cycles/post_heal_autopilot.sh`; it waits for healing to finish, then runs the follow-up evals | active (waiting) |
-| Web app | user unit `rion-web-dev`, port 8770, **GPU 0 (T2000)** | active, v0.12.0 |
+| Web app | user unit `rion-web-dev`, port 8770, **GPU 0 (T2000)** | active, v0.16.1 |
 
 Healing log: `checkpoints/rion-4b-heal-c92/train.log`.
 
@@ -61,3 +61,5 @@ Normal log gaps are up to ~2 min (checkpoint saves). To restart after a crash, r
 ## Round 3 idea candidates
 
 Ranked list (gems #25–33, timestamped 2026-12-10 12:16 EST) is in `docs/plans/futureplans.md` §10, Tier 7. Not yet researched or audited.
+
+Versions: every change is a patch from 0.16.0 on (0.16.x). A minor bump only when Steve says so (new model generation). `bump_version.py` refuses minor/major without `--new-generation`.

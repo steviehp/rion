@@ -4,15 +4,22 @@ Every change to Rion gets a version number and an entry here, newest first.
 The current version is in [`VERSION`](../../VERSION). The web app shows it under Settings → About.
 
 **How versions go up** (`MAJOR.MINOR.PATCH`, still 0.x while Rion is pre-release):
-- **PATCH** (0.7.0 → 0.7.1): a bug fix or small tweak, with no new feature.
-- **MINOR** (0.7.1 → 0.8.0): a new feature, tool, model capability or cycle result that changes a default.
-- **MAJOR** (0.x → 1.0.0): the first release you'd hand to someone else, then any breaking change after that.
+- **PATCH** (0.16.0 → 0.16.1): every change to the code, app or tooling from 0.16.0 on, however big.
+- **MINOR** (0.16.x → 0.17.0): only when Steve says so (a new model generation, such as the 8B).
+- **MAJOR** (0.x → 1.0.0): the first release you'd hand to someone else.
+- Up to 0.16.0 a new feature got a minor bump; those numbers stay as they are on GitHub.
 
-**To bump:** `python scripts/bump_version.py patch|minor|major "Short title"`. It updates `VERSION` and
+**To bump:** `python scripts/bump_version.py patch "Short title"` (minor/major need `--new-generation`). It updates `VERSION` and
 `src/webui/package.json`, and adds a dated entry to the top of this file. Then fill in the bullets.
 Training and research results still go in [`TRAINING_LOG.md`](TRAINING_LOG.md). This file only lists what changed in the build.
 
 <!-- entries below; newest first; keep the "## vX.Y.Z (YYYY-MM-DD): title" heading format (the web app parses it) -->
+
+## v0.16.1 (2026-12-10): Hybrid keyword + vector retrieval
+- Versioning: every change is now a patch (0.16.x); `bump_version.py` refuses minor/major without `--new-generation`, which is for when Steve starts a new model generation.
+- Vault retrieval is hybrid (futureplans gem #25, idea from txtai): chunks are ranked by cosine + 0.3 × a keyword (BM25) score over the chunk text and its note's name. Only the ranking changes; the reported score is still raw cosine, so the 0.30 cutoff and the vault-then-web gate behave as before. `--bm25-weight` (0 = embeddings only); the scorecard ranks the same way.
+- Cycle 103: right note in the top 3 for non-company notes 72.8% → 91.2% (23 fixed, 0 broken); company answers in the top 3 98.9% → 99.4%; gate decisions 32/32 unchanged. Costs 0.3 s at load and under 1 ms per question.
+- Known gap: a keyword hit whose cosine is under 0.30 is still cut ("What was Decision 003 about?": the right note ranks third but scores 0.27).
 
 ## v0.16.0 (2026-12-10): Rion knows about itself
 - New `src/self_knowledge.py`. Questions about Rion ("what are you?", "who made you?", "what version are you?", "can you search the web?") are caught by the Mouth (step 1b) and never go to the web.
