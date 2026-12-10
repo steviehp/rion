@@ -883,7 +883,8 @@ def main():
             # That query keeps only the vault names it finds and drops the words that say what is asked:
             # "Who founded the maker of the Model T?" -> "Model", "What is the C-Suite architecture?" ->
             # "Suite Architecture". Company gold answers in the top 3: 97.4% on it, 99.4% on the question.
-            search_query = ticket.get("clean") or question
+            # About-me tickets keep the Mouth's explicit "Rion" (raw "What is Rion?" misses the Rion note).
+            search_query = (ticket.get("search_query") if ticket.get("about_me") else None) or ticket.get("clean") or question
             # reference resolution (Cycle 78's validated win): a follow-up that names no entity
             # retrieves on the current Hot topic, not the bare pronoun ("When was it founded?"
             # on its own retrieves a random 1886 company; "ford motor company When was it

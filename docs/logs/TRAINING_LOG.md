@@ -2899,12 +2899,16 @@ New bank D: "What was Decision/Lesson 00N about?" for the 10 numbered notes. B a
 The C-Suite regression from 103b wasn't the packer. The app never retrieved on the question: it used
 `Mouth.search_query`, which keeps only the vault names it finds in the question (since the first commit, never
 measured). Cycle 103 measured the raw question, so it never saw this. `cycles/cycle104_mouth_query.py` replays both,
-with the served hybrid + PPR retriever:
+with the served hybrid retriever (PageRank off, as in run_rag; a first run had it on, same conclusion):
 
 | query | A gold@top3 | A gold@ctx316 | B note@1 | B note@3 | C gate | D @3 |
 |---|---|---|---|---|---|---|
 | Mouth search_query (served to v0.16.5) | 97.4% | 97.4% | 98.2% | 100% | 32/32 | 10/10 |
-| **the question (adopted, v0.16.6)** | **99.4%** | **99.4%** | **99.1%** | **100%** | **32/32** | **10/10** |
+| the question (v0.16.6) | 99.4% | 99.4% | 98.2% | 99.1% | 32/32 | 10/10 |
+| **the question; about-me keeps "Rion" (v0.16.9)** | **99.4%** | **99.4%** | **98.2%** | **100%** | **32/32** | **10/10** |
+
+- The one note the plain question lost was "What is Rion?" (about-me; answered from the About block anyway).
+  v0.16.9 keeps the Mouth's "Rion" query for about-me tickets, so nothing is lost.
 
 - What the Mouth's query loses is the words that say what is asked: "Who founded the maker of the Model T?" →
   "Model", "...the 911?" → "911", "What is the C-Suite architecture?" → "Suite Architecture" ("C" is too short to

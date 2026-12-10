@@ -5,6 +5,7 @@ notes), but each question is retrieved three ways:
   raw      the question as typed (what Cycle 103 measured; served from v0.16.6)
   mouth    Mouth.search_query: only the vault names found in the question -- served up to v0.16.5
            ("Who founded the maker of the Model T?" -> "Model")
+  served   v0.16.9: the question, except about-me questions keep the Mouth's "Rion"
 
   python cycles/cycle104_mouth_query.py [--json out.json] [--show N]
 """
@@ -50,7 +51,7 @@ def main():
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
         r = VaultRetriever(args.index, torch.device("cpu"))
     r.enable_bm25(run_rag.BM25_WEIGHT, title_w=run_rag.TITLE_WEIGHT)
-    r.enable_ppr()
+    # PageRank (Cycle 91) stays off: run_rag never enables it
 
     bank = c77.build_qbank(args.companies, 95) + c77.build_hard_qbank(args.companies, 95, seed=0)
     notes = note_bank(r, args.companies)
@@ -69,7 +70,10 @@ def main():
         if mode == "raw":
             return q
         if (q, mode) not in cache:
-            cache[q, mode] = m.parse(q).get("search_query") or q
+            t = m.parse(q)
+            cache[q, mode] = t.get("search_query") or q
+            if mode == "served":
+                cache[q, mode] = (t.get("search_query") if t.get("about_me") else None) or t.get("clean") or q
         return cache[q, mode]
 
     def retrieve(q, sq, k=3):
@@ -89,7 +93,7 @@ def main():
     print(f"{'mode':>7} | {'A gold@3':>8} {'A ctx316':>8} | {'B @1':>6} {'B @3':>6} | {'C gate':>6} | {'D @3':>5}")
     out, hits = {}, {}
     items = notes + numbered
-    for mode in ("raw", "mouth"):
+    for mode in ("raw", "mouth", "served"):
         a_top = a_ctx = 0
         for it in bank:
             res, ents = retrieve(it["q"], query(it["q"], mode))
@@ -119,7 +123,7 @@ def main():
               f"{row['c']:>6} | {row['d3']:>5}", flush=True)
 
     if args.show:
-        for a, b in (("mouth", "raw"),):
+        for a, b in (("mouth", "served"),):
             diff = [(i, hits[a][i], hits[b][i]) for i in range(len(items)) if hits[a][i] != hits[b][i]]
             print(f"\n{a} -> {b}: {sum(1 for _i, x, y in diff if y)} fixed, {sum(1 for _i, x, y in diff if x)} broken")
             for i, x, y in diff[: args.show]:
