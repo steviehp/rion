@@ -15,6 +15,14 @@ Training and research results still go in [`TRAINING_LOG.md`](TRAINING_LOG.md). 
 
 <!-- entries below; newest first; keep the "## vX.Y.Z (YYYY-MM-DD): title" heading format (the web app parses it) -->
 
+## v0.16.6 (2026-12-10): Vault search uses the question, not just the names in it
+- The vault search and the web search now use the question itself (Cycle 104). Before, they used the
+  Mouth's search query, which kept only the vault names it found: "Who founded the maker of the Model T?"
+  searched for "Model" and "What is the C-Suite architecture?" for "Suite Architecture".
+- Company answers found in the top 3 chunks: 97.4% → 99.4%. Note and gate checks unchanged.
+- Fixes the C-Suite regression from v0.16.2: the answer now explains the roles instead of repeating a title.
+- New benchmark `cycles/cycle104_mouth_query.py` compares the question with the Mouth's query, as served.
+
 ## v0.16.5 (2026-12-10): Versioning: minor for features, patch for fixes
 - From here on a new feature is a minor bump (next one: 0.17.0) and a bug fix is a patch. Major (1.0) stays the first real release, only when Steve says so.
 - `bump_version.py` accepts `minor` freely; `major` needs `--release` (replaces `--new-generation`). CLAUDE.md, this file's header and HANDOFF.md say the same.

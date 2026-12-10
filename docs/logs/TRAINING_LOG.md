@@ -2894,3 +2894,22 @@ New bank D: "What was Decision/Lesson 00N about?" for the 10 numbered notes. B a
 - Live: Decision 003 → "TinyStories Dataset…", Lesson 001 → its FP8 lesson; Ford/Nvidia/self answers unchanged.
   Regression: "What is the C-Suite architecture?" now returns just the title (the named note's first chunk is mostly
   heading). Possible next step: when a named note wins, pack its body sentences rather than the heading chunk.
+
+## Cycle 104: search on the question, not the Mouth's query (2026-12-10, CPU)
+The C-Suite regression from 103b wasn't the packer. The app never retrieved on the question: it used
+`Mouth.search_query`, which keeps only the vault names it finds in the question (since the first commit, never
+measured). Cycle 103 measured the raw question, so it never saw this. `cycles/cycle104_mouth_query.py` replays both,
+with the served hybrid + PPR retriever:
+
+| query | A gold@top3 | A gold@ctx316 | B note@1 | B note@3 | C gate | D @3 |
+|---|---|---|---|---|---|---|
+| Mouth search_query (served to v0.16.5) | 97.4% | 97.4% | 98.2% | 100% | 32/32 | 10/10 |
+| **the question (adopted, v0.16.6)** | **99.4%** | **99.4%** | **99.1%** | **100%** | **32/32** | **10/10** |
+
+- What the Mouth's query loses is the words that say what is asked: "Who founded the maker of the Model T?" →
+  "Model", "...the 911?" → "911", "What is the C-Suite architecture?" → "Suite Architecture" ("C" is too short to
+  be a vocabulary word, so the Concept note's definition was missed).
+- Also tried: adding 2–3 word runs of note names to the Mouth's vocabulary ("C Suite Architecture"). It moved A
+  only 97.4 → 97.7%, so it was dropped; the question wins outright.
+- Live: C-Suite now gets the Concept + Decision notes and explains the roles (the 500M still rambles at the end).
+  Decision 003, Ford, "maker of the Model T" (→ Henry Ford) and the version answer are right.
