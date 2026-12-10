@@ -106,6 +106,17 @@ def main():
         ("eval80", ["cycles/cycle80_uncertainty.py", "--selftest"], 600,
          lambda o: "pass" in o.lower() or "ok" in o.lower()),
 
+        # 2026-12-08 TODO.md upgrades: Min-p/DRY, prompt lookup, wikilink PPR, Cautious optimizer
+        ("sampling", ["-m", "src.sampling"], 300, lambda o: "ALL PASS" in o),
+        ("pld", ["-m", "src.prompt_lookup"], 600, lambda o: "ALL PASS" in o),
+        ("graph", ["-m", "src.vault_graph"], 300, lambda o: "ALL PASS" in o),
+        ("cautious", ["-m", "src.optim.cautious"], 300, lambda o: "ALL PASS" in o),
+        ("fused", ["-m", "src.optim.fused_step"], 300, lambda o: "ALL PASS" in o),
+        ("fastdec", ["-m", "src.fast_decode"], 300, lambda o: "ALL PASS" in o),
+        ("soup", ["-m", "src.ckpt_soup", "--selftest"], 120, lambda o: "ALL PASS" in o),
+        # Cycle 97: MCP client (stdio + HTTP test server, reconnect, secrets, config); CPU-only
+        ("mcp", ["cycles/cycle97_mcp_client.py"], 300, lambda o: "ALL PASS" in o),
+
         ("vault", ["cycles/audit_vault.py"], 900,
          lambda o: "MESH TOPOLOGY" in o and "scoped notes NOT indexed:  0" in o),
 

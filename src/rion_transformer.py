@@ -522,8 +522,8 @@ class RionTransformer(nn.Module):
     def generate(self, idx: torch.Tensor, max_new_tokens: int,
                  temperature: float = 0.8, top_k: int = 50,
                  past_key_values: Optional[list] = None,
-                 return_cache: bool = False):
-        """Autoregressive text generation with top-k sampling and KV-cache.
+                 return_cache: bool = False, min_p: float = 0.0):
+        """Autoregressive text generation with top-k (+ optional min-p) sampling and KV-cache.
 
         Args:
             idx: (B, T) conditioning token indices
@@ -567,6 +567,9 @@ class RionTransformer(nn.Module):
         if top_k is not None and top_k > 0:
             v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
             logits[logits < v[:, [-1]]] = float('-inf')
+        if min_p > 0:
+            from src.sampling import apply_min_p
+            logits = apply_min_p(logits, min_p)
         probs = F.softmax(logits, dim=-1)
         idx_next = torch.multinomial(probs, num_samples=1)
         idx_seq = torch.cat([idx, idx_next], dim=1)
@@ -587,6 +590,9 @@ class RionTransformer(nn.Module):
             if top_k is not None and top_k > 0:
                 v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
                 logits[logits < v[:, [-1]]] = float('-inf')
+            if min_p > 0:
+                from src.sampling import apply_min_p
+                logits = apply_min_p(logits, min_p)
             probs = F.softmax(logits, dim=-1)
             idx_next = torch.multinomial(probs, num_samples=1)
             idx_seq = torch.cat([idx_seq, idx_next], dim=1)
@@ -600,3 +606,27 @@ class RionTransformer(nn.Module):
         n = sum(p.numel() for p in self.parameters())
         n -= self.lm_head.weight.numel()  # tied
         return n
+
+
+def load_for_inference(config: RionConfig, ckpt_path: str, dtype: torch.dtype,
+                       device: torch.device) -> "RionTransformer":
+    """Build + load a model without ever holding an fp32 copy in RAM.
+
+    The naive path (RionTransformer(cfg) then load_state_dict) materialises random fp32 weights
+    and the checkpoint side by side: ~20 GB of host RAM for rion-4b, enough to OOM-kill a 23 GB
+    desktop. Here the model is built on the meta device (no memory), the checkpoint is
+    memory-mapped (file-backed pages, not copied), and its tensors are assigned straight in.
+    rope_freqs is not saved in checkpoints, so it is recomputed -- complex64, never cast.
+    """
+    with torch.device("meta"):
+        model = RionTransformer(config)
+    ck = torch.load(ckpt_path, map_location="cpu", mmap=True, weights_only=False)
+    sd = ck["model"] if isinstance(ck, dict) and "model" in ck else ck
+    model.load_state_dict(sd, assign=True)
+    model.lm_head.weight = model.tok_emb.weight          # assign=True can untie; re-tie
+    head_dim = config.d_model // config.n_heads
+    model.register_buffer("rope_freqs", precompute_rope_frequencies(
+        head_dim, config.context_length, config.rope_theta), persistent=False)
+    if next(model.parameters()).dtype != dtype:
+        cast_params_(model, dtype)
+    return model.eval().to(device)

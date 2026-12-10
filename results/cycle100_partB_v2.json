@@ -1,0 +1,4928 @@
+{
+  "chunks": {
+    "acc": 0.8514285714285714,
+    "secs": 203,
+    "by_kind": {
+      "compare": 0.5869565217391305,
+      "founded": 0.9368421052631579,
+      "founder": 0.9076923076923077,
+      "hq": 0.9425287356321839,
+      "indirect": 0.7192982456140351
+    },
+    "rows": [
+      {
+        "q": "When was AMD founded?",
+        "gold": "1969",
+        "kind": "founded",
+        "a": "AMD was founded in 1969.",
+        "ok": true
+      },
+      {
+        "q": "Who founded AMD?",
+        "gold": "Sanders",
+        "kind": "founder",
+        "a": "AMD was founded by Jerry Sanders and others.",
+        "ok": true
+      },
+      {
+        "q": "Where is AMD headquartered?",
+        "gold": "Santa Clara",
+        "kind": "hq",
+        "a": "Santa Clara, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Adidas founded?",
+        "gold": "1949",
+        "kind": "founded",
+        "a": "Adidas was founded in 1949.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Adidas?",
+        "gold": "Dassler",
+        "kind": "founder",
+        "a": "Adidas was founded by Adi Dassler.",
+        "ok": true
+      },
+      {
+        "q": "Where is Adidas headquartered?",
+        "gold": "Herzogenaurach",
+        "kind": "hq",
+        "a": "Herzogenaurach, Germany",
+        "ok": true
+      },
+      {
+        "q": "When was Adobe founded?",
+        "gold": "1982",
+        "kind": "founded",
+        "a": "Adobe was founded in 1982.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Adobe?",
+        "gold": "Warnock",
+        "kind": "founder",
+        "a": "Adobe was founded by John Warnock and Charles Geschke.",
+        "ok": true
+      },
+      {
+        "q": "Where is Adobe headquartered?",
+        "gold": "San Jose",
+        "kind": "hq",
+        "a": "San Jose, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Airbnb founded?",
+        "gold": "2008",
+        "kind": "founded",
+        "a": "Airbnb was founded in 2008.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Airbnb?",
+        "gold": "Chesky",
+        "kind": "founder",
+        "a": "Airbnb was founded by Brian Chesky, Joe Gebbia, and Nathan Blecharczyk.",
+        "ok": true
+      },
+      {
+        "q": "Where is Airbnb headquartered?",
+        "gold": "San Francisco",
+        "kind": "hq",
+        "a": "San Francisco, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Alphabet (Google) founded?",
+        "gold": "1998",
+        "kind": "founded",
+        "a": "(live web research is not wired in yet.)",
+        "ok": false
+      },
+      {
+        "q": "Who founded Alphabet (Google)?",
+        "gold": "Page",
+        "kind": "founder",
+        "a": "(live web research is not wired in yet.)",
+        "ok": false
+      },
+      {
+        "q": "Where is Alphabet (Google) headquartered?",
+        "gold": "Mountain View",
+        "kind": "hq",
+        "a": "(live web research is not wired in yet.)",
+        "ok": false
+      },
+      {
+        "q": "When was Amazon founded?",
+        "gold": "1994",
+        "kind": "founded",
+        "a": "Amazon was founded in 1994.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Amazon?",
+        "gold": "Bezos",
+        "kind": "founder",
+        "a": "Amazon was founded by Jeff Bezos.",
+        "ok": true
+      },
+      {
+        "q": "Where is Amazon headquartered?",
+        "gold": "Seattle",
+        "kind": "hq",
+        "a": "Seattle, Washington, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Anthropic founded?",
+        "gold": "2021",
+        "kind": "founded",
+        "a": "Anthropic was founded in 2021.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Anthropic?",
+        "gold": "Amodei",
+        "kind": "founder",
+        "a": "Anthropic was founded by Daniela Amodei, Dario Amodei, Jack Clark, Jared Kaplan, Sam McCandlish, and others.",
+        "ok": true
+      },
+      {
+        "q": "Where is Anthropic headquartered?",
+        "gold": "San Francisco",
+        "kind": "hq",
+        "a": "San Francisco, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Apple founded?",
+        "gold": "1976",
+        "kind": "founded",
+        "a": "Apple was founded in 1976.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Apple?",
+        "gold": "Jobs",
+        "kind": "founder",
+        "a": "Apple was founded by Steve Jobs, Steve Wozniak, and Ronald Wayne.",
+        "ok": true
+      },
+      {
+        "q": "Where is Apple headquartered?",
+        "gold": "Cupertino",
+        "kind": "hq",
+        "a": "Cupertino, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Aston Martin founded?",
+        "gold": "1913",
+        "kind": "founded",
+        "a": "Aston Martin was founded in 1913.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Aston Martin?",
+        "gold": "Lionel Martin",
+        "kind": "founder",
+        "a": "Aston Martin was founded by Lionel Martin and Robert Bamford.",
+        "ok": true
+      },
+      {
+        "q": "Where is Aston Martin headquartered?",
+        "gold": "Gaydon",
+        "kind": "hq",
+        "a": "Gaydon, Warwickshire, UK",
+        "ok": true
+      },
+      {
+        "q": "When was Audi founded?",
+        "gold": "1909",
+        "kind": "founded",
+        "a": "1937",
+        "ok": false
+      },
+      {
+        "q": "Who founded Audi?",
+        "gold": "Horch",
+        "kind": "founder",
+        "a": "Audi was founded by the German Labour Front.",
+        "ok": false
+      },
+      {
+        "q": "Where is Audi headquartered?",
+        "gold": "Ingolstadt",
+        "kind": "hq",
+        "a": "Wolfsburg, Germany",
+        "ok": false
+      },
+      {
+        "q": "When was BMW founded?",
+        "gold": "1916",
+        "kind": "founded",
+        "a": "BMW was founded in Munich in 1916.",
+        "ok": true
+      },
+      {
+        "q": "Who founded BMW?",
+        "gold": "Rapp",
+        "kind": "founder",
+        "a": "BMW was founded by Founded in Munich.",
+        "ok": false
+      },
+      {
+        "q": "Where is BMW headquartered?",
+        "gold": "Munich",
+        "kind": "hq",
+        "a": "Munich",
+        "ok": true
+      },
+      {
+        "q": "When was BYD founded?",
+        "gold": "1995",
+        "kind": "founded",
+        "a": "BYD was founded in 1995.",
+        "ok": true
+      },
+      {
+        "q": "Who founded BYD?",
+        "gold": "Chuanfu",
+        "kind": "founder",
+        "a": "BYD was founded by Wang Chuanfu.",
+        "ok": true
+      },
+      {
+        "q": "Where is BYD headquartered?",
+        "gold": "Shenzhen",
+        "kind": "hq",
+        "a": "Shenzhen, Guangdong, China",
+        "ok": true
+      },
+      {
+        "q": "When was Berkshire Hathaway founded?",
+        "gold": "1839",
+        "kind": "founded",
+        "a": "Berkshire Hathaway was founded in 1839.",
+        "ok": true
+      },
+      {
+        "q": "Where is Berkshire Hathaway headquartered?",
+        "gold": "Omaha",
+        "kind": "hq",
+        "a": "Omaha, Nebraska, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Boeing founded?",
+        "gold": "1916",
+        "kind": "founded",
+        "a": "Boeing was founded in 1916.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Boeing?",
+        "gold": "William Boeing",
+        "kind": "founder",
+        "a": "Boeing was founded by William Boeing.",
+        "ok": true
+      },
+      {
+        "q": "Where is Boeing headquartered?",
+        "gold": "Arlington",
+        "kind": "hq",
+        "a": "Arlington, Virginia, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Character AI founded?",
+        "gold": "2021",
+        "kind": "founded",
+        "a": "Character AI was founded in 2021.",
+        "ok": true
+      },
+      {
+        "q": "When was Chevrolet founded?",
+        "gold": "1911",
+        "kind": "founded",
+        "a": "1908",
+        "ok": false
+      },
+      {
+        "q": "Who founded Chevrolet?",
+        "gold": "Louis Chevrolet",
+        "kind": "founder",
+        "a": "William C. Durant",
+        "ok": false
+      },
+      {
+        "q": "Where is Chevrolet headquartered?",
+        "gold": "Detroit",
+        "kind": "hq",
+        "a": "Detroit, Michigan, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Cisco Systems founded?",
+        "gold": "1984",
+        "kind": "founded",
+        "a": "1984",
+        "ok": true
+      },
+      {
+        "q": "Who founded Cisco Systems?",
+        "gold": "Bosack",
+        "kind": "founder",
+        "a": "Cisco Systems was founded by Leonard Bosack and Sandy Lerner.",
+        "ok": true
+      },
+      {
+        "q": "Where is Cisco Systems headquartered?",
+        "gold": "San Jose",
+        "kind": "hq",
+        "a": "San Jose, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Cohere founded?",
+        "gold": "2019",
+        "kind": "founded",
+        "a": "Cohere was founded in 2019.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Cohere?",
+        "gold": "Gomez",
+        "kind": "founder",
+        "a": "Cohere was founded by Aidan Gomez, Ivan Zhang, and Nick Frosst.",
+        "ok": true
+      },
+      {
+        "q": "Where is Cohere headquartered?",
+        "gold": "Toronto",
+        "kind": "hq",
+        "a": "Toronto, Canada & San Francisco, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Costco founded?",
+        "gold": "1983",
+        "kind": "founded",
+        "a": "Costco was founded in 1983.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Costco?",
+        "gold": "Sinegal",
+        "kind": "founder",
+        "a": "Costco was founded by James Sinegal and Jeffrey Brotman.",
+        "ok": true
+      },
+      {
+        "q": "Where is Costco headquartered?",
+        "gold": "Issaquah",
+        "kind": "hq",
+        "a": "Issaquah, Washington, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Dell Technologies founded?",
+        "gold": "1984",
+        "kind": "founded",
+        "a": "Dell Technologies was founded in 1984.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Dell Technologies?",
+        "gold": "Michael Dell",
+        "kind": "founder",
+        "a": "Dell Technologies was founded by Michael Dell.",
+        "ok": true
+      },
+      {
+        "q": "Where is Dell Technologies headquartered?",
+        "gold": "Round Rock",
+        "kind": "hq",
+        "a": "Round Rock, Texas, USA",
+        "ok": true
+      },
+      {
+        "q": "When was ElevenLabs founded?",
+        "gold": "2022",
+        "kind": "founded",
+        "a": "ElevenLabs was founded in 2022.",
+        "ok": true
+      },
+      {
+        "q": "When was ExxonMobil founded?",
+        "gold": "1999",
+        "kind": "founded",
+        "a": "1999",
+        "ok": true
+      },
+      {
+        "q": "Where is ExxonMobil headquartered?",
+        "gold": "Spring",
+        "kind": "hq",
+        "a": "Spring, Texas, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Ferrari founded?",
+        "gold": "1947",
+        "kind": "founded",
+        "a": "1947",
+        "ok": true
+      },
+      {
+        "q": "Who founded Ferrari?",
+        "gold": "Enzo Ferrari",
+        "kind": "founder",
+        "a": "Ferrari was founded by Enzo Ferrari.",
+        "ok": true
+      },
+      {
+        "q": "Where is Ferrari headquartered?",
+        "gold": "Maranello",
+        "kind": "hq",
+        "a": "Maranello, Italy",
+        "ok": true
+      },
+      {
+        "q": "When was Ford Motor Company founded?",
+        "gold": "1903",
+        "kind": "founded",
+        "a": "1903",
+        "ok": true
+      },
+      {
+        "q": "Who founded Ford Motor Company?",
+        "gold": "Henry Ford",
+        "kind": "founder",
+        "a": "Ford Motor Company was founded by Henry Ford.",
+        "ok": true
+      },
+      {
+        "q": "Where is Ford Motor Company headquartered?",
+        "gold": "Dearborn",
+        "kind": "hq",
+        "a": "Dearborn, Michigan, USA",
+        "ok": true
+      },
+      {
+        "q": "When was GMC founded?",
+        "gold": "1911",
+        "kind": "founded",
+        "a": "1911",
+        "ok": true
+      },
+      {
+        "q": "Where is GMC headquartered?",
+        "gold": "Detroit",
+        "kind": "hq",
+        "a": "Detroit, Michigan, USA.",
+        "ok": true
+      },
+      {
+        "q": "When was General Motors founded?",
+        "gold": "1908",
+        "kind": "founded",
+        "a": "1908",
+        "ok": true
+      },
+      {
+        "q": "Where is General Motors headquartered?",
+        "gold": "Detroit",
+        "kind": "hq",
+        "a": "Detroit, Michigan, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Goldman Sachs founded?",
+        "gold": "1869",
+        "kind": "founded",
+        "a": "Goldman Sachs was founded in 1869.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Goldman Sachs?",
+        "gold": "Marcus Goldman",
+        "kind": "founder",
+        "a": "Marcus Goldman",
+        "ok": true
+      },
+      {
+        "q": "Where is Goldman Sachs headquartered?",
+        "gold": "New York City",
+        "kind": "hq",
+        "a": "New York City, New York, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Google DeepMind founded?",
+        "gold": "2010",
+        "kind": "founded",
+        "a": "(live web research is not wired in yet.)",
+        "ok": false
+      },
+      {
+        "q": "Who founded Google DeepMind?",
+        "gold": "Hassabis",
+        "kind": "founder",
+        "a": "(live web research is not wired in yet.)",
+        "ok": false
+      },
+      {
+        "q": "Where is Google DeepMind headquartered?",
+        "gold": "London",
+        "kind": "hq",
+        "a": "(live web research is not wired in yet.)",
+        "ok": false
+      },
+      {
+        "q": "When was HP (Hewlett-Packard) founded?",
+        "gold": "1939",
+        "kind": "founded",
+        "a": "HP (Hewlett-Packard) was founded in 1939.",
+        "ok": true
+      },
+      {
+        "q": "Who founded HP (Hewlett-Packard)?",
+        "gold": "Bill Hewlett",
+        "kind": "founder",
+        "a": "HP (Hewlett-Packard) was founded by Bill Hewlett and Dave Packard.",
+        "ok": true
+      },
+      {
+        "q": "Where is HP (Hewlett-Packard) headquartered?",
+        "gold": "Palo Alto",
+        "kind": "hq",
+        "a": "Palo Alto, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Harvey AI founded?",
+        "gold": "2022",
+        "kind": "founded",
+        "a": "Harvey AI was founded in 2022.",
+        "ok": true
+      },
+      {
+        "q": "When was Honda founded?",
+        "gold": "1948",
+        "kind": "founded",
+        "a": "Honda was founded in 1948.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Honda?",
+        "gold": "Soichiro Honda",
+        "kind": "founder",
+        "a": "Honda was founded by Soichiro Honda.",
+        "ok": true
+      },
+      {
+        "q": "Where is Honda headquartered?",
+        "gold": "Tokyo",
+        "kind": "hq",
+        "a": "Tokyo, Japan",
+        "ok": true
+      },
+      {
+        "q": "When was Hugging Face founded?",
+        "gold": "2016",
+        "kind": "founded",
+        "a": "Hugging Face was founded in 2016.",
+        "ok": true
+      },
+      {
+        "q": "Where is Hugging Face headquartered?",
+        "gold": "New York City",
+        "kind": "hq",
+        "a": "New York City, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Hyundai founded?",
+        "gold": "1967",
+        "kind": "founded",
+        "a": "1967",
+        "ok": true
+      },
+      {
+        "q": "Where is Hyundai headquartered?",
+        "gold": "Seoul",
+        "kind": "hq",
+        "a": "Seoul, South Korea",
+        "ok": true
+      },
+      {
+        "q": "When was IBM founded?",
+        "gold": "1911",
+        "kind": "founded",
+        "a": "IBM was founded in 1911.",
+        "ok": true
+      },
+      {
+        "q": "Who founded IBM?",
+        "gold": "Flint",
+        "kind": "founder",
+        "a": "IBM was founded by Charles Flint (as CTR; renamed IBM in 1924).",
+        "ok": true
+      },
+      {
+        "q": "Where is IBM headquartered?",
+        "gold": "Armonk",
+        "kind": "hq",
+        "a": "Armonk, New York, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Intel founded?",
+        "gold": "1968",
+        "kind": "founded",
+        "a": "Intel was founded in 1968.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Intel?",
+        "gold": "Moore",
+        "kind": "founder",
+        "a": "Intel was founded by Gordon Moore and Robert Noyce.",
+        "ok": true
+      },
+      {
+        "q": "Where is Intel headquartered?",
+        "gold": "Santa Clara",
+        "kind": "hq",
+        "a": "Santa Clara, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was JPMorgan Chase founded?",
+        "gold": "2000",
+        "kind": "founded",
+        "a": "JPMorgan Chase was founded in 2000.",
+        "ok": true
+      },
+      {
+        "q": "Where is JPMorgan Chase headquartered?",
+        "gold": "New York City",
+        "kind": "hq",
+        "a": "New York City, New York, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Jaguar founded?",
+        "gold": "1922",
+        "kind": "founded",
+        "a": "Jaguar was founded in 1922.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Jaguar?",
+        "gold": "Lyons",
+        "kind": "founder",
+        "a": "William Lyons and William Walmsley (as Swallow Sidecar), and is headquartered in Coventry, West Midlands, UK.",
+        "ok": true
+      },
+      {
+        "q": "Where is Jaguar headquartered?",
+        "gold": "Coventry",
+        "kind": "hq",
+        "a": "Coventry, West Midlands, UK",
+        "ok": true
+      },
+      {
+        "q": "When was Jeep founded?",
+        "gold": "1943",
+        "kind": "founded",
+        "a": "Jeep was founded in 1943.",
+        "ok": true
+      },
+      {
+        "q": "Where is Jeep headquartered?",
+        "gold": "Toledo",
+        "kind": "hq",
+        "a": "Toledo, Ohio, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Johnson & Johnson founded?",
+        "gold": "1886",
+        "kind": "founded",
+        "a": "Johnson & Johnson was founded in 1886.",
+        "ok": true
+      },
+      {
+        "q": "Where is Johnson & Johnson headquartered?",
+        "gold": "New Brunswick",
+        "kind": "hq",
+        "a": "New Brunswick, New Jersey, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Kia founded?",
+        "gold": "1944",
+        "kind": "founded",
+        "a": "1944",
+        "ok": true
+      },
+      {
+        "q": "Who founded Kia?",
+        "gold": "Cheol",
+        "kind": "founder",
+        "a": "Kia was founded by Kim Cheol-ho.",
+        "ok": true
+      },
+      {
+        "q": "Where is Kia headquartered?",
+        "gold": "Seoul",
+        "kind": "hq",
+        "a": "Seoul, South Korea",
+        "ok": true
+      },
+      {
+        "q": "When was Lamborghini founded?",
+        "gold": "1963",
+        "kind": "founded",
+        "a": "Lamborghini was founded in 1963.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Lamborghini?",
+        "gold": "Ferruccio Lamborghini",
+        "kind": "founder",
+        "a": "Lamborghini was founded by Ferruccio Lamborghini.",
+        "ok": true
+      },
+      {
+        "q": "Where is Lamborghini headquartered?",
+        "gold": "Sant'Agata Bolognese",
+        "kind": "hq",
+        "a": "Sant'Agata Bolognese, Italy",
+        "ok": true
+      },
+      {
+        "q": "When was Land Rover founded?",
+        "gold": "1948",
+        "kind": "founded",
+        "a": "Land Rover was founded in 1948.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Land Rover?",
+        "gold": "Wilks",
+        "kind": "founder",
+        "a": "Maurice Wilks founded Land Rover in 1948.",
+        "ok": true
+      },
+      {
+        "q": "Where is Land Rover headquartered?",
+        "gold": "Coventry",
+        "kind": "hq",
+        "a": "Coventry, West Midlands, UK",
+        "ok": true
+      },
+      {
+        "q": "When was Lexus founded?",
+        "gold": "1989",
+        "kind": "founded",
+        "a": "1937",
+        "ok": false
+      },
+      {
+        "q": "Where is Lexus headquartered?",
+        "gold": "Nagoya",
+        "kind": "hq",
+        "a": "Toyota",
+        "ok": false
+      },
+      {
+        "q": "When was LinkedIn founded?",
+        "gold": "2003",
+        "kind": "founded",
+        "a": "LinkedIn was founded in 2003.",
+        "ok": true
+      },
+      {
+        "q": "Who founded LinkedIn?",
+        "gold": "Hoffman",
+        "kind": "founder",
+        "a": "LinkedIn was founded by Reid Hoffman and others.",
+        "ok": true
+      },
+      {
+        "q": "Where is LinkedIn headquartered?",
+        "gold": "Sunnyvale",
+        "kind": "hq",
+        "a": "Sunnyvale, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Mastercard founded?",
+        "gold": "1966",
+        "kind": "founded",
+        "a": "Mastercard was founded in 1966.",
+        "ok": true
+      },
+      {
+        "q": "Where is Mastercard headquartered?",
+        "gold": "Purchase",
+        "kind": "hq",
+        "a": "Purchase, New York, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Mazda founded?",
+        "gold": "1920",
+        "kind": "founded",
+        "a": "Mazda was founded in 1920.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Mazda?",
+        "gold": "Matsuda",
+        "kind": "founder",
+        "a": "Mazda was founded by Jujiro Matsuda.",
+        "ok": true
+      },
+      {
+        "q": "Where is Mazda headquartered?",
+        "gold": "Fuchu",
+        "kind": "hq",
+        "a": "Fuchu, Hiroshima, Japan",
+        "ok": true
+      },
+      {
+        "q": "When was McDonald's founded?",
+        "gold": "1940",
+        "kind": "founded",
+        "a": "McDonald's was founded in 1940.",
+        "ok": true
+      },
+      {
+        "q": "Where is McDonald's headquartered?",
+        "gold": "Chicago",
+        "kind": "hq",
+        "a": "Chicago, Illinois, USA.",
+        "ok": true
+      },
+      {
+        "q": "When was McLaren founded?",
+        "gold": "1985",
+        "kind": "founded",
+        "a": "1985",
+        "ok": true
+      },
+      {
+        "q": "Who founded McLaren?",
+        "gold": "Bruce McLaren",
+        "kind": "founder",
+        "a": "McLaren was founded in 1985.",
+        "ok": false
+      },
+      {
+        "q": "Where is McLaren headquartered?",
+        "gold": "Woking",
+        "kind": "hq",
+        "a": "Woking, Surrey, UK",
+        "ok": true
+      },
+      {
+        "q": "When was Mercedes-Benz founded?",
+        "gold": "1926",
+        "kind": "founded",
+        "a": "1926",
+        "ok": true
+      },
+      {
+        "q": "Who founded Mercedes-Benz?",
+        "gold": "Karl Benz",
+        "kind": "founder",
+        "a": "Mercedes-Benz was founded by Karl Benz and Gottlieb Daimler.",
+        "ok": true
+      },
+      {
+        "q": "Where is Mercedes-Benz headquartered?",
+        "gold": "Stuttgart",
+        "kind": "hq",
+        "a": "Stuttgart, Germany",
+        "ok": true
+      },
+      {
+        "q": "When was Meta Platforms (Facebook) founded?",
+        "gold": "2004",
+        "kind": "founded",
+        "a": "Meta Platforms (Facebook) was founded in 2004.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Meta Platforms (Facebook)?",
+        "gold": "Zuckerberg",
+        "kind": "founder",
+        "a": "Meta Platforms (Facebook) was founded by Mark Zuckerberg, Eduardo Saverin, Dustin Moskovitz, and Chris Hughes.",
+        "ok": true
+      },
+      {
+        "q": "Where is Meta Platforms (Facebook) headquartered?",
+        "gold": "Menlo Park",
+        "kind": "hq",
+        "a": "Menlo Park, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Microsoft founded?",
+        "gold": "1975",
+        "kind": "founded",
+        "a": "Microsoft was founded in 1975.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Microsoft?",
+        "gold": "Gates",
+        "kind": "founder",
+        "a": "Microsoft was founded by Bill Gates and Paul Allen.",
+        "ok": true
+      },
+      {
+        "q": "Where is Microsoft headquartered?",
+        "gold": "Redmond",
+        "kind": "hq",
+        "a": "Redmond, Washington, USA.",
+        "ok": true
+      },
+      {
+        "q": "When was Midjourney founded?",
+        "gold": "2021",
+        "kind": "founded",
+        "a": "Midjourney was founded in 2021.",
+        "ok": true
+      },
+      {
+        "q": "When was Mistral AI founded?",
+        "gold": "2023",
+        "kind": "founded",
+        "a": "Mistral AI was founded in 2023.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Mistral AI?",
+        "gold": "Mensch",
+        "kind": "founder",
+        "a": "Mistral AI was founded by Arthur Mensch, Guillaume Lample, and Timothee Lacroix.",
+        "ok": true
+      },
+      {
+        "q": "Where is Mistral AI headquartered?",
+        "gold": "Paris",
+        "kind": "hq",
+        "a": "Paris, France",
+        "ok": true
+      },
+      {
+        "q": "When was Mitsubishi founded?",
+        "gold": "1970",
+        "kind": "founded",
+        "a": "1970",
+        "ok": true
+      },
+      {
+        "q": "Where is Mitsubishi headquartered?",
+        "gold": "Minato",
+        "kind": "hq",
+        "a": "Minato, Tokyo, Japan",
+        "ok": true
+      },
+      {
+        "q": "When was Netflix founded?",
+        "gold": "1997",
+        "kind": "founded",
+        "a": "Netflix was founded in 1997.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Netflix?",
+        "gold": "Hastings",
+        "kind": "founder",
+        "a": "Netflix was founded by Reed Hastings and Marc Randolph.",
+        "ok": true
+      },
+      {
+        "q": "Where is Netflix headquartered?",
+        "gold": "Los Gatos",
+        "kind": "hq",
+        "a": "Los Gatos, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Nike founded?",
+        "gold": "1964",
+        "kind": "founded",
+        "a": "Nike was founded in 1964.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Nike?",
+        "gold": "Knight",
+        "kind": "founder",
+        "a": "Nike was founded by Phil Knight and Bill Bowerman (as Blue Ribbon Sports).",
+        "ok": true
+      },
+      {
+        "q": "Where is Nike headquartered?",
+        "gold": "Beaverton",
+        "kind": "hq",
+        "a": "Herzogenaurach, Germany",
+        "ok": false
+      },
+      {
+        "q": "When was Nissan founded?",
+        "gold": "1933",
+        "kind": "founded",
+        "a": "1933",
+        "ok": true
+      },
+      {
+        "q": "Who founded Nissan?",
+        "gold": "Aikawa",
+        "kind": "founder",
+        "a": "Yoshisuke Aikawa",
+        "ok": true
+      },
+      {
+        "q": "Where is Nissan headquartered?",
+        "gold": "Yokohama",
+        "kind": "hq",
+        "a": "Yokohama, Kanagawa, Japan",
+        "ok": true
+      },
+      {
+        "q": "When was Nvidia founded?",
+        "gold": "1993",
+        "kind": "founded",
+        "a": "Nvidia was founded in 1994.",
+        "ok": false
+      },
+      {
+        "q": "Who founded Nvidia?",
+        "gold": "Huang",
+        "kind": "founder",
+        "a": "Nvidia was founded by Jensen Huang, Chris Malachowsky, and Curtis Priem.",
+        "ok": true
+      },
+      {
+        "q": "Where is Nvidia headquartered?",
+        "gold": "Santa Clara",
+        "kind": "hq",
+        "a": "Santa Clara, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was OpenAI founded?",
+        "gold": "2015",
+        "kind": "founded",
+        "a": "OpenAI was founded in 2015.",
+        "ok": true
+      },
+      {
+        "q": "Who founded OpenAI?",
+        "gold": "Altman",
+        "kind": "founder",
+        "a": "OpenAI was founded by Sam Altman, Elon Musk, Greg Brockman, Ilya Sutskever, and others.",
+        "ok": true
+      },
+      {
+        "q": "Where is OpenAI headquartered?",
+        "gold": "San Francisco",
+        "kind": "hq",
+        "a": "San Francisco, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Oracle founded?",
+        "gold": "1977",
+        "kind": "founded",
+        "a": "Oracle was founded in 1977.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Oracle?",
+        "gold": "Ellison",
+        "kind": "founder",
+        "a": "Oracle was founded by Larry Ellison, Bob Miner, and Ed Oates.",
+        "ok": true
+      },
+      {
+        "q": "Where is Oracle headquartered?",
+        "gold": "Austin",
+        "kind": "hq",
+        "a": "Austin, Texas, USA",
+        "ok": true
+      },
+      {
+        "q": "When was PayPal founded?",
+        "gold": "1998",
+        "kind": "founded",
+        "a": "PayPal was founded in 1998.",
+        "ok": true
+      },
+      {
+        "q": "Who founded PayPal?",
+        "gold": "Thiel",
+        "kind": "founder",
+        "a": "PayPal was founded by Peter Thiel, Max Levchin, Luke Nosek, and Ken Howery.",
+        "ok": true
+      },
+      {
+        "q": "Where is PayPal headquartered?",
+        "gold": "San Jose",
+        "kind": "hq",
+        "a": "San Jose, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was PepsiCo founded?",
+        "gold": "1965",
+        "kind": "founded",
+        "a": "PepsiCo was founded in 1965.",
+        "ok": true
+      },
+      {
+        "q": "Where is PepsiCo headquartered?",
+        "gold": "Purchase",
+        "kind": "hq",
+        "a": "Purchase, New York, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Perplexity AI founded?",
+        "gold": "2022",
+        "kind": "founded",
+        "a": "Perplexity AI was founded in 2022.",
+        "ok": true
+      },
+      {
+        "q": "Where is Perplexity AI headquartered?",
+        "gold": "San Francisco",
+        "kind": "hq",
+        "a": "San Francisco, California",
+        "ok": true
+      },
+      {
+        "q": "When was Pfizer founded?",
+        "gold": "1849",
+        "kind": "founded",
+        "a": "Pfizer was founded in 1849.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Pfizer?",
+        "gold": "Charles Pfizer",
+        "kind": "founder",
+        "a": "Pfizer was founded by Charles Pfizer and Charles Erhart.",
+        "ok": true
+      },
+      {
+        "q": "Where is Pfizer headquartered?",
+        "gold": "New York City",
+        "kind": "hq",
+        "a": "New York City, New York, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Pika Labs founded?",
+        "gold": "2023",
+        "kind": "founded",
+        "a": "Pika Labs was founded in 2023.",
+        "ok": true
+      },
+      {
+        "q": "When was Porsche founded?",
+        "gold": "1931",
+        "kind": "founded",
+        "a": "Porsche was founded in 1931.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Porsche?",
+        "gold": "Ferdinand Porsche",
+        "kind": "founder",
+        "a": "Porsche was founded by Ferdinand Porsche.",
+        "ok": true
+      },
+      {
+        "q": "Where is Porsche headquartered?",
+        "gold": "Stuttgart",
+        "kind": "hq",
+        "a": "Porsche is headquartered in Stuttgart, Germany.",
+        "ok": true
+      },
+      {
+        "q": "When was Qualcomm founded?",
+        "gold": "1985",
+        "kind": "founded",
+        "a": "Qualcomm was founded in 1985.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Qualcomm?",
+        "gold": "Jacobs",
+        "kind": "founder",
+        "a": "Qualcomm was founded by Irwin Jacobs and Andrew Viterbi.",
+        "ok": true
+      },
+      {
+        "q": "Where is Qualcomm headquartered?",
+        "gold": "San Diego",
+        "kind": "hq",
+        "a": "San Diego, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Reddit founded?",
+        "gold": "2005",
+        "kind": "founded",
+        "a": "Reddit was founded in 2005.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Reddit?",
+        "gold": "Huffman",
+        "kind": "founder",
+        "a": "Reddit was founded by Steve Huffman and Alexis Ohanian.",
+        "ok": true
+      },
+      {
+        "q": "Where is Reddit headquartered?",
+        "gold": "San Francisco",
+        "kind": "hq",
+        "a": "San Francisco, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Renault founded?",
+        "gold": "1899",
+        "kind": "founded",
+        "a": "Renault was founded in 1899.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Renault?",
+        "gold": "Louis Renault",
+        "kind": "founder",
+        "a": "Renault was founded by Louis Renault, Marcel Renault, and Fernand Renault, and is headquartered in Boulogne-Billancourt, France.",
+        "ok": true
+      },
+      {
+        "q": "Where is Renault headquartered?",
+        "gold": "Boulogne-Billancourt",
+        "kind": "hq",
+        "a": "Boulogne-Billancourt, France",
+        "ok": true
+      },
+      {
+        "q": "When was Runway founded?",
+        "gold": "2018",
+        "kind": "founded",
+        "a": "Runway was founded in 2018.",
+        "ok": true
+      },
+      {
+        "q": "When was Salesforce founded?",
+        "gold": "1999",
+        "kind": "founded",
+        "a": "Salesforce was founded in 1999.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Salesforce?",
+        "gold": "Benioff",
+        "kind": "founder",
+        "a": "Salesforce was founded by Marc Benioff and Parker Harris.",
+        "ok": true
+      },
+      {
+        "q": "Where is Salesforce headquartered?",
+        "gold": "San Francisco",
+        "kind": "hq",
+        "a": "Salesforce is headquartered in San Francisco, California, USA.",
+        "ok": true
+      },
+      {
+        "q": "When was Samsung Electronics founded?",
+        "gold": "1969",
+        "kind": "founded",
+        "a": "1969",
+        "ok": true
+      },
+      {
+        "q": "Who founded Samsung Electronics?",
+        "gold": "Byung",
+        "kind": "founder",
+        "a": "Samsung Electronics was founded by Lee Byung-chul (Samsung Group, 1938).",
+        "ok": true
+      },
+      {
+        "q": "Where is Samsung Electronics headquartered?",
+        "gold": "Suwon",
+        "kind": "hq",
+        "a": "Suwon, South Korea",
+        "ok": true
+      },
+      {
+        "q": "When was Saudi Aramco founded?",
+        "gold": "1933",
+        "kind": "founded",
+        "a": "Saudi Aramco was founded in 1933.",
+        "ok": true
+      },
+      {
+        "q": "Where is Saudi Aramco headquartered?",
+        "gold": "Dhahran",
+        "kind": "hq",
+        "a": "Dhahran, Saudi Arabia",
+        "ok": true
+      },
+      {
+        "q": "When was Scale AI founded?",
+        "gold": "2016",
+        "kind": "founded",
+        "a": "Scale AI was founded in 2016.",
+        "ok": true
+      },
+      {
+        "q": "Where is Scale AI headquartered?",
+        "gold": "San Francisco",
+        "kind": "hq",
+        "a": "San Francisco, California",
+        "ok": true
+      },
+      {
+        "q": "When was Sony founded?",
+        "gold": "1946",
+        "kind": "founded",
+        "a": "1946",
+        "ok": true
+      },
+      {
+        "q": "Who founded Sony?",
+        "gold": "Ibuka",
+        "kind": "founder",
+        "a": "Sony was founded by Masaru Ibuka and Akio Morita.",
+        "ok": true
+      },
+      {
+        "q": "Where is Sony headquartered?",
+        "gold": "Tokyo",
+        "kind": "hq",
+        "a": "Tokyo, Japan",
+        "ok": true
+      },
+      {
+        "q": "When was SpaceX founded?",
+        "gold": "2002",
+        "kind": "founded",
+        "a": "SpaceX was founded in 2002.",
+        "ok": true
+      },
+      {
+        "q": "Who founded SpaceX?",
+        "gold": "Musk",
+        "kind": "founder",
+        "a": "SpaceX was founded by Elon Musk.",
+        "ok": true
+      },
+      {
+        "q": "Where is SpaceX headquartered?",
+        "gold": "Hawthorne",
+        "kind": "hq",
+        "a": "Hawthorne, California, USA.",
+        "ok": true
+      },
+      {
+        "q": "When was Spotify founded?",
+        "gold": "2006",
+        "kind": "founded",
+        "a": "Spotify was founded in 2006.",
+        "ok": true
+      },
+      {
+        "q": "Where is Spotify headquartered?",
+        "gold": "Stockholm",
+        "kind": "hq",
+        "a": "Stockholm, Sweden",
+        "ok": true
+      },
+      {
+        "q": "When was Stability AI founded?",
+        "gold": "2020",
+        "kind": "founded",
+        "a": "Stability AI was founded in 2020.",
+        "ok": true
+      },
+      {
+        "q": "When was Starbucks founded?",
+        "gold": "1971",
+        "kind": "founded",
+        "a": "Starbucks was founded in 1971.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Starbucks?",
+        "gold": "Baldwin",
+        "kind": "founder",
+        "a": "Starbucks was founded by Jerry Baldwin, Zev Siegl, and Gordon Bowker.",
+        "ok": true
+      },
+      {
+        "q": "Where is Starbucks headquartered?",
+        "gold": "Seattle",
+        "kind": "hq",
+        "a": "Seattle, Washington, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Stellantis founded?",
+        "gold": "2021",
+        "kind": "founded",
+        "a": "Stellantis was founded in 2021.",
+        "ok": true
+      },
+      {
+        "q": "Where is Stellantis headquartered?",
+        "gold": "Amsterdam",
+        "kind": "hq",
+        "a": "Amsterdam, Netherlands",
+        "ok": true
+      },
+      {
+        "q": "When was Subaru founded?",
+        "gold": "1953",
+        "kind": "founded",
+        "a": "1953",
+        "ok": true
+      },
+      {
+        "q": "Who founded Subaru?",
+        "gold": "Kita",
+        "kind": "founder",
+        "a": "Kenji Kita",
+        "ok": true
+      },
+      {
+        "q": "Where is Subaru headquartered?",
+        "gold": "Shibuya",
+        "kind": "hq",
+        "a": "Shibuya, Tokyo, Japan",
+        "ok": true
+      },
+      {
+        "q": "When was Suno founded?",
+        "gold": "2023",
+        "kind": "founded",
+        "a": "Suno was founded in 2023.",
+        "ok": true
+      },
+      {
+        "q": "When was TSMC founded?",
+        "gold": "1987",
+        "kind": "founded",
+        "a": "TSMC was founded in 1987.",
+        "ok": true
+      },
+      {
+        "q": "Who founded TSMC?",
+        "gold": "Chang",
+        "kind": "founder",
+        "a": "TSMC was founded by Morris Chang.",
+        "ok": true
+      },
+      {
+        "q": "Where is TSMC headquartered?",
+        "gold": "Hsinchu",
+        "kind": "hq",
+        "a": "Hsinchu, Taiwan",
+        "ok": true
+      },
+      {
+        "q": "When was Tesla founded?",
+        "gold": "2003",
+        "kind": "founded",
+        "a": "Tesla was founded in 2003.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Tesla?",
+        "gold": "Eberhard",
+        "kind": "founder",
+        "a": "Tesla was founded by Martin Eberhard and Marc Tarpenning (Elon Musk joined 2004).",
+        "ok": true
+      },
+      {
+        "q": "Where is Tesla headquartered?",
+        "gold": "Austin",
+        "kind": "hq",
+        "a": "Austin, Texas, USA",
+        "ok": true
+      },
+      {
+        "q": "When was The Coca-Cola Company founded?",
+        "gold": "1886",
+        "kind": "founded",
+        "a": "The Coca-Cola Company was founded in 1886.",
+        "ok": true
+      },
+      {
+        "q": "Who founded The Coca-Cola Company?",
+        "gold": "Candler",
+        "kind": "founder",
+        "a": "The Coca-Cola Company was founded by Asa Candler (drink invented by John Pemberton).",
+        "ok": true
+      },
+      {
+        "q": "Where is The Coca-Cola Company headquartered?",
+        "gold": "Atlanta",
+        "kind": "hq",
+        "a": "Atlanta, Georgia, USA",
+        "ok": true
+      },
+      {
+        "q": "When was The Home Depot founded?",
+        "gold": "1978",
+        "kind": "founded",
+        "a": "1978",
+        "ok": true
+      },
+      {
+        "q": "Who founded The Home Depot?",
+        "gold": "Marcus",
+        "kind": "founder",
+        "a": "The Home Depot was founded by Bernie Marcus and Arthur Blank.",
+        "ok": true
+      },
+      {
+        "q": "Where is The Home Depot headquartered?",
+        "gold": "Atlanta",
+        "kind": "hq",
+        "a": "Atlanta, Georgia, USA",
+        "ok": true
+      },
+      {
+        "q": "When was The Walt Disney Company founded?",
+        "gold": "1923",
+        "kind": "founded",
+        "a": "1923",
+        "ok": true
+      },
+      {
+        "q": "Where is The Walt Disney Company headquartered?",
+        "gold": "Burbank",
+        "kind": "hq",
+        "a": "Burbank, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Toyota founded?",
+        "gold": "1937",
+        "kind": "founded",
+        "a": "Toyota was founded in 1937.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Toyota?",
+        "gold": "Toyoda",
+        "kind": "founder",
+        "a": "Toyota was founded by Kiichiro Toyoda.",
+        "ok": true
+      },
+      {
+        "q": "Where is Toyota headquartered?",
+        "gold": "Toyota City",
+        "kind": "hq",
+        "a": "Toyota City, Japan",
+        "ok": true
+      },
+      {
+        "q": "When was Twitter (X) founded?",
+        "gold": "2006",
+        "kind": "founded",
+        "a": "Twitter (X) was founded in 2006.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Twitter (X)?",
+        "gold": "Dorsey",
+        "kind": "founder",
+        "a": "Twitter (X) was founded by Jack Dorsey, Biz Stone, Evan Williams, and Noah Glass.",
+        "ok": true
+      },
+      {
+        "q": "Where is Twitter (X) headquartered?",
+        "gold": "San Francisco",
+        "kind": "hq",
+        "a": "San Francisco, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Uber founded?",
+        "gold": "2009",
+        "kind": "founded",
+        "a": "Uber was founded in 2009.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Uber?",
+        "gold": "Kalanick",
+        "kind": "founder",
+        "a": "Uber was founded by Travis Kalanick and Garrett Camp.",
+        "ok": true
+      },
+      {
+        "q": "Where is Uber headquartered?",
+        "gold": "San Francisco",
+        "kind": "hq",
+        "a": "San Francisco, California, USA.",
+        "ok": true
+      },
+      {
+        "q": "When was Visa founded?",
+        "gold": "1958",
+        "kind": "founded",
+        "a": "Visa was founded in 1958.",
+        "ok": true
+      },
+      {
+        "q": "Where is Visa headquartered?",
+        "gold": "Foster City",
+        "kind": "hq",
+        "a": "Foster City, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Volkswagen founded?",
+        "gold": "1937",
+        "kind": "founded",
+        "a": "1937",
+        "ok": true
+      },
+      {
+        "q": "Where is Volkswagen headquartered?",
+        "gold": "Wolfsburg",
+        "kind": "hq",
+        "a": "Wolfsburg, Germany",
+        "ok": true
+      },
+      {
+        "q": "When was Volvo founded?",
+        "gold": "1927",
+        "kind": "founded",
+        "a": "Volvo was founded in 1927.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Volvo?",
+        "gold": "Gabrielsson",
+        "kind": "founder",
+        "a": "Volvo was founded by Assar Gabrielsson and Gustaf Larson.",
+        "ok": true
+      },
+      {
+        "q": "Where is Volvo headquartered?",
+        "gold": "Gothenburg",
+        "kind": "hq",
+        "a": "Gothenburg, Sweden",
+        "ok": true
+      },
+      {
+        "q": "When was Walmart founded?",
+        "gold": "1962",
+        "kind": "founded",
+        "a": "Walmart was founded in 1962.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Walmart?",
+        "gold": "Walton",
+        "kind": "founder",
+        "a": "Walmart was founded by Sam Walton.",
+        "ok": true
+      },
+      {
+        "q": "Where is Walmart headquartered?",
+        "gold": "Bentonville",
+        "kind": "hq",
+        "a": "Bentonville, Arkansas, USA",
+        "ok": true
+      },
+      {
+        "q": "When was xAI founded?",
+        "gold": "2023",
+        "kind": "founded",
+        "a": "xAI was founded in 2023.",
+        "ok": true
+      },
+      {
+        "q": "Who founded xAI?",
+        "gold": "Musk",
+        "kind": "founder",
+        "a": "xAI was founded by Elon Musk.",
+        "ok": true
+      },
+      {
+        "q": "Where is xAI headquartered?",
+        "gold": "San Francisco Bay Area",
+        "kind": "hq",
+        "a": "San Francisco Bay Area, California, USA",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, ElevenLabs or Chevrolet?",
+        "gold": "Chevrolet",
+        "kind": "compare",
+        "a": "ElevenLabs was founded by Elon Musk.",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the E-Type?",
+        "gold": "Lyons",
+        "kind": "indirect",
+        "a": "Jaguar Land Rover",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, PayPal or Lexus?",
+        "gold": "Lexus",
+        "kind": "compare",
+        "a": "PayPal was founded by Peter Thiel, Max Levchin, Luke Nosek, and Ken Howery.",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the Netflix streaming platform?",
+        "gold": "Hastings",
+        "kind": "indirect",
+        "a": "Reed Hastings and Marc Randolph",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, PepsiCo or Johnson & Johnson?",
+        "gold": "Johnson & Johnson",
+        "kind": "compare",
+        "a": "PepsiCo was founded by Johnson & Johnson.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Watson?",
+        "gold": "Flint",
+        "kind": "indirect",
+        "a": "Charles Flint (as CTR; renamed IBM in 1924)",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Walmart stores?",
+        "gold": "Walton",
+        "kind": "indirect",
+        "a": "Sam Walton",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the LinkedIn network?",
+        "gold": "Hoffman",
+        "kind": "indirect",
+        "a": "Reid Hoffman and others",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Mistral 7B?",
+        "gold": "Mensch",
+        "kind": "indirect",
+        "a": "Arthur Mensch, Guillaume Lample, and Timothee Lacroix",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Kia or Costco?",
+        "gold": "Kia",
+        "kind": "compare",
+        "a": "Kia was founded by Kim Cheol-ho.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Twitter (X) or Airbnb?",
+        "gold": "Twitter (X)",
+        "kind": "compare",
+        "a": "Twitter (X) was founded by Jack Dorsey, Biz Stone, Evan Williams, and Noah Glass.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, TSMC or Uber?",
+        "gold": "TSMC",
+        "kind": "compare",
+        "a": "TSMC was founded by Morris Chang.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Pika Labs or Google DeepMind?",
+        "gold": "Google DeepMind",
+        "kind": "compare",
+        "a": "(live web research is not wired in yet.)",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the C-Class?",
+        "gold": "Karl Benz",
+        "kind": "indirect",
+        "a": "The C-Class was founded by John D Rockerfeller.",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, GMC or Dell Technologies?",
+        "gold": "GMC",
+        "kind": "compare",
+        "a": "GMC was founded by the General Motors Truck Company.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Adobe or McLaren?",
+        "gold": "Adobe",
+        "kind": "compare",
+        "a": "Adobe was founded by John Warnock and Charles Geschke.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the PCs?",
+        "gold": "Bill Hewlett",
+        "kind": "indirect",
+        "a": "I do not know. The context does not contain that information.",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, Nvidia or xAI?",
+        "gold": "Nvidia",
+        "kind": "compare",
+        "a": "Nvidia was founded by Jensen Huang, Chris Malachowsky, and Curtis Priem.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Microsoft or Spotify?",
+        "gold": "Microsoft",
+        "kind": "compare",
+        "a": "Microsoft was founded by Bill Gates and Paul Allen.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Porsche or IBM?",
+        "gold": "IBM",
+        "kind": "compare",
+        "a": "Porsche was founded by Ferdinand Porsche.",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, Stability AI or SpaceX?",
+        "gold": "SpaceX",
+        "kind": "compare",
+        "a": "Stability AI was founded by Daniela Amodei, Dario Amodei, Jack Clark, Jared Kaplan, Sam McCandlish, and others.",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, Sony or Mazda?",
+        "gold": "Mazda",
+        "kind": "compare",
+        "a": "Sony was founded by Masaru Ibuka and Akio Morita.",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the Costco warehouses?",
+        "gold": "Sinegal",
+        "kind": "indirect",
+        "a": "James Sinegal and Jeffrey Brotman",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the AlphaGo?",
+        "gold": "Hassabis",
+        "kind": "indirect",
+        "a": "Demis Hassabis, Shane Legg, and Mustafa Suleyman",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Ryzen?",
+        "gold": "Sanders",
+        "kind": "indirect",
+        "a": "AMD was founded by Jerry Sanders and others.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Anthropic or Mastercard?",
+        "gold": "Mastercard",
+        "kind": "compare",
+        "a": "Anthropic was founded by Daniela Amodei, Dario Amodei, Jack Clark, Jared Kaplan, Sam McCandlish, and others.",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, OpenAI or BYD?",
+        "gold": "BYD",
+        "kind": "compare",
+        "a": "BYD was founded by Sam Altman, Elon Musk, Greg Brockman, Ilya Sutskever, and others.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the PayPal?",
+        "gold": "Thiel",
+        "kind": "indirect",
+        "a": "PayPal was founded by Peter Thiel, Max Levchin, Luke Nosek, and Ken Howery.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the ChatGPT?",
+        "gold": "Altman",
+        "kind": "indirect",
+        "a": "OpenAI was founded by Sam Altman, Elon Musk, Greg Brockman, Ilya Sutskever, and others.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Amazon or Mitsubishi?",
+        "gold": "Mitsubishi",
+        "kind": "compare",
+        "a": "Amazon was founded by Jeff Bezos.",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the Formula 1 racing?",
+        "gold": "Enzo Ferrari",
+        "kind": "indirect",
+        "a": "Enzo Ferrari",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Runway or Alphabet (Google)?",
+        "gold": "Alphabet (Google)",
+        "kind": "compare",
+        "a": "(live web research is not wired in yet.)",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, Midjourney or Perplexity AI?",
+        "gold": "Midjourney",
+        "kind": "compare",
+        "a": "Midjourney was founded by David Holz. Perplexity AI was founded by Perplexity AI.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Outback?",
+        "gold": "Kita",
+        "kind": "indirect",
+        "a": "Kenji Kita",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the PlayStation?",
+        "gold": "Ibuka",
+        "kind": "indirect",
+        "a": "Masaru Ibuka and Akio Morita",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Qualcomm or Samsung Electronics?",
+        "gold": "Samsung Electronics",
+        "kind": "compare",
+        "a": "Qualcomm was founded by Irwin Jacobs and Andrew Viterbi.",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the Grok chatbot?",
+        "gold": "Musk",
+        "kind": "indirect",
+        "a": "xAI was founded by Elon Musk.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Sportage?",
+        "gold": "Cheol",
+        "kind": "indirect",
+        "a": "The Coca-Cola Company was founded by Phil Knight and Bill Bowerman (as Blue Ribbon Sports).",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the Claude model family?",
+        "gold": "Amodei",
+        "kind": "indirect",
+        "a": "Anthropic",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the Defender?",
+        "gold": "Wilks",
+        "kind": "indirect",
+        "a": "Maurice Wilks",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, ExxonMobil or Hugging Face?",
+        "gold": "ExxonMobil",
+        "kind": "compare",
+        "a": "ExxonMobil was founded by merger of Exxon and Mobil (roots in Standard Oil, 1870).",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, McDonald's or Volvo?",
+        "gold": "Volvo",
+        "kind": "compare",
+        "a": "McDonald's was founded by Richard and Maurice McDonald (franchised by Ray Kroc from 1955).",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the Model S?",
+        "gold": "Eberhard",
+        "kind": "indirect",
+        "a": "I do not know. The context does not contain that information.",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the Command models?",
+        "gold": "Gomez",
+        "kind": "indirect",
+        "a": "Rion",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the Corolla?",
+        "gold": "Toyoda",
+        "kind": "indirect",
+        "a": "Kiichiro Toyoda",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Vantage?",
+        "gold": "Lionel Martin",
+        "kind": "indirect",
+        "a": "Lionel Martin",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Photoshop?",
+        "gold": "Warnock",
+        "kind": "indirect",
+        "a": "Adobe was founded by John Warnock and Charles Geschke.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Berkshire Hathaway or Suno?",
+        "gold": "Berkshire Hathaway",
+        "kind": "compare",
+        "a": "Berkshire Hathaway was founded by originally a textile maker; led by Warren Buffett from 1965.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Clio?",
+        "gold": "Louis Renault",
+        "kind": "indirect",
+        "a": "Clio, Megane, Zoe, and Scenic",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the Oracle Database?",
+        "gold": "Ellison",
+        "kind": "indirect",
+        "a": "Larry Ellison, Bob Miner, and Ed Oates",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Audi or Starbucks?",
+        "gold": "Audi",
+        "kind": "compare",
+        "a": "Audi was founded by August Horch.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the 911?",
+        "gold": "Ferdinand Porsche",
+        "kind": "indirect",
+        "a": "Ferdinand Porsche",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the GeForce GPUs?",
+        "gold": "Huang",
+        "kind": "indirect",
+        "a": "Nvidia",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, General Motors or Walmart?",
+        "gold": "General Motors",
+        "kind": "compare",
+        "a": "General Motors was founded by William C. Durant.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Jeep or Salesforce?",
+        "gold": "Jeep",
+        "kind": "compare",
+        "a": "Jeep was founded by Willys-Overland.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Visa or Stellantis?",
+        "gold": "Visa",
+        "kind": "compare",
+        "a": "Visa was founded by Bank of America (as BankAmericard).",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Salesforce CRM?",
+        "gold": "Benioff",
+        "kind": "indirect",
+        "a": "The maker of the Salesforce CRM was Marc Benioff and Parker Harris.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, The Coca-Cola Company or Pfizer?",
+        "gold": "Pfizer",
+        "kind": "compare",
+        "a": "The Coca-Cola Company was founded by Asa Candler (drink invented by John Pemberton).",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the Han?",
+        "gold": "Chuanfu",
+        "kind": "indirect",
+        "a": "BYD was founded in 1995 by Wang Chuanfu.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, The Home Depot or Scale AI?",
+        "gold": "The Home Depot",
+        "kind": "compare",
+        "a": "The Home Depot was founded by Bernie Marcus and Arthur Blank.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the iPhone?",
+        "gold": "Jobs",
+        "kind": "indirect",
+        "a": "Steve Jobs",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Google Search?",
+        "gold": "Page",
+        "kind": "indirect",
+        "a": "(live web research is not wired in yet.)",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the X/Twitter platform?",
+        "gold": "Dorsey",
+        "kind": "indirect",
+        "a": "Jack Dorsey, Biz Stone, Evan Williams, and Noah Glass",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the XC90?",
+        "gold": "Gabrielsson",
+        "kind": "indirect",
+        "a": "Assar Gabrielsson",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, HP (Hewlett-Packard) or Intel?",
+        "gold": "HP (Hewlett-Packard)",
+        "kind": "compare",
+        "a": "HP (Hewlett-Packard) was founded by Bill Hewlett and Dave Packard.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Core?",
+        "gold": "Moore",
+        "kind": "indirect",
+        "a": "The C-Suite architecture",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the Falcon 9?",
+        "gold": "Musk",
+        "kind": "indirect",
+        "a": "SpaceX was founded by Elon Musk.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the 720S?",
+        "gold": "Bruce McLaren",
+        "kind": "indirect",
+        "a": "I do not know. The context does not contain that information.",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, AMD or JPMorgan Chase?",
+        "gold": "AMD",
+        "kind": "compare",
+        "a": "AMD was founded by Jerry Sanders and others.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Air Jordan?",
+        "gold": "Knight",
+        "kind": "indirect",
+        "a": "Phil Knight and Bill Bowerman",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Airbnb platform?",
+        "gold": "Chesky",
+        "kind": "indirect",
+        "a": "Brian Chesky, Joe Gebbia, and Nathan Blecharczyk",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Windows?",
+        "gold": "Gates",
+        "kind": "indirect",
+        "a": "Microsoft",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the Aventador?",
+        "gold": "Ferruccio Lamborghini",
+        "kind": "indirect",
+        "a": "Lamborghini-Aventador-Type-R-2016",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the Reddit forums?",
+        "gold": "Huffman",
+        "kind": "indirect",
+        "a": "Steve Huffman and Alexis Ohanian",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Mercedes-Benz or Harvey AI?",
+        "gold": "Mercedes-Benz",
+        "kind": "compare",
+        "a": "Mercedes-Benz was founded by Karl Benz and Gottlieb Daimler.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Dell PCs?",
+        "gold": "Michael Dell",
+        "kind": "indirect",
+        "a": "Dell Technologies was founded by Michael Dell.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Snapdragon processors?",
+        "gold": "Jacobs",
+        "kind": "indirect",
+        "a": "Qualcomm was founded by Irwin Jacobs and Andrew Viterbi.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Renault or Hyundai?",
+        "gold": "Renault",
+        "kind": "compare",
+        "a": "Renault was founded by Louis Renault, Marcel Renault, and Fernand Renault.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Galaxy phones?",
+        "gold": "Byung",
+        "kind": "indirect",
+        "a": "Lee Byung-chul (Samsung Group, 1938)",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Adidas or Toyota?",
+        "gold": "Toyota",
+        "kind": "compare",
+        "a": "Adidas was founded by Adi Dassler.",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, Aston Martin or Apple?",
+        "gold": "Aston Martin",
+        "kind": "compare",
+        "a": "Aston Martin was founded by Lionel Martin and Robert Bamford.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, The Walt Disney Company or Goldman Sachs?",
+        "gold": "Goldman Sachs",
+        "kind": "compare",
+        "a": "The Walt Disney Company was founded by Walt Disney and Roy O. Disney.",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, Saudi Aramco or LinkedIn?",
+        "gold": "Saudi Aramco",
+        "kind": "compare",
+        "a": "Saudi Aramco was founded by LinkedIn.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Uber?",
+        "gold": "Kalanick",
+        "kind": "indirect",
+        "a": "Travis Kalanick and Garrett Camp",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Character AI or Subaru?",
+        "gold": "Subaru",
+        "kind": "compare",
+        "a": "Character AI was founded by former Google researchers who worked on LaMDA.",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the MX-5 Miata?",
+        "gold": "Matsuda",
+        "kind": "indirect",
+        "a": "Jujiro Matsuda",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Facebook?",
+        "gold": "Zuckerberg",
+        "kind": "indirect",
+        "a": "Meta Platforms (Facebook) was founded by Mark Zuckerberg, Eduardo Saverin, Dustin Moskovitz, and Chris Hughes.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, BMW or Mistral AI?",
+        "gold": "BMW",
+        "kind": "compare",
+        "a": "BMW was founded by Mistral AI.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Altima?",
+        "gold": "Aikawa",
+        "kind": "indirect",
+        "a": "Yoshisuke Aikawa",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Tesla or Ferrari?",
+        "gold": "Ferrari",
+        "kind": "compare",
+        "a": "Tesla was founded by Martin Eberhard and Marc Tarpenning (Elon Musk joined 2004).",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the Coca-Cola?",
+        "gold": "Candler",
+        "kind": "indirect",
+        "a": "Asa Candler (drink invented by John Pemberton)",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Reddit or Nissan?",
+        "gold": "Nissan",
+        "kind": "compare",
+        "a": "Reddit was founded by Steve Huffman and Alexis Ohanian.",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, Netflix or Oracle?",
+        "gold": "Oracle",
+        "kind": "compare",
+        "a": "Netflix was founded by Reed Hastings and Marc Randolph.",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, Lamborghini or Nike?",
+        "gold": "Lamborghini",
+        "kind": "compare",
+        "a": "Lamborghini was founded by Ferruccio Lamborghini. Nike was founded by Audi/Volkswagen Group.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the 737?",
+        "gold": "William Boeing",
+        "kind": "indirect",
+        "a": "Boeing was founded by William Boeing.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Amazon.com?",
+        "gold": "Bezos",
+        "kind": "indirect",
+        "a": "Jeff Bezos",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Civic?",
+        "gold": "Soichiro Honda",
+        "kind": "indirect",
+        "a": "Soichiro Honda",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Model T?",
+        "gold": "Henry Ford",
+        "kind": "indirect",
+        "a": "BERT",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, Jaguar or Cohere?",
+        "gold": "Jaguar",
+        "kind": "compare",
+        "a": "Jaguar was founded by William Lyons and William Walmsley.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Cisco Systems or Volkswagen?",
+        "gold": "Volkswagen",
+        "kind": "compare",
+        "a": "Cisco Systems was founded by Leonard Bosack and Sandy Lerner.",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the Corvette?",
+        "gold": "Louis Chevrolet",
+        "kind": "indirect",
+        "a": "Ferdinand Porsche",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the 3 Series?",
+        "gold": "Rapp",
+        "kind": "indirect",
+        "a": "BMW was founded by Karl Rapp and Gustav Otto.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Ford Motor Company or Boeing?",
+        "gold": "Ford Motor Company",
+        "kind": "compare",
+        "a": "Ford Motor Company was founded by Henry Ford.",
+        "ok": true
+      }
+    ]
+  },
+  "sentences": {
+    "acc": 0.8857142857142857,
+    "secs": 209,
+    "by_kind": {
+      "compare": 0.717391304347826,
+      "founded": 0.968421052631579,
+      "founder": 0.9384615384615385,
+      "hq": 0.9425287356321839,
+      "indirect": 0.7368421052631579
+    },
+    "rows": [
+      {
+        "q": "When was AMD founded?",
+        "gold": "1969",
+        "kind": "founded",
+        "a": "AMD was founded in 1969.",
+        "ok": true
+      },
+      {
+        "q": "Who founded AMD?",
+        "gold": "Sanders",
+        "kind": "founder",
+        "a": "AMD was founded by Jerry Sanders and others.",
+        "ok": true
+      },
+      {
+        "q": "Where is AMD headquartered?",
+        "gold": "Santa Clara",
+        "kind": "hq",
+        "a": "Santa Clara, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Adidas founded?",
+        "gold": "1949",
+        "kind": "founded",
+        "a": "Adidas was founded in 1949.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Adidas?",
+        "gold": "Dassler",
+        "kind": "founder",
+        "a": "Adidas was founded by Adi Dassler.",
+        "ok": true
+      },
+      {
+        "q": "Where is Adidas headquartered?",
+        "gold": "Herzogenaurach",
+        "kind": "hq",
+        "a": "Herzogenaurach, Germany",
+        "ok": true
+      },
+      {
+        "q": "When was Adobe founded?",
+        "gold": "1982",
+        "kind": "founded",
+        "a": "Adobe was founded in 1982.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Adobe?",
+        "gold": "Warnock",
+        "kind": "founder",
+        "a": "Adobe was founded by John Warnock and Charles Geschke.",
+        "ok": true
+      },
+      {
+        "q": "Where is Adobe headquartered?",
+        "gold": "San Jose",
+        "kind": "hq",
+        "a": "San Jose, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Airbnb founded?",
+        "gold": "2008",
+        "kind": "founded",
+        "a": "Airbnb was founded in 2008.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Airbnb?",
+        "gold": "Chesky",
+        "kind": "founder",
+        "a": "Airbnb was founded by Brian Chesky, Joe Gebbia, and Nathan Blecharczyk.",
+        "ok": true
+      },
+      {
+        "q": "Where is Airbnb headquartered?",
+        "gold": "San Francisco",
+        "kind": "hq",
+        "a": "San Francisco, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Alphabet (Google) founded?",
+        "gold": "1998",
+        "kind": "founded",
+        "a": "(live web research is not wired in yet.)",
+        "ok": false
+      },
+      {
+        "q": "Who founded Alphabet (Google)?",
+        "gold": "Page",
+        "kind": "founder",
+        "a": "(live web research is not wired in yet.)",
+        "ok": false
+      },
+      {
+        "q": "Where is Alphabet (Google) headquartered?",
+        "gold": "Mountain View",
+        "kind": "hq",
+        "a": "(live web research is not wired in yet.)",
+        "ok": false
+      },
+      {
+        "q": "When was Amazon founded?",
+        "gold": "1994",
+        "kind": "founded",
+        "a": "Amazon was founded in 1994.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Amazon?",
+        "gold": "Bezos",
+        "kind": "founder",
+        "a": "Amazon was founded by Jeff Bezos.",
+        "ok": true
+      },
+      {
+        "q": "Where is Amazon headquartered?",
+        "gold": "Seattle",
+        "kind": "hq",
+        "a": "Seattle, Washington, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Anthropic founded?",
+        "gold": "2021",
+        "kind": "founded",
+        "a": "Anthropic was founded in 2021.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Anthropic?",
+        "gold": "Amodei",
+        "kind": "founder",
+        "a": "Anthropic was founded by former members of OpenAI.",
+        "ok": false
+      },
+      {
+        "q": "Where is Anthropic headquartered?",
+        "gold": "San Francisco",
+        "kind": "hq",
+        "a": "San Francisco, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Apple founded?",
+        "gold": "1976",
+        "kind": "founded",
+        "a": "1976",
+        "ok": true
+      },
+      {
+        "q": "Who founded Apple?",
+        "gold": "Jobs",
+        "kind": "founder",
+        "a": "Apple was founded by Steve Jobs, Steve Wozniak, and Ronald Wayne.",
+        "ok": true
+      },
+      {
+        "q": "Where is Apple headquartered?",
+        "gold": "Cupertino",
+        "kind": "hq",
+        "a": "Cupertino, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Aston Martin founded?",
+        "gold": "1913",
+        "kind": "founded",
+        "a": "Aston Martin was founded in 1913.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Aston Martin?",
+        "gold": "Lionel Martin",
+        "kind": "founder",
+        "a": "Aston Martin was founded by Lionel Martin and Robert Bamford.",
+        "ok": true
+      },
+      {
+        "q": "Where is Aston Martin headquartered?",
+        "gold": "Gaydon",
+        "kind": "hq",
+        "a": "Gaydon, Warwickshire, UK",
+        "ok": true
+      },
+      {
+        "q": "When was Audi founded?",
+        "gold": "1909",
+        "kind": "founded",
+        "a": "Audi was founded in 1909.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Audi?",
+        "gold": "Horch",
+        "kind": "founder",
+        "a": "Audi was founded by August Horch.",
+        "ok": true
+      },
+      {
+        "q": "Where is Audi headquartered?",
+        "gold": "Ingolstadt",
+        "kind": "hq",
+        "a": "Ingolstadt, Bavaria, Germany",
+        "ok": true
+      },
+      {
+        "q": "When was BMW founded?",
+        "gold": "1916",
+        "kind": "founded",
+        "a": "BMW was founded in 1916.",
+        "ok": true
+      },
+      {
+        "q": "Who founded BMW?",
+        "gold": "Rapp",
+        "kind": "founder",
+        "a": "BMW was founded by Founded in Munich.",
+        "ok": false
+      },
+      {
+        "q": "Where is BMW headquartered?",
+        "gold": "Munich",
+        "kind": "hq",
+        "a": "Munich, Germany",
+        "ok": true
+      },
+      {
+        "q": "When was BYD founded?",
+        "gold": "1995",
+        "kind": "founded",
+        "a": "BYD was founded in 1995.",
+        "ok": true
+      },
+      {
+        "q": "Who founded BYD?",
+        "gold": "Chuanfu",
+        "kind": "founder",
+        "a": "BYD was founded by Wang Chuanfu.",
+        "ok": true
+      },
+      {
+        "q": "Where is BYD headquartered?",
+        "gold": "Shenzhen",
+        "kind": "hq",
+        "a": "Shenzhen, Guangdong, China",
+        "ok": true
+      },
+      {
+        "q": "When was Berkshire Hathaway founded?",
+        "gold": "1839",
+        "kind": "founded",
+        "a": "Berkshire Hathaway was founded in 1839.",
+        "ok": true
+      },
+      {
+        "q": "Where is Berkshire Hathaway headquartered?",
+        "gold": "Omaha",
+        "kind": "hq",
+        "a": "Omaha, Nebraska, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Boeing founded?",
+        "gold": "1916",
+        "kind": "founded",
+        "a": "Boeing was founded in 1916.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Boeing?",
+        "gold": "William Boeing",
+        "kind": "founder",
+        "a": "Boeing was founded by William Boeing.",
+        "ok": true
+      },
+      {
+        "q": "Where is Boeing headquartered?",
+        "gold": "Arlington",
+        "kind": "hq",
+        "a": "Hawthorne, California, USA",
+        "ok": false
+      },
+      {
+        "q": "When was Character AI founded?",
+        "gold": "2021",
+        "kind": "founded",
+        "a": "Character AI was founded in 2021.",
+        "ok": true
+      },
+      {
+        "q": "When was Chevrolet founded?",
+        "gold": "1911",
+        "kind": "founded",
+        "a": "Chevrolet was founded in 1911.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Chevrolet?",
+        "gold": "Louis Chevrolet",
+        "kind": "founder",
+        "a": "Chevrolet was founded by Louis Chevrolet and William C. Durant.",
+        "ok": true
+      },
+      {
+        "q": "Where is Chevrolet headquartered?",
+        "gold": "Detroit",
+        "kind": "hq",
+        "a": "Detroit, Michigan, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Cisco Systems founded?",
+        "gold": "1984",
+        "kind": "founded",
+        "a": "1984",
+        "ok": true
+      },
+      {
+        "q": "Who founded Cisco Systems?",
+        "gold": "Bosack",
+        "kind": "founder",
+        "a": "Cisco Systems was founded by Leonard Bosack and Sandy Lerner.",
+        "ok": true
+      },
+      {
+        "q": "Where is Cisco Systems headquartered?",
+        "gold": "San Jose",
+        "kind": "hq",
+        "a": "San Jose, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Cohere founded?",
+        "gold": "2019",
+        "kind": "founded",
+        "a": "Cohere was founded in 2019.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Cohere?",
+        "gold": "Gomez",
+        "kind": "founder",
+        "a": "Cohere was founded by Aidan Gomez, Ivan Zhang, and Nick Frosst.",
+        "ok": true
+      },
+      {
+        "q": "Where is Cohere headquartered?",
+        "gold": "Toronto",
+        "kind": "hq",
+        "a": "Toronto, Canada & San Francisco, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Costco founded?",
+        "gold": "1983",
+        "kind": "founded",
+        "a": "Costco was founded in 1983.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Costco?",
+        "gold": "Sinegal",
+        "kind": "founder",
+        "a": "Costco was founded by James Sinegal and Jeffrey Brotman.",
+        "ok": true
+      },
+      {
+        "q": "Where is Costco headquartered?",
+        "gold": "Issaquah",
+        "kind": "hq",
+        "a": "Issaquah, Washington, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Dell Technologies founded?",
+        "gold": "1984",
+        "kind": "founded",
+        "a": "Dell Technologies was founded in 1984.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Dell Technologies?",
+        "gold": "Michael Dell",
+        "kind": "founder",
+        "a": "Dell Technologies was founded by Michael Dell.",
+        "ok": true
+      },
+      {
+        "q": "Where is Dell Technologies headquartered?",
+        "gold": "Round Rock",
+        "kind": "hq",
+        "a": "Round Rock, Texas, USA",
+        "ok": true
+      },
+      {
+        "q": "When was ElevenLabs founded?",
+        "gold": "2022",
+        "kind": "founded",
+        "a": "ElevenLabs was founded in 2022.",
+        "ok": true
+      },
+      {
+        "q": "When was ExxonMobil founded?",
+        "gold": "1999",
+        "kind": "founded",
+        "a": "1999",
+        "ok": true
+      },
+      {
+        "q": "Where is ExxonMobil headquartered?",
+        "gold": "Spring",
+        "kind": "hq",
+        "a": "Spring, Texas, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Ferrari founded?",
+        "gold": "1947",
+        "kind": "founded",
+        "a": "Ferrari was founded in 1947.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Ferrari?",
+        "gold": "Enzo Ferrari",
+        "kind": "founder",
+        "a": "Ferrari was founded by Enzo Ferrari.",
+        "ok": true
+      },
+      {
+        "q": "Where is Ferrari headquartered?",
+        "gold": "Maranello",
+        "kind": "hq",
+        "a": "Maranello, Italy",
+        "ok": true
+      },
+      {
+        "q": "When was Ford Motor Company founded?",
+        "gold": "1903",
+        "kind": "founded",
+        "a": "1903",
+        "ok": true
+      },
+      {
+        "q": "Who founded Ford Motor Company?",
+        "gold": "Henry Ford",
+        "kind": "founder",
+        "a": "Henry Ford was founded by Henry Ford.",
+        "ok": true
+      },
+      {
+        "q": "Where is Ford Motor Company headquartered?",
+        "gold": "Dearborn",
+        "kind": "hq",
+        "a": "Dearborn, Michigan, USA",
+        "ok": true
+      },
+      {
+        "q": "When was GMC founded?",
+        "gold": "1911",
+        "kind": "founded",
+        "a": "1911",
+        "ok": true
+      },
+      {
+        "q": "Where is GMC headquartered?",
+        "gold": "Detroit",
+        "kind": "hq",
+        "a": "Detroit, Michigan, USA.",
+        "ok": true
+      },
+      {
+        "q": "When was General Motors founded?",
+        "gold": "1908",
+        "kind": "founded",
+        "a": "1911",
+        "ok": false
+      },
+      {
+        "q": "Where is General Motors headquartered?",
+        "gold": "Detroit",
+        "kind": "hq",
+        "a": "Detroit, Michigan, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Goldman Sachs founded?",
+        "gold": "1869",
+        "kind": "founded",
+        "a": "Goldman Sachs was founded in 1869.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Goldman Sachs?",
+        "gold": "Marcus Goldman",
+        "kind": "founder",
+        "a": "Goldman Sachs was founded by Marcus Goldman.",
+        "ok": true
+      },
+      {
+        "q": "Where is Goldman Sachs headquartered?",
+        "gold": "New York City",
+        "kind": "hq",
+        "a": "New York City, New York, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Google DeepMind founded?",
+        "gold": "2010",
+        "kind": "founded",
+        "a": "(live web research is not wired in yet.)",
+        "ok": false
+      },
+      {
+        "q": "Who founded Google DeepMind?",
+        "gold": "Hassabis",
+        "kind": "founder",
+        "a": "(live web research is not wired in yet.)",
+        "ok": false
+      },
+      {
+        "q": "Where is Google DeepMind headquartered?",
+        "gold": "London",
+        "kind": "hq",
+        "a": "(live web research is not wired in yet.)",
+        "ok": false
+      },
+      {
+        "q": "When was HP (Hewlett-Packard) founded?",
+        "gold": "1939",
+        "kind": "founded",
+        "a": "HP (Hewlett-Packard) was founded in 1939.",
+        "ok": true
+      },
+      {
+        "q": "Who founded HP (Hewlett-Packard)?",
+        "gold": "Bill Hewlett",
+        "kind": "founder",
+        "a": "HP (Hewlett-Packard) was founded by Bill Hewlett and Dave Packard.",
+        "ok": true
+      },
+      {
+        "q": "Where is HP (Hewlett-Packard) headquartered?",
+        "gold": "Palo Alto",
+        "kind": "hq",
+        "a": "Palo Alto, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Harvey AI founded?",
+        "gold": "2022",
+        "kind": "founded",
+        "a": "Harvey AI was founded in 2022.",
+        "ok": true
+      },
+      {
+        "q": "When was Honda founded?",
+        "gold": "1948",
+        "kind": "founded",
+        "a": "Honda was founded in 1948.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Honda?",
+        "gold": "Soichiro Honda",
+        "kind": "founder",
+        "a": "Honda was founded by Soichiro Honda.",
+        "ok": true
+      },
+      {
+        "q": "Where is Honda headquartered?",
+        "gold": "Tokyo",
+        "kind": "hq",
+        "a": "Tokyo, Japan",
+        "ok": true
+      },
+      {
+        "q": "When was Hugging Face founded?",
+        "gold": "2016",
+        "kind": "founded",
+        "a": "2016",
+        "ok": true
+      },
+      {
+        "q": "Where is Hugging Face headquartered?",
+        "gold": "New York City",
+        "kind": "hq",
+        "a": "New York City, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Hyundai founded?",
+        "gold": "1967",
+        "kind": "founded",
+        "a": "Hyundai was founded in 1967.",
+        "ok": true
+      },
+      {
+        "q": "Where is Hyundai headquartered?",
+        "gold": "Seoul",
+        "kind": "hq",
+        "a": "Seoul, South Korea",
+        "ok": true
+      },
+      {
+        "q": "When was IBM founded?",
+        "gold": "1911",
+        "kind": "founded",
+        "a": "1911",
+        "ok": true
+      },
+      {
+        "q": "Who founded IBM?",
+        "gold": "Flint",
+        "kind": "founder",
+        "a": "IBM was founded by Charles Flint (as CTR; renamed IBM in 1924).",
+        "ok": true
+      },
+      {
+        "q": "Where is IBM headquartered?",
+        "gold": "Armonk",
+        "kind": "hq",
+        "a": "Armonk, New York, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Intel founded?",
+        "gold": "1968",
+        "kind": "founded",
+        "a": "Intel was founded in 1968.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Intel?",
+        "gold": "Moore",
+        "kind": "founder",
+        "a": "Intel was founded by Gordon Moore and Robert Noyce.",
+        "ok": true
+      },
+      {
+        "q": "Where is Intel headquartered?",
+        "gold": "Santa Clara",
+        "kind": "hq",
+        "a": "Santa Clara, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was JPMorgan Chase founded?",
+        "gold": "2000",
+        "kind": "founded",
+        "a": "JPMorgan Chase was founded in 2000.",
+        "ok": true
+      },
+      {
+        "q": "Where is JPMorgan Chase headquartered?",
+        "gold": "New York City",
+        "kind": "hq",
+        "a": "New York City, New York, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Jaguar founded?",
+        "gold": "1922",
+        "kind": "founded",
+        "a": "Jaguar was founded in 1922.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Jaguar?",
+        "gold": "Lyons",
+        "kind": "founder",
+        "a": "William Lyons and William Walmsley (as Swallow Sidecar)",
+        "ok": true
+      },
+      {
+        "q": "Where is Jaguar headquartered?",
+        "gold": "Coventry",
+        "kind": "hq",
+        "a": "Coventry, West Midlands, UK",
+        "ok": true
+      },
+      {
+        "q": "When was Jeep founded?",
+        "gold": "1943",
+        "kind": "founded",
+        "a": "Jeep was founded in 1943.",
+        "ok": true
+      },
+      {
+        "q": "Where is Jeep headquartered?",
+        "gold": "Toledo",
+        "kind": "hq",
+        "a": "Toledo, Ohio, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Johnson & Johnson founded?",
+        "gold": "1886",
+        "kind": "founded",
+        "a": "Johnson & Johnson was founded in 1886.",
+        "ok": true
+      },
+      {
+        "q": "Where is Johnson & Johnson headquartered?",
+        "gold": "New Brunswick",
+        "kind": "hq",
+        "a": "New Brunswick, New Jersey, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Kia founded?",
+        "gold": "1944",
+        "kind": "founded",
+        "a": "Kia was founded in 1944.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Kia?",
+        "gold": "Cheol",
+        "kind": "founder",
+        "a": "Kia was founded by Kim Cheol-ho.",
+        "ok": true
+      },
+      {
+        "q": "Where is Kia headquartered?",
+        "gold": "Seoul",
+        "kind": "hq",
+        "a": "Seoul, South Korea",
+        "ok": true
+      },
+      {
+        "q": "When was Lamborghini founded?",
+        "gold": "1963",
+        "kind": "founded",
+        "a": "Lamborghini was founded in 1963.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Lamborghini?",
+        "gold": "Ferruccio Lamborghini",
+        "kind": "founder",
+        "a": "Lamborghini was founded by Ferruccio Lamborghini.",
+        "ok": true
+      },
+      {
+        "q": "Where is Lamborghini headquartered?",
+        "gold": "Sant'Agata Bolognese",
+        "kind": "hq",
+        "a": "Sant'Agata Bolognese, Italy",
+        "ok": true
+      },
+      {
+        "q": "When was Land Rover founded?",
+        "gold": "1948",
+        "kind": "founded",
+        "a": "1948",
+        "ok": true
+      },
+      {
+        "q": "Who founded Land Rover?",
+        "gold": "Wilks",
+        "kind": "founder",
+        "a": "Maurice Wilks founded Land Rover in 1948.",
+        "ok": true
+      },
+      {
+        "q": "Where is Land Rover headquartered?",
+        "gold": "Coventry",
+        "kind": "hq",
+        "a": "Coventry, West Midlands, UK",
+        "ok": true
+      },
+      {
+        "q": "When was Lexus founded?",
+        "gold": "1989",
+        "kind": "founded",
+        "a": "Lexus was founded in 1989 by Toyota.",
+        "ok": true
+      },
+      {
+        "q": "Where is Lexus headquartered?",
+        "gold": "Nagoya",
+        "kind": "hq",
+        "a": "Nagoya, Aichi, Japan",
+        "ok": true
+      },
+      {
+        "q": "When was LinkedIn founded?",
+        "gold": "2003",
+        "kind": "founded",
+        "a": "LinkedIn was founded in 2003.",
+        "ok": true
+      },
+      {
+        "q": "Who founded LinkedIn?",
+        "gold": "Hoffman",
+        "kind": "founder",
+        "a": "LinkedIn was founded by Reid Hoffman and others.",
+        "ok": true
+      },
+      {
+        "q": "Where is LinkedIn headquartered?",
+        "gold": "Sunnyvale",
+        "kind": "hq",
+        "a": "Sunnyvale, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Mastercard founded?",
+        "gold": "1966",
+        "kind": "founded",
+        "a": "Mastercard was founded in 1966.",
+        "ok": true
+      },
+      {
+        "q": "Where is Mastercard headquartered?",
+        "gold": "Purchase",
+        "kind": "hq",
+        "a": "Purchase, New York, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Mazda founded?",
+        "gold": "1920",
+        "kind": "founded",
+        "a": "Mazda was founded in 1920.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Mazda?",
+        "gold": "Matsuda",
+        "kind": "founder",
+        "a": "Mazda was founded by Jujiro Matsuda.",
+        "ok": true
+      },
+      {
+        "q": "Where is Mazda headquartered?",
+        "gold": "Fuchu",
+        "kind": "hq",
+        "a": "Fuchu, Hiroshima, Japan",
+        "ok": true
+      },
+      {
+        "q": "When was McDonald's founded?",
+        "gold": "1940",
+        "kind": "founded",
+        "a": "McDonald's was founded in 1940.",
+        "ok": true
+      },
+      {
+        "q": "Where is McDonald's headquartered?",
+        "gold": "Chicago",
+        "kind": "hq",
+        "a": "Chicago, Illinois, USA",
+        "ok": true
+      },
+      {
+        "q": "When was McLaren founded?",
+        "gold": "1985",
+        "kind": "founded",
+        "a": "McLaren was founded in 1985.",
+        "ok": true
+      },
+      {
+        "q": "Who founded McLaren?",
+        "gold": "Bruce McLaren",
+        "kind": "founder",
+        "a": "McLaren was founded by Bruce McLaren (McLaren Racing, 1963).",
+        "ok": true
+      },
+      {
+        "q": "Where is McLaren headquartered?",
+        "gold": "Woking",
+        "kind": "hq",
+        "a": "Woking, Surrey, UK",
+        "ok": true
+      },
+      {
+        "q": "When was Mercedes-Benz founded?",
+        "gold": "1926",
+        "kind": "founded",
+        "a": "Mercedes-Benz was founded in 1926.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Mercedes-Benz?",
+        "gold": "Karl Benz",
+        "kind": "founder",
+        "a": "Karl Benz and Gottlieb Daimler",
+        "ok": true
+      },
+      {
+        "q": "Where is Mercedes-Benz headquartered?",
+        "gold": "Stuttgart",
+        "kind": "hq",
+        "a": "Stuttgart, Germany",
+        "ok": true
+      },
+      {
+        "q": "When was Meta Platforms (Facebook) founded?",
+        "gold": "2004",
+        "kind": "founded",
+        "a": "Meta Platforms (Facebook) was founded in 2004.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Meta Platforms (Facebook)?",
+        "gold": "Zuckerberg",
+        "kind": "founder",
+        "a": "Meta Platforms (Facebook) was founded by Mark Zuckerberg, Eduardo Saverin, Dustin Moskovitz, and Chris Hughes.",
+        "ok": true
+      },
+      {
+        "q": "Where is Meta Platforms (Facebook) headquartered?",
+        "gold": "Menlo Park",
+        "kind": "hq",
+        "a": "Menlo Park, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Microsoft founded?",
+        "gold": "1975",
+        "kind": "founded",
+        "a": "Microsoft was founded in 1975.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Microsoft?",
+        "gold": "Gates",
+        "kind": "founder",
+        "a": "Microsoft was founded by Bill Gates and Paul Allen.",
+        "ok": true
+      },
+      {
+        "q": "Where is Microsoft headquartered?",
+        "gold": "Redmond",
+        "kind": "hq",
+        "a": "Redmond, Washington, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Midjourney founded?",
+        "gold": "2021",
+        "kind": "founded",
+        "a": "Midjourney was founded in 2021.",
+        "ok": true
+      },
+      {
+        "q": "When was Mistral AI founded?",
+        "gold": "2023",
+        "kind": "founded",
+        "a": "Mistral AI was founded in 2023.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Mistral AI?",
+        "gold": "Mensch",
+        "kind": "founder",
+        "a": "Mistral AI was founded by Arthur Mensch, Guillaume Lample, and Timothee Lacroix.",
+        "ok": true
+      },
+      {
+        "q": "Where is Mistral AI headquartered?",
+        "gold": "Paris",
+        "kind": "hq",
+        "a": "Paris, France",
+        "ok": true
+      },
+      {
+        "q": "When was Mitsubishi founded?",
+        "gold": "1970",
+        "kind": "founded",
+        "a": "1970",
+        "ok": true
+      },
+      {
+        "q": "Where is Mitsubishi headquartered?",
+        "gold": "Minato",
+        "kind": "hq",
+        "a": "Minato, Tokyo, Japan",
+        "ok": true
+      },
+      {
+        "q": "When was Netflix founded?",
+        "gold": "1997",
+        "kind": "founded",
+        "a": "Netflix was founded in 1997.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Netflix?",
+        "gold": "Hastings",
+        "kind": "founder",
+        "a": "Netflix was founded by Reed Hastings and Marc Randolph.",
+        "ok": true
+      },
+      {
+        "q": "Where is Netflix headquartered?",
+        "gold": "Los Gatos",
+        "kind": "hq",
+        "a": "Los Gatos, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Nike founded?",
+        "gold": "1964",
+        "kind": "founded",
+        "a": "Nike was founded in 1964.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Nike?",
+        "gold": "Knight",
+        "kind": "founder",
+        "a": "Nike was founded by Phil Knight and Bill Bowerman (as Blue Ribbon Sports).",
+        "ok": true
+      },
+      {
+        "q": "Where is Nike headquartered?",
+        "gold": "Beaverton",
+        "kind": "hq",
+        "a": "Herzogenaurach, Germany",
+        "ok": false
+      },
+      {
+        "q": "When was Nissan founded?",
+        "gold": "1933",
+        "kind": "founded",
+        "a": "Nissan was founded in 1933.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Nissan?",
+        "gold": "Aikawa",
+        "kind": "founder",
+        "a": "Nissan was founded by Yoshisuke Aikawa.",
+        "ok": true
+      },
+      {
+        "q": "Where is Nissan headquartered?",
+        "gold": "Yokohama",
+        "kind": "hq",
+        "a": "Yokohama, Kanagawa, Japan",
+        "ok": true
+      },
+      {
+        "q": "When was Nvidia founded?",
+        "gold": "1993",
+        "kind": "founded",
+        "a": "Nvidia was founded in 1993.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Nvidia?",
+        "gold": "Huang",
+        "kind": "founder",
+        "a": "Nvidia was founded by Jensen Huang, Chris Malachowsky, and Curtis Priem.",
+        "ok": true
+      },
+      {
+        "q": "Where is Nvidia headquartered?",
+        "gold": "Santa Clara",
+        "kind": "hq",
+        "a": "Santa Clara, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was OpenAI founded?",
+        "gold": "2015",
+        "kind": "founded",
+        "a": "OpenAI was founded in 2015.",
+        "ok": true
+      },
+      {
+        "q": "Who founded OpenAI?",
+        "gold": "Altman",
+        "kind": "founder",
+        "a": "OpenAI was founded by Sam Altman, Elon Musk, Greg Brockman, Ilya Sutskever, and others.",
+        "ok": true
+      },
+      {
+        "q": "Where is OpenAI headquartered?",
+        "gold": "San Francisco",
+        "kind": "hq",
+        "a": "San Francisco, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Oracle founded?",
+        "gold": "1977",
+        "kind": "founded",
+        "a": "Oracle was founded in 1977.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Oracle?",
+        "gold": "Ellison",
+        "kind": "founder",
+        "a": "Oracle was founded by Larry Ellison, Bob Miner, and Ed Oates.",
+        "ok": true
+      },
+      {
+        "q": "Where is Oracle headquartered?",
+        "gold": "Austin",
+        "kind": "hq",
+        "a": "Austin, Texas, USA",
+        "ok": true
+      },
+      {
+        "q": "When was PayPal founded?",
+        "gold": "1998",
+        "kind": "founded",
+        "a": "PayPal was founded in 1998.",
+        "ok": true
+      },
+      {
+        "q": "Who founded PayPal?",
+        "gold": "Thiel",
+        "kind": "founder",
+        "a": "PayPal was founded by Peter Thiel, Max Levchin, Luke Nosek, and Ken Howery.",
+        "ok": true
+      },
+      {
+        "q": "Where is PayPal headquartered?",
+        "gold": "San Jose",
+        "kind": "hq",
+        "a": "Purchase, New York, USA",
+        "ok": false
+      },
+      {
+        "q": "When was PepsiCo founded?",
+        "gold": "1965",
+        "kind": "founded",
+        "a": "PepsiCo was founded in 1965.",
+        "ok": true
+      },
+      {
+        "q": "Where is PepsiCo headquartered?",
+        "gold": "Purchase",
+        "kind": "hq",
+        "a": "Purchase, New York, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Perplexity AI founded?",
+        "gold": "2022",
+        "kind": "founded",
+        "a": "Perplexity AI was founded in 2022.",
+        "ok": true
+      },
+      {
+        "q": "Where is Perplexity AI headquartered?",
+        "gold": "San Francisco",
+        "kind": "hq",
+        "a": "San Francisco, California",
+        "ok": true
+      },
+      {
+        "q": "When was Pfizer founded?",
+        "gold": "1849",
+        "kind": "founded",
+        "a": "Pfizer was founded in 1849.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Pfizer?",
+        "gold": "Charles Pfizer",
+        "kind": "founder",
+        "a": "Pfizer was founded by Charles Pfizer and Charles Erhart.",
+        "ok": true
+      },
+      {
+        "q": "Where is Pfizer headquartered?",
+        "gold": "New York City",
+        "kind": "hq",
+        "a": "New York City, New York, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Pika Labs founded?",
+        "gold": "2023",
+        "kind": "founded",
+        "a": "Pika Labs was founded in 2023.",
+        "ok": true
+      },
+      {
+        "q": "When was Porsche founded?",
+        "gold": "1931",
+        "kind": "founded",
+        "a": "Porsche was founded in 1931.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Porsche?",
+        "gold": "Ferdinand Porsche",
+        "kind": "founder",
+        "a": "Porsche was founded by Ferdinand Porsche.",
+        "ok": true
+      },
+      {
+        "q": "Where is Porsche headquartered?",
+        "gold": "Stuttgart",
+        "kind": "hq",
+        "a": "Stuttgart, Germany",
+        "ok": true
+      },
+      {
+        "q": "When was Qualcomm founded?",
+        "gold": "1985",
+        "kind": "founded",
+        "a": "1985",
+        "ok": true
+      },
+      {
+        "q": "Who founded Qualcomm?",
+        "gold": "Jacobs",
+        "kind": "founder",
+        "a": "Qualcomm was founded by Irwin Jacobs and Andrew Viterbi.",
+        "ok": true
+      },
+      {
+        "q": "Where is Qualcomm headquartered?",
+        "gold": "San Diego",
+        "kind": "hq",
+        "a": "San Diego, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Reddit founded?",
+        "gold": "2005",
+        "kind": "founded",
+        "a": "Reddit was founded in 2005.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Reddit?",
+        "gold": "Huffman",
+        "kind": "founder",
+        "a": "Reddit was founded by Steve Huffman and Alexis Ohanian.",
+        "ok": true
+      },
+      {
+        "q": "Where is Reddit headquartered?",
+        "gold": "San Francisco",
+        "kind": "hq",
+        "a": "San Francisco, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Renault founded?",
+        "gold": "1899",
+        "kind": "founded",
+        "a": "Renault was founded in 1899.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Renault?",
+        "gold": "Louis Renault",
+        "kind": "founder",
+        "a": "Renault was founded by Louis Renault, Marcel Renault, and Fernand Renault, and is headquartered in Boulogne-Billancourt, France.",
+        "ok": true
+      },
+      {
+        "q": "Where is Renault headquartered?",
+        "gold": "Boulogne-Billancourt",
+        "kind": "hq",
+        "a": "Boulogne-Billancourt, France",
+        "ok": true
+      },
+      {
+        "q": "When was Runway founded?",
+        "gold": "2018",
+        "kind": "founded",
+        "a": "Runway was founded in 2018.",
+        "ok": true
+      },
+      {
+        "q": "When was Salesforce founded?",
+        "gold": "1999",
+        "kind": "founded",
+        "a": "Salesforce was founded in 1999.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Salesforce?",
+        "gold": "Benioff",
+        "kind": "founder",
+        "a": "Salesforce was founded by Marc Benioff and Parker Harris.",
+        "ok": true
+      },
+      {
+        "q": "Where is Salesforce headquartered?",
+        "gold": "San Francisco",
+        "kind": "hq",
+        "a": "San Francisco, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Samsung Electronics founded?",
+        "gold": "1969",
+        "kind": "founded",
+        "a": "1969",
+        "ok": true
+      },
+      {
+        "q": "Who founded Samsung Electronics?",
+        "gold": "Byung",
+        "kind": "founder",
+        "a": "Samsung Electronics was founded by Lee Byung-chul (Samsung Group, 1938).",
+        "ok": true
+      },
+      {
+        "q": "Where is Samsung Electronics headquartered?",
+        "gold": "Suwon",
+        "kind": "hq",
+        "a": "Suwon, South Korea",
+        "ok": true
+      },
+      {
+        "q": "When was Saudi Aramco founded?",
+        "gold": "1933",
+        "kind": "founded",
+        "a": "1933",
+        "ok": true
+      },
+      {
+        "q": "Where is Saudi Aramco headquartered?",
+        "gold": "Dhahran",
+        "kind": "hq",
+        "a": "Dhahran, Saudi Arabia",
+        "ok": true
+      },
+      {
+        "q": "When was Scale AI founded?",
+        "gold": "2016",
+        "kind": "founded",
+        "a": "Scale AI was founded in 2016.",
+        "ok": true
+      },
+      {
+        "q": "Where is Scale AI headquartered?",
+        "gold": "San Francisco",
+        "kind": "hq",
+        "a": "San Francisco, California",
+        "ok": true
+      },
+      {
+        "q": "When was Sony founded?",
+        "gold": "1946",
+        "kind": "founded",
+        "a": "1946",
+        "ok": true
+      },
+      {
+        "q": "Who founded Sony?",
+        "gold": "Ibuka",
+        "kind": "founder",
+        "a": "Sony was founded by Masaru Ibuka and Akio Morita.",
+        "ok": true
+      },
+      {
+        "q": "Where is Sony headquartered?",
+        "gold": "Tokyo",
+        "kind": "hq",
+        "a": "Tokyo, Japan",
+        "ok": true
+      },
+      {
+        "q": "When was SpaceX founded?",
+        "gold": "2002",
+        "kind": "founded",
+        "a": "SpaceX was founded in 2002.",
+        "ok": true
+      },
+      {
+        "q": "Who founded SpaceX?",
+        "gold": "Musk",
+        "kind": "founder",
+        "a": "SpaceX was founded by Elon Musk.",
+        "ok": true
+      },
+      {
+        "q": "Where is SpaceX headquartered?",
+        "gold": "Hawthorne",
+        "kind": "hq",
+        "a": "Hawthorne, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Spotify founded?",
+        "gold": "2006",
+        "kind": "founded",
+        "a": "Spotify was founded in 2006.",
+        "ok": true
+      },
+      {
+        "q": "Where is Spotify headquartered?",
+        "gold": "Stockholm",
+        "kind": "hq",
+        "a": "Stockholm, Sweden",
+        "ok": true
+      },
+      {
+        "q": "When was Stability AI founded?",
+        "gold": "2020",
+        "kind": "founded",
+        "a": "Stability AI was founded in 2020.",
+        "ok": true
+      },
+      {
+        "q": "When was Starbucks founded?",
+        "gold": "1971",
+        "kind": "founded",
+        "a": "Starbucks was founded in 1971.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Starbucks?",
+        "gold": "Baldwin",
+        "kind": "founder",
+        "a": "Starbucks was founded by Jerry Baldwin, Zev Siegl, and Gordon Bowker.",
+        "ok": true
+      },
+      {
+        "q": "Where is Starbucks headquartered?",
+        "gold": "Seattle",
+        "kind": "hq",
+        "a": "Seattle, Washington, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Stellantis founded?",
+        "gold": "2021",
+        "kind": "founded",
+        "a": "Stellantis was founded in 2021.",
+        "ok": true
+      },
+      {
+        "q": "Where is Stellantis headquartered?",
+        "gold": "Amsterdam",
+        "kind": "hq",
+        "a": "Amsterdam, Netherlands",
+        "ok": true
+      },
+      {
+        "q": "When was Subaru founded?",
+        "gold": "1953",
+        "kind": "founded",
+        "a": "1953",
+        "ok": true
+      },
+      {
+        "q": "Who founded Subaru?",
+        "gold": "Kita",
+        "kind": "founder",
+        "a": "Kenji Kita was founded by Kenji Kita.",
+        "ok": true
+      },
+      {
+        "q": "Where is Subaru headquartered?",
+        "gold": "Shibuya",
+        "kind": "hq",
+        "a": "Shibuya, Tokyo, Japan",
+        "ok": true
+      },
+      {
+        "q": "When was Suno founded?",
+        "gold": "2023",
+        "kind": "founded",
+        "a": "Suno was founded in 2023.",
+        "ok": true
+      },
+      {
+        "q": "When was TSMC founded?",
+        "gold": "1987",
+        "kind": "founded",
+        "a": "TSMC was founded in 1987.",
+        "ok": true
+      },
+      {
+        "q": "Who founded TSMC?",
+        "gold": "Chang",
+        "kind": "founder",
+        "a": "TSMC was founded by Morris Chang.",
+        "ok": true
+      },
+      {
+        "q": "Where is TSMC headquartered?",
+        "gold": "Hsinchu",
+        "kind": "hq",
+        "a": "Hsinchu, Taiwan",
+        "ok": true
+      },
+      {
+        "q": "When was Tesla founded?",
+        "gold": "2003",
+        "kind": "founded",
+        "a": "Tesla was founded in 2003.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Tesla?",
+        "gold": "Eberhard",
+        "kind": "founder",
+        "a": "Tesla was founded by Martin Eberhard and Marc Tarpenning (Elon Musk joined 2004).",
+        "ok": true
+      },
+      {
+        "q": "Where is Tesla headquartered?",
+        "gold": "Austin",
+        "kind": "hq",
+        "a": "Austin, Texas, USA",
+        "ok": true
+      },
+      {
+        "q": "When was The Coca-Cola Company founded?",
+        "gold": "1886",
+        "kind": "founded",
+        "a": "1886",
+        "ok": true
+      },
+      {
+        "q": "Who founded The Coca-Cola Company?",
+        "gold": "Candler",
+        "kind": "founder",
+        "a": "The Coca-Cola Company was founded by Asa Candler (drink invented by John Pemberton).",
+        "ok": true
+      },
+      {
+        "q": "Where is The Coca-Cola Company headquartered?",
+        "gold": "Atlanta",
+        "kind": "hq",
+        "a": "Atlanta, Georgia, USA",
+        "ok": true
+      },
+      {
+        "q": "When was The Home Depot founded?",
+        "gold": "1978",
+        "kind": "founded",
+        "a": "1978",
+        "ok": true
+      },
+      {
+        "q": "Who founded The Home Depot?",
+        "gold": "Marcus",
+        "kind": "founder",
+        "a": "The Home Depot was founded by Bernie Marcus and Arthur Blank.",
+        "ok": true
+      },
+      {
+        "q": "Where is The Home Depot headquartered?",
+        "gold": "Atlanta",
+        "kind": "hq",
+        "a": "Atlanta, Georgia, USA",
+        "ok": true
+      },
+      {
+        "q": "When was The Walt Disney Company founded?",
+        "gold": "1923",
+        "kind": "founded",
+        "a": "1923",
+        "ok": true
+      },
+      {
+        "q": "Where is The Walt Disney Company headquartered?",
+        "gold": "Burbank",
+        "kind": "hq",
+        "a": "Burbank, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Toyota founded?",
+        "gold": "1937",
+        "kind": "founded",
+        "a": "Toyota was founded in 1937.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Toyota?",
+        "gold": "Toyoda",
+        "kind": "founder",
+        "a": "Toyota was founded by Kiichiro Toyoda.",
+        "ok": true
+      },
+      {
+        "q": "Where is Toyota headquartered?",
+        "gold": "Toyota City",
+        "kind": "hq",
+        "a": "Toyota City, Japan",
+        "ok": true
+      },
+      {
+        "q": "When was Twitter (X) founded?",
+        "gold": "2006",
+        "kind": "founded",
+        "a": "Twitter (X) was founded in 2006.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Twitter (X)?",
+        "gold": "Dorsey",
+        "kind": "founder",
+        "a": "Twitter (X) was founded by Jack Dorsey, Biz Stone, Evan Williams, and Noah Glass.",
+        "ok": true
+      },
+      {
+        "q": "Where is Twitter (X) headquartered?",
+        "gold": "San Francisco",
+        "kind": "hq",
+        "a": "Twitter (X) is headquartered in San Francisco, California, USA.",
+        "ok": true
+      },
+      {
+        "q": "When was Uber founded?",
+        "gold": "2009",
+        "kind": "founded",
+        "a": "Uber was founded in 2009.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Uber?",
+        "gold": "Kalanick",
+        "kind": "founder",
+        "a": "Uber was founded by Travis Kalanick and Garrett Camp.",
+        "ok": true
+      },
+      {
+        "q": "Where is Uber headquartered?",
+        "gold": "San Francisco",
+        "kind": "hq",
+        "a": "San Francisco, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Visa founded?",
+        "gold": "1958",
+        "kind": "founded",
+        "a": "1958",
+        "ok": true
+      },
+      {
+        "q": "Where is Visa headquartered?",
+        "gold": "Foster City",
+        "kind": "hq",
+        "a": "Foster City, California, USA",
+        "ok": true
+      },
+      {
+        "q": "When was Volkswagen founded?",
+        "gold": "1937",
+        "kind": "founded",
+        "a": "Volkswagen was founded in 1937.",
+        "ok": true
+      },
+      {
+        "q": "Where is Volkswagen headquartered?",
+        "gold": "Wolfsburg",
+        "kind": "hq",
+        "a": "Wolfsburg, Germany",
+        "ok": true
+      },
+      {
+        "q": "When was Volvo founded?",
+        "gold": "1927",
+        "kind": "founded",
+        "a": "1927",
+        "ok": true
+      },
+      {
+        "q": "Who founded Volvo?",
+        "gold": "Gabrielsson",
+        "kind": "founder",
+        "a": "Assar Gabrielsson and Gustaf Larson",
+        "ok": true
+      },
+      {
+        "q": "Where is Volvo headquartered?",
+        "gold": "Gothenburg",
+        "kind": "hq",
+        "a": "Gothenburg, Sweden",
+        "ok": true
+      },
+      {
+        "q": "When was Walmart founded?",
+        "gold": "1962",
+        "kind": "founded",
+        "a": "Walmart was founded in 1962.",
+        "ok": true
+      },
+      {
+        "q": "Who founded Walmart?",
+        "gold": "Walton",
+        "kind": "founder",
+        "a": "Walmart was founded by Sam Walton.",
+        "ok": true
+      },
+      {
+        "q": "Where is Walmart headquartered?",
+        "gold": "Bentonville",
+        "kind": "hq",
+        "a": "Bentonville, Arkansas, USA",
+        "ok": true
+      },
+      {
+        "q": "When was xAI founded?",
+        "gold": "2023",
+        "kind": "founded",
+        "a": "xAI was founded in 2023.",
+        "ok": true
+      },
+      {
+        "q": "Who founded xAI?",
+        "gold": "Musk",
+        "kind": "founder",
+        "a": "xAI was founded by Elon Musk.",
+        "ok": true
+      },
+      {
+        "q": "Where is xAI headquartered?",
+        "gold": "San Francisco Bay Area",
+        "kind": "hq",
+        "a": "San Francisco Bay Area, California, USA",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, ElevenLabs or Chevrolet?",
+        "gold": "Chevrolet",
+        "kind": "compare",
+        "a": "ElevenLabs was founded by Louis Chevrolet and William C. Durant.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the E-Type?",
+        "gold": "Lyons",
+        "kind": "indirect",
+        "a": "Jaguar Land Rover",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, PayPal or Lexus?",
+        "gold": "Lexus",
+        "kind": "compare",
+        "a": "PayPal was founded by Peter Thiel, Max Levchin, Luke Nosek, and Ken Howery.",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the Netflix streaming platform?",
+        "gold": "Hastings",
+        "kind": "indirect",
+        "a": "Reed Hastings and Marc Randolph",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, PepsiCo or Johnson & Johnson?",
+        "gold": "Johnson & Johnson",
+        "kind": "compare",
+        "a": "PepsiCo was founded by Robert Wood Johnson I and his brothers Johnson & Johnson was founded in 1886.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Watson?",
+        "gold": "Flint",
+        "kind": "indirect",
+        "a": "IBM was founded by Charles Flint (as CTR; renamed IBM in 1924) in 1911.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Walmart stores?",
+        "gold": "Walton",
+        "kind": "indirect",
+        "a": "Sam Walton",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the LinkedIn network?",
+        "gold": "Hoffman",
+        "kind": "indirect",
+        "a": "Reid Hoffman",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Mistral 7B?",
+        "gold": "Mensch",
+        "kind": "indirect",
+        "a": "Arthur Mensch, Guillaume Lample, and Timothee Lacroix",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Kia or Costco?",
+        "gold": "Kia",
+        "kind": "compare",
+        "a": "Kia was founded by Kim Cheol-ho.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Twitter (X) or Airbnb?",
+        "gold": "Twitter (X)",
+        "kind": "compare",
+        "a": "Twitter (X) was founded by Jack Dorsey, Biz Stone, Evan Williams, and Noah Glass.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, TSMC or Uber?",
+        "gold": "TSMC",
+        "kind": "compare",
+        "a": "TSMC was founded by Morris Chang and Jujiro Matsuda.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Pika Labs or Google DeepMind?",
+        "gold": "Google DeepMind",
+        "kind": "compare",
+        "a": "(live web research is not wired in yet.)",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the C-Class?",
+        "gold": "Karl Benz",
+        "kind": "indirect",
+        "a": "Karl Benz",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, GMC or Dell Technologies?",
+        "gold": "GMC",
+        "kind": "compare",
+        "a": "GMC was founded by the General Motors Truck Company, and Dell Technologies was founded by Michael Dell.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Adobe or McLaren?",
+        "gold": "Adobe",
+        "kind": "compare",
+        "a": "Adobe was founded by McLaren Racing, 1963.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the PCs?",
+        "gold": "Bill Hewlett",
+        "kind": "indirect",
+        "a": "Dell Technologies was founded by Michael Dell.",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, Nvidia or xAI?",
+        "gold": "Nvidia",
+        "kind": "compare",
+        "a": "Nvidia was founded by Elon Musk.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Microsoft or Spotify?",
+        "gold": "Microsoft",
+        "kind": "compare",
+        "a": "Microsoft was founded by Bill Gates and Paul Allen.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Porsche or IBM?",
+        "gold": "IBM",
+        "kind": "compare",
+        "a": "Porsche was founded by Ferdinand Porsche.",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, Stability AI or SpaceX?",
+        "gold": "SpaceX",
+        "kind": "compare",
+        "a": "SpaceX was founded by Elon Musk.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Sony or Mazda?",
+        "gold": "Mazda",
+        "kind": "compare",
+        "a": "Sony was founded by Masaru Ibuka and Akio Morita. Mazda was founded in 1946.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Costco warehouses?",
+        "gold": "Sinegal",
+        "kind": "indirect",
+        "a": "James Sinegal and Jeffrey Brotman",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the AlphaGo?",
+        "gold": "Hassabis",
+        "kind": "indirect",
+        "a": "Demis Hassabis, Shane Legg, and Mustafa Suleyman",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Ryzen?",
+        "gold": "Sanders",
+        "kind": "indirect",
+        "a": "AMD was founded by Jerry Sanders and others.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Anthropic or Mastercard?",
+        "gold": "Mastercard",
+        "kind": "compare",
+        "a": "Anthropic was founded by BankAmericard.",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, OpenAI or BYD?",
+        "gold": "BYD",
+        "kind": "compare",
+        "a": "BYD was founded by Wang Chuanfu.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the PayPal?",
+        "gold": "Thiel",
+        "kind": "indirect",
+        "a": "PayPal was founded by Peter Thiel, Max Levchin, Luke Nosek, and Ken Howery.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the ChatGPT?",
+        "gold": "Altman",
+        "kind": "indirect",
+        "a": "OpenAI was founded by Sam Altman, Elon Musk, Greg Brockman, Ilya Sutskever, and others.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Amazon or Mitsubishi?",
+        "gold": "Mitsubishi",
+        "kind": "compare",
+        "a": "Mitsubishi was founded by Mitsubishi Heavy Industries.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Formula 1 racing?",
+        "gold": "Enzo Ferrari",
+        "kind": "indirect",
+        "a": "Ferrari was founded by Enzo Ferrari.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Runway or Alphabet (Google)?",
+        "gold": "Alphabet (Google)",
+        "kind": "compare",
+        "a": "(live web research is not wired in yet.)",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, Midjourney or Perplexity AI?",
+        "gold": "Midjourney",
+        "kind": "compare",
+        "a": "Midjourney was founded by David Holz. Perplexity AI was founded by David Holz and Renault.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Outback?",
+        "gold": "Kita",
+        "kind": "indirect",
+        "a": "Mitsubishi Mitsubishi was founded by Mitsubishi Heavy Industries.",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the PlayStation?",
+        "gold": "Ibuka",
+        "kind": "indirect",
+        "a": "Masaru Ibuka and Akio Morita",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Qualcomm or Samsung Electronics?",
+        "gold": "Samsung Electronics",
+        "kind": "compare",
+        "a": "Qualcomm was founded by Irwin Jacobs and Andrew Viterbi.",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the Grok chatbot?",
+        "gold": "Musk",
+        "kind": "indirect",
+        "a": "xAI was founded by Elon Musk.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Sportage?",
+        "gold": "Cheol",
+        "kind": "indirect",
+        "a": "Kim Cheol-ho",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Claude model family?",
+        "gold": "Amodei",
+        "kind": "indirect",
+        "a": "Anthropic",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the Defender?",
+        "gold": "Wilks",
+        "kind": "indirect",
+        "a": "Maurice Wilks",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, ExxonMobil or Hugging Face?",
+        "gold": "ExxonMobil",
+        "kind": "compare",
+        "a": "ExxonMobil was founded by merger of Exxon and Mobil (roots in Standard Oil, 1870).",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, McDonald's or Volvo?",
+        "gold": "Volvo",
+        "kind": "compare",
+        "a": "McDonald's was founded by Assar Gabrielsson and Gustaf Larson Volvo was founded in 1927.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Model S?",
+        "gold": "Eberhard",
+        "kind": "indirect",
+        "a": "Rion was founded by a person named Rion.",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the Command models?",
+        "gold": "Gomez",
+        "kind": "indirect",
+        "a": "OpenAI",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the Corolla?",
+        "gold": "Toyoda",
+        "kind": "indirect",
+        "a": "Corolla was founded by Kiichiro Toyoda.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Vantage?",
+        "gold": "Lionel Martin",
+        "kind": "indirect",
+        "a": "Lionel Martin and Robert Bamford",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Photoshop?",
+        "gold": "Warnock",
+        "kind": "indirect",
+        "a": "Photoshop was founded by John Warnock and Charles Geschke.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Berkshire Hathaway or Suno?",
+        "gold": "Berkshire Hathaway",
+        "kind": "compare",
+        "a": "Berkshire Hathaway was founded first by Reid Hoffman and others, and is headquartered in Sunnyvale, California, USA.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Clio?",
+        "gold": "Louis Renault",
+        "kind": "indirect",
+        "a": "Louis Renault",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Oracle Database?",
+        "gold": "Ellison",
+        "kind": "indirect",
+        "a": "Larry Ellison, Bob Miner, and Ed Oates",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Audi or Starbucks?",
+        "gold": "Audi",
+        "kind": "compare",
+        "a": "Audi was founded by August Horch.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the 911?",
+        "gold": "Ferdinand Porsche",
+        "kind": "indirect",
+        "a": "Ferdinand Porsche",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the GeForce GPUs?",
+        "gold": "Huang",
+        "kind": "indirect",
+        "a": "Nvidia",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, General Motors or Walmart?",
+        "gold": "General Motors",
+        "kind": "compare",
+        "a": "General Motors was founded first by Sam Walton Walmart, and was founded in 1911.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Jeep or Salesforce?",
+        "gold": "Jeep",
+        "kind": "compare",
+        "a": "Jeep was founded by Willys-Overland.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Visa or Stellantis?",
+        "gold": "Visa",
+        "kind": "compare",
+        "a": "Visa was founded by Bank of America (as BankAmericard).",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Salesforce CRM?",
+        "gold": "Benioff",
+        "kind": "indirect",
+        "a": "The maker of the Salesforce CRM was Marc Benioff and Parker Harris.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, The Coca-Cola Company or Pfizer?",
+        "gold": "Pfizer",
+        "kind": "compare",
+        "a": "The Coca-Cola Company was founded by Asa Candler (drink invented by John Pemberton).",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the Han?",
+        "gold": "Chuanfu",
+        "kind": "indirect",
+        "a": "BYD BYD was founded in 1995 by Wang Chuanfu.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, The Home Depot or Scale AI?",
+        "gold": "The Home Depot",
+        "kind": "compare",
+        "a": "The Home Depot was founded by Bernie Marcus and Arthur Blank.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the iPhone?",
+        "gold": "Jobs",
+        "kind": "indirect",
+        "a": "Steve Jobs",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Google Search?",
+        "gold": "Page",
+        "kind": "indirect",
+        "a": "(live web research is not wired in yet.)",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the X/Twitter platform?",
+        "gold": "Dorsey",
+        "kind": "indirect",
+        "a": "Jack Dorsey, Biz Stone, Evan Williams, and Noah Glass",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the XC90?",
+        "gold": "Gabrielsson",
+        "kind": "indirect",
+        "a": "Volvo-XC90-Platinum",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, HP (Hewlett-Packard) or Intel?",
+        "gold": "HP (Hewlett-Packard)",
+        "kind": "compare",
+        "a": "HP (Hewlett-Packard) was founded first by Gordon Moore and Robert Noyce Intel.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Core?",
+        "gold": "Moore",
+        "kind": "indirect",
+        "a": "Axis",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the Falcon 9?",
+        "gold": "Musk",
+        "kind": "indirect",
+        "a": "SpaceX was founded by Elon Musk.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the 720S?",
+        "gold": "Bruce McLaren",
+        "kind": "indirect",
+        "a": "I do not know. The context does not contain that information.",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, AMD or JPMorgan Chase?",
+        "gold": "AMD",
+        "kind": "compare",
+        "a": "AMD was founded by Jerry Sanders and others.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Air Jordan?",
+        "gold": "Knight",
+        "kind": "indirect",
+        "a": "Phil Knight and Bill Bowerman",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Airbnb platform?",
+        "gold": "Chesky",
+        "kind": "indirect",
+        "a": "Brian Chesky, Joe Gebbia, and Nathan Blecharczyk",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Windows?",
+        "gold": "Gates",
+        "kind": "indirect",
+        "a": "Microsoft",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the Aventador?",
+        "gold": "Ferruccio Lamborghini",
+        "kind": "indirect",
+        "a": "Ferruccio Lamborghini",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Reddit forums?",
+        "gold": "Huffman",
+        "kind": "indirect",
+        "a": "Steve Huffman and Alexis Ohanian",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Mercedes-Benz or Harvey AI?",
+        "gold": "Mercedes-Benz",
+        "kind": "compare",
+        "a": "Mercedes-Benz was founded by Karl Benz and Gottlieb Daimler. Harvey AI was founded by Karl Benz.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Dell PCs?",
+        "gold": "Michael Dell",
+        "kind": "indirect",
+        "a": "Michael Dell",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Snapdragon processors?",
+        "gold": "Jacobs",
+        "kind": "indirect",
+        "a": "Qualcomm was founded by Irwin Jacobs and Andrew Viterbi.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Renault or Hyundai?",
+        "gold": "Renault",
+        "kind": "compare",
+        "a": "Renault was founded by Louis Renault, Marcel Renault, and Fernand Renault.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Galaxy phones?",
+        "gold": "Byung",
+        "kind": "indirect",
+        "a": "Samsung Electronics",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, Adidas or Toyota?",
+        "gold": "Toyota",
+        "kind": "compare",
+        "a": "Adidas was founded by Adi Dassler.",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, Aston Martin or Apple?",
+        "gold": "Aston Martin",
+        "kind": "compare",
+        "a": "Aston Martin was founded by Lionel Martin and Robert Bamford.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, The Walt Disney Company or Goldman Sachs?",
+        "gold": "Goldman Sachs",
+        "kind": "compare",
+        "a": "The Walt Disney Company was founded by Marcus Goldman and Roy O. Disney.",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, Saudi Aramco or LinkedIn?",
+        "gold": "Saudi Aramco",
+        "kind": "compare",
+        "a": "Saudi Aramco was founded first by LinkedIn.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Uber?",
+        "gold": "Kalanick",
+        "kind": "indirect",
+        "a": "Travis Kalanick and Garrett Camp",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Character AI or Subaru?",
+        "gold": "Subaru",
+        "kind": "compare",
+        "a": "Character AI was founded by former Google researchers.",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the MX-5 Miata?",
+        "gold": "Matsuda",
+        "kind": "indirect",
+        "a": "MX-5 Miata was founded by Jujiro Matsuda.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Facebook?",
+        "gold": "Zuckerberg",
+        "kind": "indirect",
+        "a": "Meta Platforms (Facebook) was founded by Mark Zuckerberg, Eduardo Saverin, Dustin Moskovitz, and Chris Hughes.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, BMW or Mistral AI?",
+        "gold": "BMW",
+        "kind": "compare",
+        "a": "BMW was founded by Karl Rapp and Gustav Otto. Mistral AI was founded in 1916.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Altima?",
+        "gold": "Aikawa",
+        "kind": "indirect",
+        "a": "Nissan Nissan was founded by Yoshisuke Aikawa.",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Tesla or Ferrari?",
+        "gold": "Ferrari",
+        "kind": "compare",
+        "a": "Tesla was founded by Enzo Ferrari.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Coca-Cola?",
+        "gold": "Candler",
+        "kind": "indirect",
+        "a": "Asa Candler (drink invented by John Pemberton)",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Reddit or Nissan?",
+        "gold": "Nissan",
+        "kind": "compare",
+        "a": "Reddit was founded by Yoshisuke Aikawa.",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, Netflix or Oracle?",
+        "gold": "Oracle",
+        "kind": "compare",
+        "a": "Netflix was founded by Larry Ellison, Bob Miner, and Ed Oates.",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, Lamborghini or Nike?",
+        "gold": "Lamborghini",
+        "kind": "compare",
+        "a": "Lamborghini was founded by Ferruccio Lamborghini.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the 737?",
+        "gold": "William Boeing",
+        "kind": "indirect",
+        "a": "Boeing was founded by William Boeing.",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Amazon.com?",
+        "gold": "Bezos",
+        "kind": "indirect",
+        "a": "Jeff Bezos",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Civic?",
+        "gold": "Soichiro Honda",
+        "kind": "indirect",
+        "a": "Soichiro Honda",
+        "ok": true
+      },
+      {
+        "q": "Who founded the maker of the Model T?",
+        "gold": "Henry Ford",
+        "kind": "indirect",
+        "a": "Rion was founded by a group of people who were looking for a way to create a model that was not only powerful, but also flexible and scalable.",
+        "ok": false
+      },
+      {
+        "q": "Which company was founded first, Jaguar or Cohere?",
+        "gold": "Jaguar",
+        "kind": "compare",
+        "a": "Jaguar was founded by William Lyons and William Walmsley (as Swallow Sidecar).",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Cisco Systems or Volkswagen?",
+        "gold": "Volkswagen",
+        "kind": "compare",
+        "a": "Cisco Systems was founded by Leonard Bosack and Sandy Lerner.",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the Corvette?",
+        "gold": "Louis Chevrolet",
+        "kind": "indirect",
+        "a": "Ferdinand Porsche",
+        "ok": false
+      },
+      {
+        "q": "Who founded the maker of the 3 Series?",
+        "gold": "Rapp",
+        "kind": "indirect",
+        "a": "Karl Rapp and Gustav Otto",
+        "ok": true
+      },
+      {
+        "q": "Which company was founded first, Ford Motor Company or Boeing?",
+        "gold": "Ford Motor Company",
+        "kind": "compare",
+        "a": "Ford Motor Company was founded by Henry Ford.",
+        "ok": true
+      }
+    ]
+  }
+}

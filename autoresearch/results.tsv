@@ -1,0 +1,62 @@
+time	name	gpu	seed	flags	val_loss	val_bpb	tokens	tok_s	params_m	peak_mem_gb	verdict
+2026-12-09T11:08:36	baseline	t2000	0		6.58781	2.06001	2836480	9452	22.91	1.79	
+2026-12-09T11:13:42	baseline	t2000	1		6.52402	2.04006	2834432	9442	22.91	1.79	
+2026-12-09T11:18:48	canon	t2000	0	--canon	6.52091	2.03909	2775040	9249	22.93	1.83	
+2026-12-09T11:23:55	canon	t2000	1	--canon	6.46145	2.02049	2715648	9052	22.93	1.83	
+2026-12-09T11:23:55	canon	t2000	mean	--canon		2.02979					tie vs baseline 2.0500 ±0.0282
+2026-12-09T11:29:02	gated-attn	t2000	0	--gated-attn	6.46847	2.02269	2797568	9323	22.92	1.81	
+2026-12-09T11:34:10	gated-attn	t2000	1	--gated-attn	6.52581	2.04062	2801664	9333	22.92	1.81	
+2026-12-09T11:34:10	gated-attn	t2000	mean	--gated-attn		2.03165					tie vs baseline 2.0500 ±0.0282
+2026-12-09T11:39:16	dyt	t2000	0	--dyt	7.8389	2.45122	2928640	9762	22.91	1.79	
+2026-12-09T11:44:21	dyt	t2000	1	--dyt	7.83606	2.45033	2990080	9967	22.91	1.79	
+2026-12-09T11:44:21	dyt	t2000	mean	--dyt		2.45078					LOSS vs baseline 2.0500 ±0.0282
+2026-12-09T11:49:29	doc-mask	t2000	0	--doc-mask	6.46794	2.02252	2603008	8672	22.91	1.82	
+2026-12-09T11:54:36	doc-mask	t2000	1	--doc-mask	6.54363	2.04619	2590720	8635	22.91	1.82	
+2026-12-09T11:54:36	doc-mask	t2000	mean	--doc-mask		2.03436					tie vs baseline 2.0500 ±0.0282
+2026-12-09T11:59:43	nope-every-4	t2000	0	--nope-every 4	6.48703	2.02849	2854912	9516	22.91	1.78	
+2026-12-09T12:04:49	nope-every-4	t2000	1	--nope-every 4	6.54339	2.04611	2871296	9570	22.91	1.78	
+2026-12-09T12:04:49	nope-every-4	t2000	mean	--nope-every 4		2.0373					tie vs baseline 2.0500 ±0.0282
+2026-12-09T12:09:55	canon+gated	t2000	0	--canon --gated-attn	6.37207	1.99254	2742272	9140	22.94	1.85	
+2026-12-09T12:15:02	canon+gated	t2000	1	--canon --gated-attn	6.41336	2.00545	2738176	9125	22.94	1.85	
+2026-12-09T12:15:02	canon+gated	t2000	mean	--canon --gated-attn		1.999					WIN vs baseline 2.0500 ±0.0282
+2026-12-09T20:59:19	baseline	t2000	0		6.29096	1.96718	5582848	9302	22.91	1.79	
+2026-12-09T21:09:28	baseline	t2000	1		6.35535	1.98731	5560320	9264	22.91	1.79	
+2026-12-09T21:19:36	baseline	t2000	2		6.24989	1.95434	5623808	9371	22.91	1.79	
+2026-12-09T21:29:44	r2-canon	t2000	0	--canon	6.19149	1.93608	5320704	8867	22.93	1.83	
+2026-12-09T21:39:52	r2-canon	t2000	1	--canon	6.13533	1.91851	5273600	8786	22.93	1.83	
+2026-12-09T21:50:00	r2-canon	t2000	2	--canon	6.09732	1.90663	5314560	8857	22.93	1.83	
+2026-12-09T21:50:00	r2-canon	t2000	mean	--canon		1.92041					WIN vs baseline 1.9696 ±0.0332
+2026-12-09T22:00:07	r2-gated-attn	t2000	0	--gated-attn	6.32475	1.97775	5576704	9294	22.92	1.81	
+2026-12-09T22:10:14	r2-gated-attn	t2000	1	--gated-attn	6.38164	1.99554	5580800	9299	22.92	1.81	
+2026-12-09T22:20:22	r2-gated-attn	t2000	2	--gated-attn	6.26503	1.95907	5588992	9312	22.92	1.81	
+2026-12-09T22:20:22	r2-gated-attn	t2000	mean	--gated-attn		1.97745					tie vs baseline 1.9696 ±0.0332
+2026-12-09T22:30:28	r2-canon+gated	t2000	0	--canon --gated-attn	6.12562	1.91548	5283840	8805	22.94	1.85	
+2026-12-09T22:40:35	r2-canon+gated	t2000	1	--canon --gated-attn	6.12844	1.91636	5447680	9076	22.94	1.85	
+2026-12-09T22:50:43	r2-canon+gated	t2000	2	--canon --gated-attn	6.0972	1.90659	5353472	8921	22.94	1.85	
+2026-12-09T22:50:43	r2-canon+gated	t2000	mean	--canon --gated-attn		1.91281					WIN vs baseline 1.9696 ±0.0332
+2026-12-09T23:00:51	r2-canon+gated+doc	t2000	0	--canon --gated-attn --doc-mask	6.12907	1.91656	4896768	8161	22.94	1.88	
+2026-12-09T23:11:00	r2-canon+gated+doc	t2000	1	--canon --gated-attn --doc-mask	6.12862	1.91642	4902912	8170	22.94	1.88	
+2026-12-09T23:21:07	r2-canon+gated+doc	t2000	2	--canon --gated-attn --doc-mask	6.09684	1.90648	4898816	8163	22.94	1.88	
+2026-12-09T23:21:07	r2-canon+gated+doc	t2000	mean	--canon --gated-attn --doc-mask		1.91315					WIN vs baseline 1.9696 ±0.0332
+2026-12-09T23:31:13	r2-canon+gated+nope4	t2000	0	--canon --gated-attn --nope-every 4	6.16511	1.92783	5343232	8903	22.94	1.85	
+2026-12-09T23:41:19	r2-canon+gated+nope4	t2000	1	--canon --gated-attn --nope-every 4	6.07283	1.89897	5388288	8978	22.94	1.85	
+2026-12-09T23:51:27	r2-canon+gated+nope4	t2000	2	--canon --gated-attn --nope-every 4	6.11763	1.91298	5111808	8518	22.94	1.85	
+2026-12-09T23:51:27	r2-canon+gated+nope4	t2000	mean	--canon --gated-attn --nope-every 4		1.91326					WIN vs baseline 1.9696 ±0.0332
+2026-12-10T00:01:34	r2-canon+gated+doc+nope4	t2000	0	--canon --gated-attn --doc-mask --nope-every 4	6.1985	1.93827	4253696	7088	22.94	1.87	
+2026-12-10T00:11:44	r2-canon+gated+doc+nope4	t2000	1	--canon --gated-attn --doc-mask --nope-every 4	6.20474	1.94022	4208640	7014	22.94	1.87	
+2026-12-10T00:21:52	r2-canon+gated+doc+nope4	t2000	2	--canon --gated-attn --doc-mask --nope-every 4	6.27632	1.9626	3444736	5740	22.94	1.87	
+2026-12-10T00:21:52	r2-canon+gated+doc+nope4	t2000	mean	--canon --gated-attn --doc-mask --nope-every 4		1.94703					tie vs baseline 1.9696 ±0.0332
+2026-12-10T04:43:39	baseline	t2000	0	--canon --gated-attn	6.49928	2.03232	2084864	6944	22.94	1.85	
+2026-12-10T04:48:45	baseline	t2000	1	--canon --gated-attn	6.50287	2.03345	2080768	6934	22.94	1.85	
+2026-12-10T04:53:53	c99-loop2	t2000	0	--canon --gated-attn --loop-mid 2	6.63544	2.0749	1744896	5812	22.94	2.01	
+2026-12-10T04:58:59	c99-loop2	t2000	1	--canon --gated-attn --loop-mid 2	6.66163	2.08309	1781760	5934	22.94	2.01	
+2026-12-10T04:58:59	c99-loop2	t2000	mean	--loop-mid 2		2.07899					LOSS vs baseline 2.0329 ±0.0020
+2026-12-10T05:04:06	c99-loop3	t2000	0	--canon --gated-attn --loop-mid 3	6.67605	2.0876	1558528	5189	22.94	2.18	
+2026-12-10T05:09:12	c99-loop3	t2000	1	--canon --gated-attn --loop-mid 3	6.6647	2.08405	1558528	5193	22.94	2.18	
+2026-12-10T05:09:12	c99-loop3	t2000	mean	--loop-mid 3		2.08582					LOSS vs baseline 2.0329 ±0.0020
+2026-12-10T05:14:18	c99-L4-loop2	t2000	0	--canon --gated-attn --layers 4 --loop-mid 2	6.45308	2.01788	2162688	7202	19.39	1.81	
+2026-12-10T05:19:25	c99-L4-loop2	t2000	1	--canon --gated-attn --layers 4 --loop-mid 2	6.50826	2.03513	2158592	7195	19.39	1.81	
+2026-12-10T05:19:25	c99-L4-loop2	t2000	mean	--layers 4 --loop-mid 2		2.02651					WIN vs baseline 2.0329 ±0.0020
+2026-12-10T10:52:17	baseline	t2000	0	--canon --gated-attn	6.27828	1.96322	4046848	6742	22.94	1.85	
+2026-12-10T11:02:23	baseline	t2000	1	--canon --gated-attn	6.22943	1.94794	4192256	6986	22.94	1.85	
+2026-12-10T11:12:28	baseline	t2000	2	--canon --gated-attn	6.25226	1.95508	4190208	6983	22.94	1.85	
