@@ -171,6 +171,12 @@ def run_live(args):
         cast_params_(model, torch.bfloat16)  # 4b in fp32 is 13.8 GB -- too big for one card
     model.eval().to(device)
     retriever = tst.VaultRetriever(args.index, device)
+    extra = {k: v for k, v in (("min_p", args.min_p), ("dry", args.dry)) if v}
+    if args.arm_temp is not None:
+        extra["temp"] = args.arm_temp
+    c77.SAMPLER_EXTRA.update(extra)
+    if extra:
+        print(f"[sampler] {extra}")
 
     # ---- single-turn: reuse cycle77's banks + arms verbatim ----
     qbank = c77.build_qbank(args.companies, args.n_companies)
@@ -221,8 +227,7 @@ def run_live(args):
                            if r[2] >= args.min_score]
                 ctx = tst.fit_context(sp, results, 300) if results else None
                 prompt = build_prompt(q, context=ctx, history=history)
-                ans, *_ = c77.silent(tst.generate_stream, model, sp, prompt, device,
-                                     max_new=90, temp=0.1, stop_strings=c77.STOP)
+                ans, *_ = c77.gen(model, sp, prompt, device, 90, 0.1)
                 ans = THINK_RE.sub("", ans).strip()
                 turns_total += 1
                 a_tok = content_tokens(ans)
@@ -281,6 +286,10 @@ def main():
     ap.add_argument("--min-score", type=float, default=0.30)
     ap.add_argument("--max-new", type=int, default=120)
     ap.add_argument("--temp", type=float, default=0.2)
+    ap.add_argument("--arm-temp", type=float, default=None,
+                    help="override the 0.1 answer temperature of every arm + the probe (sampler A/B)")
+    ap.add_argument("--min-p", type=float, default=0.0, help="min-p for answer decoding; 0 = off")
+    ap.add_argument("--dry", type=float, default=0.0, help="DRY multiplier for answer decoding; 0 = off")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 

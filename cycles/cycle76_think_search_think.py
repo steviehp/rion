@@ -45,10 +45,14 @@ class VaultRetriever:
         index = torch.load(index_path, map_location="cpu", weights_only=False)
         emb = index["embeddings"].float()
         self.metadata = index["metadata"]
+        for m in self.metadata:  # indexes built on Windows store '\' paths; basename() on Linux won't split them
+            m["file"] = m["file"].replace("\\", "/")
         emb = emb / emb.norm(dim=1, keepdim=True).clamp_min(1e-12)
         self.embeddings = emb.to(device)
         self.device = device
-        self.encoder = SentenceTransformer("all-MiniLM-L6-v2", device=str(device))
+        from src.encoders import load_encoder, index_encoder
+        self.encoder_name = index_encoder(index)
+        self.encoder = load_encoder(self.encoder_name, device)
         print(f"{C_SEARCH}[retrieval] Loaded {emb.shape[0]} vault chunks into index.{C_RESET}")
 
     def search(self, query: str, k: int = 3, types=None, exclude_types=None):
@@ -80,9 +84,22 @@ class VaultRetriever:
         k = min(k, int((scores > float("-inf")).sum().item()))
         if k <= 0:
             return []
-        top = torch.topk(scores, k)
+        graph = getattr(self, "graph", None)
+        rank = graph.boost(scores, **self.ppr_kw) if graph is not None else scores
+        top = torch.topk(rank, k)
+        # rank by the PPR-boosted score, but report raw cosine so --min-score keeps its meaning
         return [(self.metadata[i]["text"], self.metadata[i]["file"], s)
-                for i, s in zip(top.indices.tolist(), top.values.tolist())]
+                for i, s in zip(top.indices.tolist(), scores[top.indices].tolist())]
+
+    def enable_ppr(self, weight=0.1, seeds=5, damping=0.5, vault_root="rion_memory"):
+        """Personalized PageRank over [[wikilinks]] (src/vault_graph.py). weight 0 disables."""
+        from src.vault_graph import VaultGraph
+        if weight <= 0:
+            self.graph = None
+            return self
+        self.graph = VaultGraph.from_index(self.metadata, vault_root).to(self.device)
+        self.ppr_kw = dict(weight=weight, seeds=seeds, damping=damping)
+        return self
 
 def fit_context(sp, results, token_budget: int) -> str:
     """Join retrieved chunks (sanitized), keeping within the token budget."""
@@ -138,25 +155,18 @@ def build_answer_prompt(question: str, context: str, thoughts: str, history: lis
 @torch.no_grad()
 def generate_stream(model, sp, prompt: str, device, max_new=300,
                     temp=0.3, top_k=40, repetition_penalty=1.15,
-                    stop_strings=None, stream_color=None):
+                    stop_strings=None, stream_color=None, min_p=0.0, dry=0.0):
     """KV-cached streaming generation."""
     EOS_ID = 2
     ids = sp.Encode(prompt)
     x = torch.tensor([ids], dtype=torch.long, device=device)
 
+    from src.sampling import SamplerConfig, sample_next
+    cfg = SamplerConfig(temp=temp, top_k=top_k, repetition_penalty=repetition_penalty,
+                        min_p=min_p, dry_multiplier=dry)
+
     def sample(logits, generated_tokens):
-        if temp <= 0:
-            return logits[:, -1, :].argmax(dim=-1, keepdim=True)
-        logits = logits[:, -1, :]
-        if repetition_penalty != 1.0 and generated_tokens:
-            idx = torch.tensor(list(set(generated_tokens)), device=logits.device)
-            vals = logits[0, idx]
-            logits[0, idx] = torch.where(vals > 0, vals / repetition_penalty, vals * repetition_penalty)
-        logits = logits / temp
-        if top_k and top_k > 0:
-            v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
-            logits[logits < v[:, [-1]]] = float("-inf")
-        return torch.multinomial(F.softmax(logits, dim=-1), num_samples=1)
+        return sample_next(logits, generated_tokens, cfg)
 
     logits, _, past = model(x, return_cache=True)
     pos = x.shape[1]

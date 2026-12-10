@@ -1,0 +1,12 @@
+{
+  "budget_s": 300,
+  "base_flags": [],
+  "experiments": [
+    {"name": "canon",       "flags": ["--canon"]},
+    {"name": "gated-attn",  "flags": ["--gated-attn"]},
+    {"name": "dyt",         "flags": ["--dyt"]},
+    {"name": "doc-mask",    "flags": ["--doc-mask"]},
+    {"name": "nope-every-4","flags": ["--nope-every", "4"]},
+    {"name": "canon+gated", "flags": ["--canon", "--gated-attn"]}
+  ]
+}

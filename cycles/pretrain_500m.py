@@ -153,8 +153,9 @@ def _newton_schulz5(G, steps=5, eps=1e-7):
 
 
 class Muon(torch.optim.Optimizer):
-    def __init__(self, params, lr=0.02, momentum=0.95, ns_steps=5):
+    def __init__(self, params, lr=0.02, momentum=0.95, ns_steps=5, cautious=False):
         super().__init__(params, dict(lr=lr, momentum=momentum, ns_steps=ns_steps))
+        self.cautious = cautious
 
     @torch.no_grad()
     def step(self):
@@ -170,6 +171,9 @@ class Muon(torch.optim.Optimizer):
                 buf.mul_(mom).add_(p.grad)
                 g = p.grad.add(buf, alpha=mom)              # Nesterov
                 o = _newton_schulz5(g, ns)
+                if self.cautious:                           # Gem #3: drop coords fighting the grad
+                    from src.optim import cautious_
+                    cautious_(o, p.grad)
                 scale = max(1.0, p.shape[0] / p.shape[1]) ** 0.5
                 p.add_(o, alpha=-lr * scale)
 
@@ -212,6 +216,43 @@ class Optims:
                 o.load_state_dict(s)
 
 
+def _build_fused_step(model, args, use_cuda_fused):
+    """--fused-step (futureplans Gem #2, LOMO): one optimizer per parameter, stepped from a
+    post-accumulate-grad hook so no full gradient buffer ever exists. For rion-4b that frees
+    the 6.9 GB of bf16 grads that made all-layer APOLLO OOM on a 16 GB card."""
+    if args.badam:
+        sys.exit("--fused-step trains every layer each step; drop --badam.")
+    if args.optimizer not in ("adamw", "apollo"):
+        sys.exit(f"--fused-step supports --optimizer adamw or apollo, not {args.optimizer}.")
+    if args.accum != 1:
+        sys.exit("--fused-step updates inside every backward, so it cannot accumulate gradients: "
+                 "use --accum 1 (raise --batch-size instead).")
+    from src.optim.fused_step import FusedStepOptim
+    names = {p: n for n, p in model.named_parameters()}
+    if args.optimizer == "apollo":
+        try:
+            from apollo_torch import APOLLOAdamW as APOLLO
+        except ModuleNotFoundError:
+            sys.exit("[apollo] apollo-torch is not installed. Run:  pip install apollo-torch")
+        lowrank = lambda p: p.ndim == 2 and "tok_emb" not in names[p] and "lm_head" not in names[p]
+        def make(p):
+            g = {"params": [p]}
+            if lowrank(p):
+                g.update(rank=1, proj="random", scale_type="tensor", scale=128.0,
+                         update_proj_gap=200, proj_type="std")
+            return APOLLO([g], lr=args.max_lr, weight_decay=0.01)
+    elif args.cautious:
+        from src.optim import CautiousAdamW
+        make = lambda p: CautiousAdamW([p], lr=args.max_lr, betas=(0.9, 0.95), weight_decay=0.1)
+    else:
+        make = lambda p: torch.optim.AdamW([p], lr=args.max_lr, betas=(0.9, 0.95),
+                                           weight_decay=0.1, fused=use_cuda_fused)
+    opt = FusedStepOptim(model.parameters(), make, max_norm=1.0)
+    print(f"[fused-step] {args.optimizer}{'+cautious' if args.cautious else ''} stepped inside "
+          f"backward on {len(opt.params)} tensors (all layers, no grad buffer, per-tensor clip)")
+    return opt
+
+
 def build_optimizers(model, args):
     """--optimizer adamw  -> single AdamW (unchanged default, fused on CUDA).
     --optimizer soap   -> SOAP (second-order, arXiv:2409.11321).
@@ -223,13 +264,19 @@ def build_optimizers(model, args):
     if args.badam and args.optimizer in ("muon", "apollo"):
         sys.exit(f"--badam wraps a single base optimizer (adamw or soap); "
                  f"--optimizer {args.optimizer} trains all layers directly without --badam.")
+    if args.cautious and args.optimizer in ("soap", "apollo"):
+        sys.exit(f"--cautious is wired for --optimizer adamw and muon; {args.optimizer}'s update "
+                 f"is computed inside its own library step.")
 
     use_cuda_fused = next(model.parameters()).is_cuda
 
+    if args.fused_step:
+        return _build_fused_step(model, args, use_cuda_fused)
+
     if args.optimizer == "apollo":
         try:
-            from apollo_torch import APOLLO
-        except ImportError:
+            from apollo_torch import APOLLOAdamW as APOLLO   # the package exports APOLLOAdamW, not APOLLO
+        except ModuleNotFoundError:
             sys.exit("[apollo] apollo-torch is not installed. Run:  pip install apollo-torch")
         lowrank_params, regular_params = [], []
         for name, p in model.named_parameters():
@@ -261,6 +308,11 @@ def build_optimizers(model, args):
             from src.optim import SOAP
             base = SOAP(model.parameters(), lr=args.max_lr, betas=(0.95, 0.95),
                         weight_decay=0.01, precondition_frequency=args.precond_freq)
+        elif args.cautious:
+            from src.optim import CautiousAdamW
+            base = CautiousAdamW(model.parameters(), lr=args.max_lr,
+                                 betas=(0.9, 0.95), weight_decay=0.1)
+            print("[cautious] CautiousAdamW (sign-agreement mask on the Adam step)")
         else:
             base = torch.optim.AdamW(model.parameters(), lr=args.max_lr,
                                      betas=(0.9, 0.95), weight_decay=0.1,
@@ -290,9 +342,14 @@ def build_optimizers(model, args):
             adam_p.append(p)
     print(f"[muon] {len(muon_p)} matrices -> Muon(lr={args.muon_lr}) ; "
           f"{len(adam_p)} other -> AdamW(lr={args.max_lr})")
-    muon = Muon(muon_p, lr=args.muon_lr, momentum=args.muon_momentum)
-    adam = torch.optim.AdamW(adam_p, lr=args.max_lr, betas=(0.9, 0.95),
-                             weight_decay=0.1, fused=use_cuda_fused)
+    muon = Muon(muon_p, lr=args.muon_lr, momentum=args.muon_momentum, cautious=args.cautious)
+    if args.cautious:
+        from src.optim import CautiousAdamW
+        adam = CautiousAdamW(adam_p, lr=args.max_lr, betas=(0.9, 0.95), weight_decay=0.1)
+        print("[cautious] Muon + CautiousAdamW")
+    else:
+        adam = torch.optim.AdamW(adam_p, lr=args.max_lr, betas=(0.9, 0.95),
+                                 weight_decay=0.1, fused=use_cuda_fused)
     return Optims([muon, adam], ["muon", "adamw"])
 
 
@@ -338,6 +395,12 @@ def estimate_loss(model, train_mm, val_mm, eval_steps, batch_size, ctx, device, 
     losses = {}
     for name, mm in [("train", train_mm), ("val", val_mm)]:
         total = 0.0
+        if name == "val":
+            # Same val windows at every eval (and in every run with the same flags), so val curves
+            # compare paired instead of each point being a fresh random draw. Saves/restores the
+            # global RNG so the training data stream is unaffected.
+            rng_state = np.random.get_state()
+            np.random.seed(1234)
         for _ in range(eval_steps):
             x, y = get_batch(mm, batch_size, ctx, device)
             if use_amp:
@@ -347,6 +410,8 @@ def estimate_loss(model, train_mm, val_mm, eval_steps, batch_size, ctx, device, 
                 _, loss = model(x, y, return_logits=False)
             total += loss.item()
         losses[name] = total / eval_steps
+        if name == "val":
+            np.random.set_state(rng_state)
     model.train()
     return losses
 
@@ -365,6 +430,10 @@ def train_single(args):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     use_amp = device.type == "cuda"
     print(f"Device: {device}")
+    if args.seed is not None:   # opt-in: a fixed seed on --resume would replay step-0 batches
+        np.random.seed(args.seed)
+        torch.manual_seed(args.seed)
+        print(f"[seed] {args.seed} (data order + init)")
 
     meta = json.load(open(os.path.join(args.data, "meta.json")))
     train_mm = np.memmap(os.path.join(args.data, "train.bin"),
@@ -383,7 +452,7 @@ def train_single(args):
         use_gradient_checkpointing=not args.no_checkpoint,
         checkpoint_every=args.ckpt_every,
     )
-    if args.badam or (args.model == "4b" and args.optimizer == "apollo"):
+    if args.badam or (args.model == "4b" and (args.optimizer == "apollo" or args.fused_step)):
         # Build directly in bf16 ON the device. The 4b in fp32 is 12.9 GiB of
         # weights alone (plus grads + Adam states = ~51 GiB), so a full-parameter
         # fp32 run cannot fit a 16 GiB card at this size.
@@ -436,16 +505,19 @@ def train_single(args):
 
     raw_model = model
     if args.compile:
-        if args.badam:
+        if args.badam or args.fused_step:
+            # --fused-step: a whole-model compiled backward hands autograd every grad at once,
+            # which would rebuild the full grad buffer it exists to avoid; per-block keeps them
+            # arriving (and being freed) one block at a time.
             # Whole-model torch.compile under BAdam recompiles the entire 66-layer
             # graph on every block switch (66 distinct requires_grad masks) and blows
             # Dynamo's cache_size_limit=8 after 8 switches. Compiling per-block gives
             # each block only 2 states (frozen vs active) and preserves raw_model keys.
-            import torch._dynamo
-            torch._dynamo.config.cache_size_limit = max(
-                torch._dynamo.config.cache_size_limit, 256
-            )
-            print("Compiling transformer blocks individually for BAdam (first step will be slow) ...")
+            # `import torch._dynamo` here would make `torch` a local name for all of
+            # train_single and crash its first line (UnboundLocalError) on every run.
+            import torch._dynamo as _dynamo
+            _dynamo.config.cache_size_limit = max(_dynamo.config.cache_size_limit, 256)
+            print("Compiling transformer blocks individually (first step will be slow) ...")
             for blk in model.blocks:
                 blk.compile()
         else:
@@ -491,7 +563,8 @@ def train_single(args):
     t0 = time.time()
     tokens_seen = 0
 
-    for step in range(start_step, args.max_steps):
+    end_step = min(args.max_steps, args.stop_at) if args.stop_at else args.max_steps
+    for step in range(start_step, end_step):
         # Check for pause flag file
         pause_flag_file = os.path.join(args.out, "PAUSE")
         if os.path.exists(pause_flag_file):
@@ -899,10 +972,22 @@ def main():
     parser.add_argument("--optimizer", choices=["adamw", "muon", "soap", "apollo"], default="adamw",
                         help="adamw (default, fused), soap (second-order), muon "
                              "(2D matrices->Muon), or apollo (APOLLO-Mini rank-1 low-VRAM)")
+    parser.add_argument("--seed", type=int, default=None,
+                        help="seed data order + model init (single-GPU path). Off by default.")
+    parser.add_argument("--cautious", action="store_true",
+                        help="Cautious mask (arXiv:2411.16085): apply only update coords that agree "
+                             "in sign with the gradient. adamw (incl. under --badam) and muon.")
     parser.add_argument("--badam", action="store_true",
                         help="block-coordinate training: optimizer state for ONE "
                              "transformer block at a time, model resident in bf16. "
                              "REQUIRED at --model 4b (full fp32 AdamW needs ~51 GiB)")
+    parser.add_argument("--stop-at", type=int, default=None,
+                        help="single-GPU: end the run at this step while the lr schedule still follows "
+                             "--max-steps (short A/B probes at the real long-run lr)")
+    parser.add_argument("--fused-step", action="store_true",
+                        help="LOMO-style: step each tensor inside backward and free its grad at once, "
+                             "so all layers train with no gradient buffer (needs --accum 1). "
+                             "Use with --optimizer apollo at --model 4b.")
     parser.add_argument("--switch-block-every", type=int, default=100,
                         help="BAdam: optimizer steps between block switches")
     parser.add_argument("--precond-freq", type=int, default=10,

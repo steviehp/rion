@@ -232,9 +232,14 @@ def scored(answer, gold):
 # ---------------------------------------------------------------------------
 # Arms
 # ---------------------------------------------------------------------------
+SAMPLER_EXTRA = {}  # e.g. {"min_p": 0.05, "dry": 0.8, "temp": 0.3}; set by cycle79 for sampler A/Bs
+
+
 def gen(model, sp, prompt, device, max_new, temp):
+    kw = dict(SAMPLER_EXTRA)
+    temp = kw.pop("temp", temp)
     return silent(tst.generate_stream, model, sp, prompt, device,
-                  max_new=max_new, temp=temp, stop_strings=STOP)
+                  max_new=max_new, temp=temp, stop_strings=STOP, **kw)
 
 
 _FACTSTORE = None

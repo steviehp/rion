@@ -1,0 +1,90 @@
+{
+  "chunks_k3_b128": {
+    "acc": 0.9171428571428571,
+    "tokens": 120.13142857142857,
+    "by_kind": {
+      "founded": 0.9894736842105263,
+      "founder": 1.0,
+      "hq": 1.0,
+      "compare": 0.5434782608695652,
+      "indirect": 0.8771929824561403
+    }
+  },
+  "chunks_k3_b316": {
+    "acc": 0.9257142857142857,
+    "tokens": 241.47714285714287,
+    "by_kind": {
+      "founded": 1.0,
+      "founder": 1.0,
+      "hq": 1.0,
+      "compare": 0.5434782608695652,
+      "indirect": 0.9122807017543859
+    }
+  },
+  "sentences_k3_b128": {
+    "acc": 0.9828571428571429,
+    "tokens": 113.42,
+    "by_kind": {
+      "founded": 1.0,
+      "founder": 1.0,
+      "hq": 1.0,
+      "compare": 1.0,
+      "indirect": 0.8947368421052632
+    }
+  },
+  "sentences_k3_b316": {
+    "acc": 0.9885714285714285,
+    "tokens": 277.36857142857144,
+    "by_kind": {
+      "founded": 1.0,
+      "founder": 1.0,
+      "hq": 1.0,
+      "compare": 1.0,
+      "indirect": 0.9298245614035088
+    }
+  },
+  "sentences_k6_b128": {
+    "acc": 0.9628571428571429,
+    "tokens": 110.17714285714285,
+    "by_kind": {
+      "founded": 1.0,
+      "founder": 1.0,
+      "hq": 1.0,
+      "compare": 1.0,
+      "indirect": 0.7719298245614035
+    }
+  },
+  "sentences_k6_b316": {
+    "acc": 0.9942857142857143,
+    "tokens": 283.8257142857143,
+    "by_kind": {
+      "founded": 1.0,
+      "founder": 1.0,
+      "hq": 1.0,
+      "compare": 1.0,
+      "indirect": 0.9649122807017544
+    }
+  },
+  "sentences_k10_b128": {
+    "acc": 0.8628571428571429,
+    "tokens": 106.5,
+    "by_kind": {
+      "founded": 1.0,
+      "founder": 0.8923076923076924,
+      "hq": 1.0,
+      "compare": 1.0,
+      "indirect": 0.2807017543859649
+    }
+  },
+  "sentences_k10_b316": {
+    "acc": 0.9857142857142858,
+    "tokens": 279.54285714285714,
+    "by_kind": {
+      "founded": 1.0,
+      "founder": 1.0,
+      "hq": 1.0,
+      "compare": 1.0,
+      "indirect": 0.9122807017543859
+    }
+  }
+}

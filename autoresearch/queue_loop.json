@@ -1,0 +1,9 @@
+{
+  "budget_s": 300,
+  "base_flags": ["--canon", "--gated-attn"],
+  "experiments": [
+    {"name": "c99-loop2",        "flags": ["--loop-mid", "2"]},
+    {"name": "c99-loop3",        "flags": ["--loop-mid", "3"]},
+    {"name": "c99-L4-loop2",     "flags": ["--layers", "4", "--loop-mid", "2"]}
+  ]
+}

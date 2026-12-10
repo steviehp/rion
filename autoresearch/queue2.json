@@ -1,0 +1,12 @@
+{
+  "budget_s": 600,
+  "base_flags": [],
+  "experiments": [
+    {"name": "r2-canon",              "flags": ["--canon"]},
+    {"name": "r2-gated-attn",         "flags": ["--gated-attn"]},
+    {"name": "r2-canon+gated",        "flags": ["--canon", "--gated-attn"]},
+    {"name": "r2-canon+gated+doc",    "flags": ["--canon", "--gated-attn", "--doc-mask"]},
+    {"name": "r2-canon+gated+nope4",  "flags": ["--canon", "--gated-attn", "--nope-every", "4"]},
+    {"name": "r2-canon+gated+doc+nope4", "flags": ["--canon", "--gated-attn", "--doc-mask", "--nope-every", "4"]}
+  ]
+}
