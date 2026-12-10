@@ -1,0 +1,6 @@
+{"turn": 1, "q": "When was AMD founded?", "answer": "AMD was founded in 1969.", "route": "rag"}
+{"turn": 2, "q": "Who founded AMD?", "answer": "AMD was founded by Jerry Sanders and others.", "route": "rag"}
+{"turn": 3, "q": "Where is AMD headquartered?", "answer": "Santa Clara, California, USA", "route": "rag"}
+{"turn": 4, "q": "When was Adidas founded?", "answer": "Adidas was founded in 1949.", "route": "rag"}
+{"turn": 5, "q": "Who founded Adidas?", "answer": "Adidas was founded by Adi Dassler.", "route": "rag"}
+{"turn": 6, "q": "Where is Adidas headquartered?", "answer": "Herzogenaurach, Germany", "route": "rag"}

@@ -30,3 +30,10 @@ scratch/
 # --- OS ---
 .DS_Store
 Thumbs.db
+
+# --- Local models (speech etc.) ---
+models/
+
+# --- Usage logs (every question asked; kept local) ---
+data/traces/
+autoresearch/*.out

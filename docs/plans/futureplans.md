@@ -484,3 +484,20 @@ Curated from current GitHub repos and papers — filtered strictly for **single-
 
 24. **Free Loss Drop From Checkpoints You Already Saved ("Checkpoint Soups" / LAWA) — [`arcee-ai/mergekit`](https://github.com/arcee-ai/mergekit)**
     - **Plain English:** `pretrain_500m.py` already keeps the last 3 rolling checkpoints (`step_20000.pt`, `step_22500.pt`, `step_25000.pt`). Averaging (or SLERP-merging) the last 3–5 checkpoints along the same training trajectory takes **10 seconds and 0 GPU training**, smooths out noisy gradient steps, and routinely yields a free validation perplexity drop equal to **15–25% extra training steps**.
+
+## 11. Deferred Agent Tools: Too Heavy for Rion Today (Added 2026-12-09)
+
+While choosing which Hermes-Agent-style tools to give Rion (web search/fetch, session search, approved
+vault writes, todo, MCP server, SKILL.md skills), four were deliberately **deferred**: browser
+automation, running code, image generation and sub-agents. They're too much for a 500M–4B model to
+drive reliably, and too risky.
+
+| Tool | Why it's deferred | What would unlock it |
+|---|---|---|
+| **Browser automation** (click/type/navigate) | Long multi-step plans where any single wrong step derails the whole task; small models lose the thread within a few actions. Also a real-world side-effect risk (forms, purchases, logins). | A model that reliably follows 10+ step plans, plus a read-only mode first (fetch + extract only). |
+| **Running code** (Python/shell exec) | Arbitrary execution on this machine is the highest-risk tool there is, and a small model writes buggy code it can't debug. | A real sandbox (container/nsjail, no network, no home dir) and a measured pass rate on a code-gen eval. |
+| **Image generation** | Needs a separate diffusion model with its own VRAM; both GPUs are busy training or serving. | A free GPU, or calling out to an external model through MCP. |
+| **Sub-agents** (delegate to copies of itself) | Multiplies a small model's errors: each delegate's mistakes become the next one's inputs. | A planner that is measurably reliable on its own first. |
+
+**Revisit when:** the healed 4B (or a later model) scores well on a multi-step tool-use eval. Build
+that eval first, then turn these on one at a time behind an approval prompt.

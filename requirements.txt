@@ -18,3 +18,5 @@ cupy                   # GPU cosine search in run_serving.py — install the cup
 # --- utilities ---
 matplotlib             # training/loss plots and benchmarks
 requests               # web-research subagent / misc HTTP
+pypdf>=7.3
+sherpa-onnx>=2.0.4

@@ -1,0 +1,150 @@
+# Rion build log
+
+Every change to Rion gets a version number and an entry here, newest first.
+The current version is in [`VERSION`](../../VERSION). The web app shows it under Settings → About.
+
+**How versions go up** (`MAJOR.MINOR.PATCH`, still 0.x while Rion is pre-release):
+- **PATCH** (0.7.0 → 0.7.1): a bug fix or small tweak, with no new feature.
+- **MINOR** (0.7.1 → 0.8.0): a new feature, tool, model capability or cycle result that changes a default.
+- **MAJOR** (0.x → 1.0.0): the first release you'd hand to someone else, then any breaking change after that.
+
+**To bump:** `python scripts/bump_version.py patch|minor|major "Short title"`. It updates `VERSION` and
+`src/webui/package.json`, and adds a dated entry to the top of this file. Then fill in the bullets.
+Training and research results still go in [`TRAINING_LOG.md`](TRAINING_LOG.md). This file only lists what changed in the build.
+
+<!-- entries below; newest first; keep the "## vX.Y.Z (YYYY-MM-DD): title" heading format (the web app parses it) -->
+
+## v0.13.0 (2026-12-10): PDF import and offline dictation
+- Documents → Import now takes PDFs (up to 20 MB, 500 pages). The server pulls out the text layer with pypdf (`src/pdf_import.py`, `POST /api/import/pdf`), joins lines that the PDF's layout split, and gives multi-page files a `## Page N` heading per page. Scanned PDFs with no text layer get a clear error (there's no OCR).
+- Offline dictation: a mic button in the chat box records, and `src/speech.py` (`POST /api/transcribe`) turns it into punctuated text on the CPU. It uses sherpa-onnx with Moonshine tiny int8 (MIT, 120 MB in `models/asr/moonshine-tiny/`, git-ignored). Clips can be up to 2 minutes, split into ~25 s pieces at the quietest point. The button only shows when the model is installed (`GET /api/speech`). The audio never leaves the machine.
+- The streaming Zipformer en-20M was tried first and dropped: with sherpa-onnx 2.0.4 it skips the first ~2 s of speech.
+- New packages in `.venv`: sherpa-onnx 2.0.4, pypdf 7.3.1, pytest 9.2.0 (pytest is optional; the tests still run with `unittest`). Added to `requirements.txt`.
+- 8 new tests (`tests/test_import_speech.py`): 50 in total.
+
+## v0.12.0 (2026-12-10): Sentence packing, long-term memory, tests folder
+- **Sentence-level context packing** (`src/context_pack.py`; idea from context-compress). Retrieved notes are split into sentences and list items. Each one is scored against the question (names don't count, since every sentence of a note shares its name), the chunks' overlap is dropped, every note gets its best sentence before any note gets a second, and the result is one "# Title" block per note. `run_rag.py --pack chunks|sentences` and `--pack-order best_first|best_last` work at startup, and both can also be changed live with `/set`. **It's now the default.** Cycle 100: the answer is in the context 98.9% of the time (was 92.6%), and 500M accuracy is 88.6% (was 85.1%). It includes light stemming and a bonus for notes the question names; `--pack-focus` (drop notes the question doesn't name) measured a tie and stays off.
+- **Long-term memory** (`src/memory_cards.py`; ideas from ReMe, recall and mnemon):
+  - Say "remember that …" in chat (or use the `/remember` skill), or press **Remember** under an answer. Either saves a dated card in `rion_memory/Remembered/`. Rion never saves memories on its own.
+  - A new fact about the same thing ("I live in Denver" after "I live in Austin") closes the old card instead of contradicting it. An identical card isn't written twice.
+  - **Forget** on a card in Documents → Notes → Remembered is a soft delete: the card stays, marked forgotten.
+  - Settings → Retrieval → "Use my memories" turns them off (`--no-memory`).
+  - Questions like "remember when …?" aren't saved.
+- The running model picks up card changes at once (`/memsync`, `VaultRetriever.sync_cards`). It embeds new cards, updates statuses, drops deleted ones, and saves `data/vault_index.pt`, so cards survive restarts. It also syncs on startup.
+- Retrieval skips memory cards marked superseded or forgotten.
+- New `tests/` folder: 42 fast tests using the built-in `unittest` (no GPU, no model, temp folders only). They cover context packing, memory cards, conversation memory, Documents/Research helpers, rated traces and the PPR graph. Run them with `.venv/bin/python -m unittest discover -s tests`.
+- `cycles/cycle100_context_pack.py`: part A measures, on the CPU, whether the answer is in the packed context. Part B (`--live`) measures 500M answer accuracy. Part B pins itself to the T2000 with `CUDA_DEVICE_ORDER=PCI_BUS_ID`, because plain `CUDA_VISIBLE_DEVICES=0` meant the PRO 2000.
+
+## v0.11.1 (2026-12-10): Cleanup of the new web code
+- `rion_web.py`: the research handler is split into `research_plan()`, `research_part()` and a shorter SSE handler. A `settings` value that isn't an object no longer crashes it.
+- Re-indexing: starting one is now a single locked step (`start_reindex()`), so two clicks can't start two runs. A timeout or launch failure is reported instead of leaving it stuck on "running". The app also stops polling after about 20 minutes.
+- Research topics now use the fact store's own names ("Mercedes-Benz", "Ford Motor Company") and keep the order of the question, including hyphenated names.
+- `web_docs.py`: sorted imports, one shared way to list a report's sources, clearer names.
+- Web UI: the Documents list moved into `DocsList.tsx` (DocsView went from 510 to about 420 lines). `toast()` moved to `lib/toast.ts`. All lint warnings in the new code are fixed: a ref written during render, two set-state-in-effect patterns, and needless memoization.
+- What's new: Markdown links show as plain text. Research reports in Documents say "parts", like the Research view.
+
+## v0.11.0 (2026-12-10): Stolen ideas: rated traces, skills, import, read aloud
+- Plan and audit for every idea: [`docs/plans/stolen_ideas.md`](../plans/stolen_ideas.md).
+- **Rated answers become training data.** Research parts and file/tool answers are saved to `data/traces/` with the exact context Rion read (`/gen` can now echo it). A thumbs up or down on each saved answer and each research report records your rating, and `cycles/traces_to_sft.py` packs only the thumbs-up ones into the SFT format. There's a toggle in Settings → Research. It replaces the unused "open report" setting.
+- **Skills:** type `/` in the chat box. Templates live in `skills/*.md`: about, compare, founded, explain, summarize, plus /research and /doc, which open those views. `GET /api/skills`.
+- **Import into Documents:** an Import button, or drop files on the list. Markdown and text go in as they are, HTML becomes Markdown (page chrome is dropped), and CSV/TSV becomes a table. No PDF, because no PDF reader is installed.
+- **Read aloud:** a Listen button on answers, research reports and documents, using the system's offline voices. It's hidden when there are none.
+- **Short company names:** the fact store now knows "Ford", "Mercedes", "Cisco", "Samsung" and 9 more, taken from the first word of a full name when no other company uses it and it isn't an everyday word. No existing name changed, no new conflicts, and `cycle90_fact_audit` passes.
+- **Fix:** a chat message starting with `/` (like `/set …`) was run as a model command. It's now treated as a question.
+
+## v0.10.0 (2026-12-10): Chat extras: files, pins, shortcuts, what's new
+- **Ask about a file:** drop a text file on the chat box, or use the paperclip (txt, md, csv, json, code and so on, up to 512 KB). Rion answers from the file instead of your notes, and the message shows a file chip. Backend: `/api/chat` accepts `file: {name, text}`, and `run_rag.py /ctx` takes an optional `label`.
+- **Pin and rename chats:** hover a chat in the sidebar for pin, rename and delete. Double-clicking a title also renames it. Pinned chats stay at the top.
+- **Keyboard shortcuts:** press `?` outside a text box, or pick it from Ctrl K, to see the list.
+- **What's new:** after an update, a card shows what changed since your last visit, taken from this build log.
+- Toasts are now one shared component (`Overlays.tsx`). Documents uses it too.
+
+## v0.9.0 (2026-12-10): Research: cited reports from your notes
+- New **Research** view (sidebar, or Alt 3). Rion finds the topics in your question: companies from the fact store, plus notes the question names, so "Ford" finds Ford Motor Company. It writes one part per topic and aspect (overview, history, known for, today), then saves a cited report page.
+- Progress shows live: the plan, each part as it writes, and the notes it read for each. Stop and Try again work.
+- The finished report is a styled page with numbered citation chips that open the note, source cards, and buttons to edit it in Documents or run it again. Past research is listed under the box.
+- Key findings are one bullet per topic, built from what each part wrote. When asked to summarise, the 500M mixed facts up between topics.
+- New **Settings → Research**: topics, depth, notes per part, part length, creativity, key findings on/off, citation style. Changes are saved and used by the next run.
+- Backend: `POST /api/research` (SSE) and `web_docs.topics_in()` / `key_findings()`. Reports are stored as docs of kind `research`.
+
+## v0.8.0 (2026-12-10): Documents: editor, note viewer, AI edits
+- New **Documents** view (sidebar, or Alt 2). Docs are Markdown files in `~/.config/rion/docs/`. The view has Write, Split and Read modes, saves 0.7 s after you stop typing (Ctrl+S saves straight away), and can export to .md, copy all, or delete.
+- AI edits: Rewrite, Shorten, Expand (reads your notes), Continue and Fix grammar. The result streams into a suggestion you can Replace or Insert with, try again, or discard.
+- **Add to my notes** writes the doc into the vault (`10-Docs/`) and reindexes in the background on CPU, so Rion can answer from it.
+- **Note viewer**: browse and search all 729 vault notes by folder. Frontmatter shows as chips, `[[wikilinks]]` are clickable, and there's a back button, plus Research this and Copy to new doc.
+- In chat, the source chips under an answer now open the note, and each answer has **Save to doc**.
+- Headings, tables, quotes and rules in Markdown now have proper styles.
+- Backend: `/api/docs*`, `/api/notes`, `/api/note`, `/api/reindex`, `POST /api/gen` (a one-off generation with no chat memory), and the `run_rag.py` REPL commands `/gen` and `/plan`. Note paths are kept inside the vault.
+
+## v0.7.2 (2026-12-10): Tailnet access
+- The web app can be opened from your other devices over Tailscale at `https://<this machine>.<tailnet>.ts.net:10000`, through `tailscale serve`. Only devices on your tailnet can reach it, not the public internet.
+- `rion_web.py` detects this machine's Tailscale name at start and accepts it on port 10000 only. Any other host or origin is still rejected (checked: unknown host → 403, wrong port → 403, foreign Origin → 403).
+- `RION_TS_PORT` and `RION_TS_HOST` override the port and the name.
+
+## v0.7.1 (2026-12-09): Build log and version numbers
+- Added this build log, a `VERSION` file and `scripts/bump_version.py`, which bumps the version and starts a new entry here.
+- Settings → About shows the current version and the two newest build-log entries (from `/api/settings`).
+- Every change from now on gets a version bump. The rule is in `CLAUDE.md`.
+
+## v0.7.0 (2026-12-09): Settings panel, palette, regenerate & edit
+- New **Settings panel** (sidebar ⚙, `Ctrl+,`, or the command palette). Its sections are Appearance, Model, Answers, Notes & facts, Tools, Your data and About.
+- Settings under **Answers**, **Notes & facts** and **Tools** apply immediately, through a new `/set {json}` command in `run_rag`. If Rion is in the middle of an answer, they wait until it finishes. They are saved to `~/.config/rion/settings.json` and passed as flags on the next start.
+- Changing the model, device or thinking setting takes effect after **Restart with these**. The PRO 2000 is locked while the 4B is healing.
+- **Command palette** (`Ctrl+K`): search actions and chats.
+- **Regenerate** and **Edit**:
+  - Regenerate replaces the last answer. It sends a new `/regen` command to `run_rag`, which removes the old answer from short-term memory and samples at temperature 0.8 or above, so the new answer is different.
+  - Edit puts your earlier message back in the chat box.
+- Code blocks have a language label and a copy button.
+- On narrow screens (≤900 px), the sidebar slides over the chat.
+- A jump-to-bottom button.
+- Theme can be set to **System**.
+- Removed the test MCP servers. The app now uses the real config, `~/.config/rion/mcp.json`, which starts empty.
+- Split the web bundle into chunks. The largest is now 210 kB.
+
+## v0.6.0 (2026-12-09): MCP client and the Rion web app (Cycle 97)
+- `src/mcp_client.py`: connects Rion to any MCP server, over stdio or HTTP.
+- `src/tool_mcp_bridge.py`: makes the connected servers' tools available for the model to call.
+- New web app: `rion_web.py`, a stdlib server that runs `run_rag` as a child process and streams its output to the page with SSE. The front end is in `src/webui/` and uses React 19, Vite, Tailwind v4 and motion.
+- MCP panel:
+  - add a server by command, by URL, or by pasting a config;
+  - shows each server's status and lets you turn it on or off, reconnect it or remove it;
+  - each tool has a **Try it** form built from its schema.
+- Tool picker in the chat box: attach a tool to a message and fill in its arguments.
+- Tool calls show up as expandable cards with the arguments, the result and how long it took.
+- Added `cycles/cycle97_mcp_client.py` to `test_all_methods`.
+
+## v0.5.0 (2026-12-08 to 2026-12-09): futureplans §10 gems and healing on CachyOS (Cycles 91 to 96)
+- **On by default:**
+  - prompt-lookup decoding (`--pld 8`), 1.6–1.9× faster decoding with identical output;
+  - the DRY sampler (`--dry 0.8`), 4× less repetition.
+- **Available, off by default:**
+  - min-p sampling;
+  - HippoRAG PageRank retrieval;
+  - model2vec encoders;
+  - the Cautious optimizer.
+- The 4B healing run now uses all-layer APOLLO with the fused step (`--fused-step --optimizer apollo`) instead of BAdam (Cycle 92).
+- Added a gpt-fast decode path, a GGUF / llama.cpp export and a checkpoint-soup tool (Cycles 93–94).
+- Added the `autoresearch/` overnight experiment harness and the post-heal autopilot (Cycle 96).
+- Fixed the index storing Windows `\` paths, which had made every retrieval benchmark on Linux score 0%.
+
+## v0.4.1 (2026-12-08): Python 3.14 fix
+- `run_rag --think` help text: escaped `%`, which crashed `--help` on Python 3.14.
+
+## v0.4.0 (2026-12-08): Linux move, README, Blackwell speedups
+- Moved to CachyOS. Added the README, the migration TODO and the December 2026 roadmap.
+- 4B pretraining speedups for Linux and Blackwell.
+
+## v0.3.0 (2026-08-27): heal rion-4b at 4096 context
+- The 4B healing run now trains at 4096 context instead of 1024.
+
+## v0.2.0 (2026-08-26): fact lookup, refusals and retrieval budget (Cycles 82 to 89)
+- Priming probe (Cycle 82), depth pruning (Cycle 83), model-proposed mesh edits (Cycle 84).
+- Deterministic fact lookup, wired into `run_rag` (Cycle 85). Products now resolve to their maker.
+- Fixed hallucination when retrieval returns nothing: refusals went from 43% to 86%.
+- Per-entity retrieval budget reached 100% recall at 1.1 chunks, and is wired into serving (Cycle 89).
+- Measured the memory hierarchy: SSD layer streaming can't work for chat (Cycle 87).
+
+## v0.1.0 (2026-08-25): first build
+- Grew rion to rion-4b in depth and width (24L×1280 → 66L×2048), trained with SOAP-in-BAdam.
+- Added the vault audit tool and bf16 serving for `run_rag`.
+- SFT imports: No_Robots, HotpotQA, LongForm, WildChat.
+- Pretrain checkpoints now rotate, so a long run can't fill the disk.
