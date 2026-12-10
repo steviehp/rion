@@ -20,7 +20,7 @@ Usage:
   python run_rag.py --query "What is project X?"     # one-shot
   python run_rag.py --no-retrieval                   # chat without the vault
 
-In-chat commands:  /clear (reset memory)   /k N (set top-k)   exit
+In-chat commands:  /clear (reset memory)   /k N (set top-k)   /set {json} (live settings)   exit
 """
 
 import os
@@ -37,6 +37,7 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from src.rion_transformer import RionTransformer, RionConfig
 from src.rag_prompt import build_prompt, STOP_STRINGS, SYSTEM_PROMPT, THINK_HINT
 from src.rion_text import sanitize
+from src.sampling import SamplerConfig, sample_next
 from src.mouth import Mouth
 from src.memory import ConversationMemory, is_followup
 from src.fact_lookup import FactStore as _FactStore
@@ -68,14 +69,19 @@ class VaultRetriever:
     def __init__(self, index_path: str, device: torch.device, exclude_types=DEFAULT_EXCLUDE_TYPES):
         from sentence_transformers import SentenceTransformer
         index = torch.load(index_path, map_location="cpu", weights_only=False)
+        self.index_path = index_path
         emb = index["embeddings"].float()
         self.metadata = index["metadata"]
+        for m in self.metadata:  # indexes built on Windows store '\' paths; basename() on Linux won't split them
+            m["file"] = m["file"].replace("\\", "/")
         emb = emb / emb.norm(dim=1, keepdim=True).clamp_min(1e-12)
         self.embeddings = emb.to(device)
         self.device = device
         self.exclude_types = set(t.lower() for t in (exclude_types or ()))
         print(f"Vault index: {emb.shape[0]} chunks (dim={emb.shape[1]})")
-        self.encoder = SentenceTransformer("all-MiniLM-L6-v2", device=str(device))
+        from src.encoders import load_encoder, index_encoder
+        self.encoder_name = index_encoder(index)
+        self.encoder = load_encoder(self.encoder_name, device)
 
     def search(self, query: str, k: int = 3, types=None, exclude_types=None):
         """Cosine retrieval, optionally filtered by frontmatter `type`.
@@ -88,9 +94,13 @@ class VaultRetriever:
 
         inc = set(t.lower() for t in types) if types else None
         exc = set(t.lower() for t in exclude_types) if exclude_types is not None else self.exclude_types
-        if inc is not None or exc:
+        if getattr(self, "no_memory", False):
+            exc = exc | {"remembered"}
+        hidden = ("superseded", "forgotten")             # memory cards you replaced or forgot
+        if inc is not None or exc or self._has_hidden:
             mask = torch.tensor(
                 [((inc is None) or (m.get("type", "") in inc)) and (m.get("type", "") not in exc)
+                 and not (m.get("type") == "remembered" and m.get("status") in hidden)
                  for m in self.metadata],
                 dtype=torch.bool, device=scores.device)
             scores = scores.masked_fill(~mask, float("-inf"))
@@ -98,13 +108,70 @@ class VaultRetriever:
         k = min(k, int((scores > float("-inf")).sum().item()))
         if k <= 0:
             return []
-        top = torch.topk(scores, k)
+        graph = getattr(self, "graph", None)
+        rank = graph.boost(scores, **self.ppr_kw) if graph is not None else scores
+        top = torch.topk(rank, k)
+        # rank by the PPR-boosted score, but report raw cosine so --min-score keeps its meaning
         return [(self.metadata[i]["text"], self.metadata[i]["file"], s)
-                for i, s in zip(top.indices.tolist(), top.values.tolist())]
+                for i, s in zip(top.indices.tolist(), scores[top.indices].tolist())]
+
+    @property
+    def _has_hidden(self):
+        return any(m.get("type") == "remembered" for m in self.metadata)
+
+    def sync_cards(self, vault="rion_memory", save=True) -> str:
+        """Bring the index in line with rion_memory/Remembered/ (src/memory_cards.py): embed new cards, update
+        changed statuses, drop deleted ones, then save the index so a restart keeps them. Returns a summary."""
+        from src import memory_cards as mc
+        add, changes, remove = mc.sync_plan(vault, self.metadata)
+        if not (add or changes or remove):
+            return "memory: up to date"
+        for m in self.metadata:
+            f = m["file"]
+            if f in changes:
+                m["status"] = changes[f]
+        if remove:
+            keep = [i for i, m in enumerate(self.metadata) if m["file"] not in remove]
+            self.metadata = [self.metadata[i] for i in keep]
+            self.embeddings = self.embeddings[torch.tensor(keep, dtype=torch.long, device=self.device)]
+        if add:
+            e = self.encoder.encode([a["text"] for a in add], convert_to_numpy=True)
+            e = torch.from_numpy(e).float().to(self.device)
+            e = e / e.norm(dim=1, keepdim=True).clamp_min(1e-12)
+            self.embeddings = torch.cat([self.embeddings, e])
+            self.metadata += [{"file": a["file"], "chunk_index": 0, "text": a["text"], "type": a["type"],
+                               "status": a["status"]} for a in add]
+        if getattr(self, "graph", None) is not None:
+            self.enable_ppr(**self.ppr_kw, vault_root=vault)   # new notes change the link graph
+        if save:
+            tmp = self.index_path + ".tmp"
+            torch.save({"embeddings": self.embeddings.cpu(), "metadata": self.metadata,
+                        "encoder": self.encoder_name}, tmp)
+            os.replace(tmp, self.index_path)
+        return f"memory: +{len(add)} cards, {len(changes)} changed, -{len(remove)}"
+
+    def enable_ppr(self, weight=0.1, seeds=5, damping=0.5, vault_root="rion_memory"):
+        """Personalized PageRank over [[wikilinks]] (src/vault_graph.py). weight 0 disables."""
+        from src.vault_graph import VaultGraph
+        if weight <= 0:
+            self.graph = None
+            return self
+        self.graph = VaultGraph.from_index(self.metadata, vault_root).to(self.device)
+        self.ppr_kw = dict(weight=weight, seeds=seeds, damping=damping)
+        return self
 
 
-def fit_context(sp, results, token_budget: int) -> str:
-    """Join retrieved chunks (sanitized), keeping within the token budget."""
+def fit_context(sp, results, token_budget: int, pack: str = "chunks", question: str = "",
+                entities=(), order: str = "best_first", focus: bool = False) -> str:
+    """Join retrieved chunks (sanitized), keeping within the token budget.
+
+    pack="chunks": whole chunks in retrieval order (the original). pack="sentences": src/context_pack picks
+    the sentences that match the question, drops the chunks' overlap, one "# Title" block per note
+    (Cycle 100)."""
+    if pack == "sentences":
+        from src.context_pack import pack as _pack
+        return _pack(question, [(sanitize(t), f, s) for t, f, s in results], token_budget,
+                     lambda x: len(sp.Encode(x)), entities=entities, order=order, focus=focus)
     parts, used = [], 0
     for text, _file, _score in results:
         text = sanitize(text)  # vault markdown is full of tokenizer-OOV chars
@@ -126,48 +193,41 @@ def fit_context(sp, results, token_budget: int) -> str:
 @torch.no_grad()
 def generate_stream(model, sp, prompt: str, device, max_new=200,
                     temp=0.3, top_k=40, repetition_penalty=1.15,
-                    require_think_close=False):
+                    require_think_close=False, min_p=0.0, dry=0.0, pld=0, stats=None):
     """KV-cached streaming generation with EOS + turn-marker stopping.
 
     require_think_close: the prompt was prefilled with '<thinking>' -- ban EOS until the model
     has emitted '</thinking>' AND >=4 answer tokens after it (think2 chat bug: the model thought,
     then stopped without answering).
+    pld: prompt-lookup decoding draft length (src/prompt_lookup.py); 0 = off. Exact: same output
+    distribution as plain decoding. Not used on think-close turns (EOS ban is per-token state).
+    stats: optional dict, filled with forward passes / drafted / accepted token counts.
 
     Returns (text, gen_tokens, decode_seconds).
     """
     ids = sp.Encode(prompt)
     x = torch.tensor([ids], dtype=torch.long, device=device)
 
+    cfg = SamplerConfig(temp=temp, top_k=top_k, repetition_penalty=repetition_penalty,
+                        min_p=min_p, dry_multiplier=dry)
+
     def sample(logits, generated_tokens, ban_eos=False):
-        logits = logits[:, -1, :]
-        if ban_eos:
-            logits = logits.clone()
-            logits[0, EOS_ID] = float("-inf")
-        if temp <= 0:
-            return logits.argmax(dim=-1, keepdim=True)
-        if repetition_penalty != 1.0 and generated_tokens:
-            # vectorized: no per-token .item() GPU sync, no Python loop (that tanked tok/s)
-            idx = torch.tensor(list(set(generated_tokens)), device=logits.device)
-            vals = logits[0, idx]
-            logits[0, idx] = torch.where(vals > 0, vals / repetition_penalty, vals * repetition_penalty)
-        logits = logits / temp
-        if top_k and top_k > 0:
-            v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
-            logits[logits < v[:, [-1]]] = float("-inf")
-        return torch.multinomial(F.softmax(logits, dim=-1), num_samples=1)
+        return sample_next(logits, generated_tokens, cfg, ban_ids=(EOS_ID,) if ban_eos else ())
 
     logits, _, past = model(x, return_cache=True)
     pos = x.shape[1]
     out_ids = []
-    closed, since_close = (not require_think_close), 0
-    nxt = sample(logits, out_ids, ban_eos=not closed)
+    st = {"closed": not require_think_close, "since_close": 0, "printed": ""}
+    nxt = sample(logits, out_ids, ban_eos=not st["closed"])
+    use_pld = pld > 0 and not require_think_close
+    if use_pld:
+        from src.prompt_lookup import find_draft, pld_verify
+    counts = {"passes": 1, "drafted": 0, "accepted": 0}
 
-    printed = ""
-    t0 = time.time()
-    for _ in range(max_new):
-        tok = nxt.item()
+    def emit(tok):
+        """Append one token, stream it, update think state. True = stop generating."""
         if tok == EOS_ID:
-            break
+            return True
         out_ids.append(tok)
         text = sp.Decode(out_ids)
 
@@ -175,26 +235,43 @@ def generate_stream(model, sp, prompt: str, device, max_new=200,
         cut = min((text.find(s) for s in STOP_STRINGS if s in text), default=-1)
         if cut != -1:
             text = text[:cut]
-            print(text[len(printed):], end="", flush=True)
-            printed = text
-            break
+            print(text[len(st["printed"]):], end="", flush=True)
+            st["printed"] = text
+            return True
 
         # stream only the stable prefix (last token's text may still change)
-        stable = text[: max(len(printed), len(text) - 16)]
-        if len(stable) > len(printed):
-            print(stable[len(printed):], end="", flush=True)
-            printed = stable
+        stable = text[: max(len(st["printed"]), len(text) - 16)]
+        if len(stable) > len(st["printed"]):
+            print(stable[len(st["printed"]):], end="", flush=True)
+            st["printed"] = stable
 
-        if not closed and "</thinking>" in text:
-            closed = True
-        elif closed and require_think_close:
-            since_close += 1
+        if not st["closed"] and "</thinking>" in text:
+            st["closed"] = True
+        elif st["closed"] and require_think_close:
+            st["since_close"] += 1
+        return False
 
+    t0 = time.time()
+    while len(out_ids) < max_new:
+        if emit(nxt.item()):
+            break
+        draft = find_draft(ids + out_ids, k=pld)[:max_new - len(out_ids)] if use_pld else []
+        counts["passes"] += 1
+        if draft:
+            accepted, nxt, past, pos = pld_verify(model, nxt, draft, past, pos, out_ids, cfg)
+            counts["drafted"] += len(draft)
+            counts["accepted"] += len(accepted)
+            if any(emit(t) for t in accepted):
+                break
+            continue
         logits, _, past = model(nxt, past_key_values=past, start_pos=pos,
                                 return_cache=True)
         pos += 1
         nxt = sample(logits, out_ids,
-                     ban_eos=require_think_close and (not closed or since_close < 4))
+                     ban_eos=require_think_close and (not st["closed"] or st["since_close"] < 4))
+    printed = st["printed"]
+    if stats is not None:
+        stats.update(counts)
 
     final = sp.Decode(out_ids)
     cut = min((final.find(s) for s in STOP_STRINGS if s in final), default=-1)
@@ -206,13 +283,16 @@ def generate_stream(model, sp, prompt: str, device, max_new=200,
 
 
 @torch.no_grad()
-def generate_stream_tools(model, sp, prompt, device, max_new=200, temp=0.3, top_k=40, repetition_penalty=1.15, calc_query=None):
+def generate_stream_tools(model, sp, prompt, device, max_new=200, temp=0.3, top_k=40, repetition_penalty=1.15, calc_query=None,
+                          min_p=0.0, dry=0.0, pld=0, stats=None):
     """Tool-aware variant of generate_stream: routes <tool ...> calls through src.tool_dispatch and
     injects <result> back (markup suppressed). Stops at chat turn markers (STOP_STRINGS). Returns
     (text, gen_tokens, decode_seconds) like generate_stream. calc_query (the raw user question) lets
     the calc tool compute from the question itself, bypassing the model's unreliable operand copy."""
     from src.tool_dispatch import run_tool_loop, TurnBudget
     ids = sp.Encode(prompt)
+    cfg = SamplerConfig(temp=temp, top_k=top_k, repetition_penalty=repetition_penalty,
+                        min_p=min_p, dry_multiplier=dry)
 
     class _Engine:
         def __init__(self):
@@ -222,29 +302,36 @@ def generate_stream_tools(model, sp, prompt, device, max_new=200, temp=0.3, top_
             self.eos = EOS_ID
             self.count = 0
             self.generated_tokens = []
+            self.queue = []          # PLD: accepted draft tokens already in the cache, not yet handed out
+            self.counts = {"passes": 1, "drafted": 0, "accepted": 0}
             self.pending = self._sample(logits)
 
         def _sample(self, logits):
-            if temp <= 0:
-                return logits[:, -1, :].argmax(dim=-1, keepdim=True)
-            lg = logits[:, -1, :]
-            if repetition_penalty != 1.0 and self.generated_tokens:
-                # vectorized: no per-token .item() GPU sync, no Python loop (that tanked tok/s)
-                idx = torch.tensor(list(set(self.generated_tokens)), device=lg.device)
-                vals = lg[0, idx]
-                lg[0, idx] = torch.where(vals > 0, vals / repetition_penalty, vals * repetition_penalty)
-            lg = lg / temp
-            if top_k and top_k > 0:
-                v, _ = torch.topk(lg, min(top_k, lg.size(-1)))
-                lg[lg < v[:, [-1]]] = float("-inf")
-            return torch.multinomial(F.softmax(lg, dim=-1), num_samples=1)
+            return sample_next(logits, self.generated_tokens, cfg)
 
         def next_token(self):
+            if self.queue:
+                tid = self.queue.pop(0)
+                if tid == self.eos:
+                    return tid
+                self.count += 1
+                return tid
             tid = self.pending.item()
             if tid == self.eos:
                 return tid
             self.count += 1
             self.generated_tokens.append(tid)
+            self.counts["passes"] += 1
+            draft = (find_draft(ids + self.generated_tokens, k=pld)[:max(0, max_new - self.count)]
+                     if pld > 0 else [])
+            if draft:
+                acc, self.pending, self.past, self.start_pos = pld_verify(
+                    model, self.pending, draft, self.past, self.start_pos, self.generated_tokens, cfg)
+                self.generated_tokens.extend(acc)
+                self.queue = list(acc)
+                self.counts["drafted"] += len(draft)
+                self.counts["accepted"] += len(acc)
+                return tid
             logits, _, self.past = model(self.pending, past_key_values=self.past,
                                          start_pos=self.start_pos, return_cache=True)
             self.start_pos += 1
@@ -252,6 +339,15 @@ def generate_stream_tools(model, sp, prompt, device, max_new=200, temp=0.3, top_
             return tid
 
         def feed(self, tok_ids):
+            if self.queue:
+                # drafts accepted past the tool call are in the cache but were never shown: drop
+                # them so the injected result follows exactly what the loop consumed
+                n = len(self.queue)
+                self.start_pos -= n
+                from src.prompt_lookup import _truncate
+                self.past = _truncate(self.past, self.start_pos)   # no-op on the --fast-decode static cache
+                del self.generated_tokens[-n:]
+                self.queue = []
             if not tok_ids:
                 return
             self.generated_tokens.extend(tok_ids)
@@ -261,12 +357,16 @@ def generate_stream_tools(model, sp, prompt, device, max_new=200, temp=0.3, top_
             self.start_pos += len(tok_ids)
             self.pending = self._sample(logits)   # resample AFTER the injected result
 
+    if pld > 0:
+        from src.prompt_lookup import find_draft, pld_verify
     t0 = time.time()
     eng = _Engine()
     text = run_tool_loop(eng, sp.Encode, sp.Decode, max_new, budget=TurnBudget(),
                          on_delta=lambda d: print(d, end="", flush=True),
                          stop_strings=STOP_STRINGS, calc_query=calc_query)
     print()
+    if stats is not None:
+        stats.update(eng.counts)
     return text.strip(), eng.count, time.time() - t0
 
 
@@ -293,6 +393,18 @@ def main():
     parser.add_argument("--top-k", type=int, default=40)
     parser.add_argument("--repetition-penalty", type=float, default=1.15,
                         help="repetition penalty (1.0 = no penalty)")
+    parser.add_argument("--min-p", type=float, default=0.0,
+                        help="min-p truncation (e.g. 0.05); 0 = off. Applied after top-k.")
+    parser.add_argument("--dry", type=float, default=0.8,
+                        help="DRY repetition multiplier over generated tokens; 0 = off. Default 0.8: "
+                             "repeated 4-grams 1.2%% -> 0.3%% on open questions, cycle79 accuracy "
+                             "unchanged, ~2%% tok/s cost (2026-12-08)")
+    parser.add_argument("--fast-decode", action=argparse.BooleanOptionalAction, default=False,
+                        help="static KV cache + CUDA-graph decode steps (gpt-fast, Gem #22); CUDA only")
+    parser.add_argument("--pld", type=int, default=8,
+                        help="prompt-lookup decoding draft length; 0 = off. Exact (same output distribution; "
+                             "token-identical when greedy). 500M on the PRO 2000: plain path 34 -> 63 tok/s, "
+                             "tool path 30 -> 47 tok/s (2026-12-08)")
     parser.add_argument("--query", type=str, default=None, help="one-shot mode")
     parser.add_argument("--no-retrieval", action="store_true")
     parser.add_argument("--no-entity-budget", action="store_true",
@@ -302,6 +414,17 @@ def main():
                         help="when nothing clears --min-score, answer with NO context "
                              "block (the old behaviour, which hallucinates because "
                              "SYSTEM_PROMPT's refusal clause is conditional on context)")
+    parser.add_argument("--pack", choices=["chunks", "sentences"], default="sentences",
+                        help="how retrieved notes fill the context: the sentences that match the question "
+                             "(src/context_pack.py), or whole chunks (the old way). Cycle 100: answer on screen "
+                             "92.6%% -> 98.9%%, 500M accuracy 85.1%% -> 88.6%% (19 fixed, 7 broken, p=0.03)")
+    parser.add_argument("--pack-focus", action=argparse.BooleanOptionalAction, default=False,
+                        help="with --pack sentences: when the question names some retrieved notes, leave the "
+                             "others out (they're distractors the 500M sometimes answers from)")
+    parser.add_argument("--pack-order", choices=["best_first", "best_last"], default="best_first",
+                        help="with --pack sentences: strongest note first, or last (nearest the question)")
+    parser.add_argument("--no-memory", action="store_true",
+                        help="leave your memory cards (rion_memory/Remembered/) out of retrieval")
     parser.add_argument("--no-facts", action="store_true",
                         help="disable the deterministic fact lookup (Cycle 85) and "
                              "let the model answer every grounded question")
@@ -333,28 +456,40 @@ def main():
     sp.Load(args.tokenizer)
 
     cfg = getattr(RionConfig, f"rion_{args.model}")(vocab_size=sp.GetPieceSize())
-    model = RionTransformer(cfg)
     if not os.path.exists(args.ckpt):
         sys.exit(f"Checkpoint not found: {args.ckpt}\n"
                  f"Run cycles/finetune_rag.py first.")
     print(f"Loading model: {args.ckpt}")
-    ckpt = torch.load(args.ckpt, map_location="cpu", weights_only=False)
-    model.load_state_dict(ckpt["model"] if "model" in ckpt else ckpt)
-    if args.dtype == "bf16":
-        # cast_params_, not model.to: .to() would cast the complex rope_freqs
-        # buffer and destroy positional encoding. 4b in fp32 is 13.8 GB.
-        from src.rion_transformer import cast_params_
-        cast_params_(model, torch.bfloat16)
-    model.eval().to(device)
+    # meta-device build + mmap'd checkpoint: the old path held random fp32 weights AND the
+    # checkpoint in RAM (~20 GB for 4b) and got OOM-killed on a 23 GB machine
+    from src.rion_transformer import load_for_inference
+    model = load_for_inference(cfg, args.ckpt,
+                               torch.bfloat16 if args.dtype == "bf16" else torch.float32, device)
+    if args.fast_decode and device.type == "cuda":
+        from src.fast_decode import FastDecoder
+        model = FastDecoder(model)   # static KV cache + CUDA-graph single-token steps (Gem #22)
 
     retriever = None
     if not args.no_retrieval:
         if os.path.exists(args.index):
             retriever = VaultRetriever(args.index, device)
+            retriever.no_memory = args.no_memory
+            try:                                  # cards saved while the model was down
+                print(retriever.sync_cards())
+            except Exception as e:                # noqa: BLE001 -- memory must never stop chat
+                print(f"memory sync failed: {e}")
         else:
             print(f"WARNING: no vault index at {args.index} — running without "
                   f"retrieval. Build one with run_vault_indexer.py")
     mouth = Mouth("rion_memory")   # the Mouth: routes every turn; entity/keyword extraction lives inside it
+    if os.environ.get("RION_MCP_URL") and not args.no_tools:
+        # rion_web sets this: register the MCP tools it is connected to into src.tool_dispatch,
+        # so a model-emitted <tool name="server_tool">...</tool> call reaches the real MCP server.
+        try:
+            from src import tool_mcp_bridge
+            print(f"MCP bridge: {tool_mcp_bridge.register_all()} tools")
+        except Exception as e:     # never let the bridge break chat
+            print(f"MCP bridge unavailable: {e}")
 
     from pathlib import Path
     known_companies = set()
@@ -455,12 +590,19 @@ def main():
                 
         return cos, models
 
-    def answer(question: str):
+    def answer(question: str, extra_context: str | None = None, context_label: str = "Tool result"):
+        """extra_context: an attached tool result (rion_web `/ctx` turns, e.g. an MCP call). When set,
+        the question is answered FROM it -- the shortcut routes (calc, fact lookup, recall) and
+        vault retrieval are skipped, and the result rides in the Context block the model was
+        trained on. None (every CLI turn) leaves behaviour exactly as before."""
         question = sanitize(question)
         
         # --- Mouth digests the turn; the CEO routes it ---
         ticket = mouth.parse(question, compare_gate=args.compare_gate)
         route = ticket["route"]
+        if extra_context:
+            route = "rag"
+            ticket = dict(ticket, route="rag", retrieve=False)
 
         # calc: the tool computes straight from the question; the Stomach isn't needed
         if route == "calc":
@@ -475,7 +617,7 @@ def main():
         # emits the WRONG FIELD ("When was BMW founded?" -> "in Munich, Germany").
         # The lookup returns None whenever it is not confident, so anything it
         # declines still goes to the model exactly as before.
-        if _FACT_STORE is not None and not args.no_facts and route in ("rag", "create"):
+        if _FACT_STORE is not None and not args.no_facts and not extra_context and route in ("rag", "create"):
             _hit = _FACT_STORE.answer(question)
             if _hit is not None:
                 if args.show_sources:
@@ -517,7 +659,7 @@ def main():
         # Only questions / note-creation ground in the vault. Greetings, chat, and code skip retrieval
         # entirely -- which structurally prevents the greeting-echo and context-contamination bugs.
         ground = retriever is not None and route in ("rag", "create") and ticket.get("retrieve", True)
-        if not ticket.get("retrieve", True) and args.show_sources:
+        if not ticket.get("retrieve", True) and args.show_sources and not extra_context:
             print("  [gate: comparison question -> parametric (retrieval skipped)]")
 
         context = None
@@ -628,11 +770,22 @@ def main():
             if results:
                 # budget: leave room for generation + prompt/history overhead
                 budget = ctx_len - args.max_new - 192
-                context = fit_context(sp, results, max(budget // 2, 128))
+                context = fit_context(sp, results, max(budget // 2, 128), pack=args.pack, question=question,
+                                      entities=[_FACT_STORE.display.get(e) or e for e in _ents],
+                                      order=args.pack_order, focus=args.pack_focus)
             # Warm recall rides in the context block (the history slots stay verbatim-Hot only)
             warm = mem.warm_note()
             if warm:
                 context = f"{warm}\n\n{context}" if context else warm
+
+        if extra_context:
+            _ids = sp.Encode(extra_context)
+            _cap = max((ctx_len - args.max_new - 192) // 2, 128)
+            if len(_ids) > _cap:
+                extra_context = sp.Decode(_ids[:_cap]) + " ..."
+                if args.show_sources:
+                    print(f"  [tool result truncated to {_cap} tokens]")
+            context = f"{context_label}:\n{extra_context}" + (f"\n\n{context}" if context else "")
 
         # trim a local copy of Hot until the prompt fits (mem keeps its own hot_max cap).
         # Gated parametric turns are self-contained ("which was founded first, X or Y?") and get
@@ -674,7 +827,7 @@ def main():
             text, n, dt = generate_stream(model, sp, prompt, device,
                                           max_new=args.max_new,
                                           temp=args.temp, top_k=args.top_k,
-                                          repetition_penalty=args.repetition_penalty,
+                                          repetition_penalty=args.repetition_penalty, min_p=args.min_p, dry=args.dry, pld=args.pld,
                                           require_think_close=(thinking_turn and
                                                                args.think_mode == "model"))
         else:
@@ -682,8 +835,8 @@ def main():
             text, n, dt = generate_stream_tools(model, sp, prompt, device,
                                                 max_new=args.max_new,
                                                 temp=args.temp, top_k=args.top_k,
-                                                repetition_penalty=args.repetition_penalty,
-                                                calc_query=question)
+                                                repetition_penalty=args.repetition_penalty, min_p=args.min_p, dry=args.dry,
+                                                pld=args.pld, calc_query=question)
         if n and dt > 0:
             print(f"  ({n} tokens, {n / dt:.1f} tok/s)")
         # filler-turn pruning lives in add_turn: factual turns enter Hot; greetings/chat never do
@@ -700,7 +853,7 @@ def main():
             text, n, dt = generate_stream(model, sp, prompt, device,
                                           max_new=args.max_new, temp=args.temp,
                                           top_k=args.top_k,
-                                          repetition_penalty=args.repetition_penalty)
+                                          repetition_penalty=args.repetition_penalty, min_p=args.min_p, dry=args.dry, pld=args.pld)
             clean = re.sub(r"<thinking>.*?</thinking>\s*", "", text, flags=re.S).strip()
             if THOUGHT_PARROT_RE.match(clean):
                 clean = ""                       # still a thought: treat as no-answer
@@ -731,6 +884,135 @@ def main():
         if q == "/clear":
             mem.clear()
             print("(memory cleared)")
+            continue
+        if q.startswith("/ctx "):
+            # rion_web tool turn: one JSON line {"q": question, "context": tool result}
+            try:
+                _p = json.loads(q[5:])
+                _q, _ctx = str(_p["q"]).strip(), str(_p.get("context", ""))
+                _label = " ".join(str(_p.get("label") or "Tool result").split())[:80]
+            except (ValueError, KeyError, TypeError):
+                print('usage: /ctx {"q": "...", "context": "..."}')
+                continue
+            print("rion> ", end="", flush=True)
+            answer(_q or "Summarize this.", extra_context=_ctx or None, context_label=_label)
+            continue
+        if q.startswith("/regen "):
+            # rion_web "Regenerate": forget the last answer to this same question (else the model
+            # just copies it out of Hot history), then answer again
+            _q = q[7:].strip()
+            if mem.hot and mem.hot[-1][0] == _q:
+                mem.hot.pop()
+            if cold_log and cold_log[-1].get("q") == _q:
+                cold_log.pop()
+            print("rion> ", end="", flush=True)
+            _t = args.temp
+            args.temp = max(_t, 0.8)          # same prompt at 0.3 gives the same text: loosen it once
+            try:
+                answer(_q)
+            finally:
+                args.temp = _t
+            continue
+        if q == "/memsync":
+            # rion_web: a memory card was saved, replaced or forgotten -- re-read rion_memory/Remembered/
+            try:
+                print(f"  [memory] {retriever.sync_cards() if retriever else 'no retriever'}")
+            except Exception as e:                # noqa: BLE001
+                print(f"  [memory] sync failed: {e}")
+            continue
+        if q.startswith("/set "):
+            # rion_web Settings: live-tune generation/retrieval without reloading the model.
+            # One JSON object; unknown keys are ignored, values are clamped to sane ranges.
+            _live = {"temp": (float, 0.0, 2.0), "top_k": (int, 1, 200), "max_new": (int, 16, 1024),
+                     "repetition_penalty": (float, 1.0, 2.0), "min_p": (float, 0.0, 0.5),
+                     "dry": (float, 0.0, 3.0), "k": (int, 1, 10), "min_score": (float, 0.0, 1.0),
+                     "no_facts": (bool, None, None), "no_tools": (bool, None, None),
+                     "pack": (str, ("chunks", "sentences"), None), "no_memory": (bool, None, None),
+                     "pack_order": (str, ("best_first", "best_last"), None)}
+            try:
+                _p = json.loads(q[5:])
+                if not isinstance(_p, dict):
+                    raise ValueError("not an object")
+            except ValueError:
+                print('usage: /set {"temp": 0.3, ...}')
+                continue
+            _done = []
+            for _key, _val in _p.items():
+                if _key not in _live:
+                    continue
+                _ty, _lo, _hi = _live[_key]
+                try:
+                    if _ty is str:                          # a choice: only the listed values
+                        if _val not in _lo:
+                            continue
+                        _v = _val
+                    else:
+                        _v = bool(_val) if _ty is bool else min(max(_ty(_val), _lo), _hi)
+                except (TypeError, ValueError):
+                    continue
+                setattr(args, _key, _v)
+                if _key == "k":
+                    k = _v
+                if _key == "no_memory" and retriever is not None:
+                    retriever.no_memory = _v
+                _done.append(f"{_key}={_v}")
+            print(f"(settings: {', '.join(_done) or 'nothing changed'})")
+            continue
+        if q.startswith("/gen "):
+            # rion_web Documents/Research: one stateless generation -- no Hot/Cold memory, no tools.
+            # {"q": instruction, "text": optional context, "retrieve": bool, "k": N, "max_new": N, "temp": t}
+            try:
+                _p = json.loads(q[5:])
+                _q = str(_p["q"]).strip()
+                _mn = min(max(int(_p.get("max_new", args.max_new)), 16), 1024)
+                _tp = min(max(float(_p.get("temp", args.temp)), 0.0), 2.0)
+                _kk = min(max(int(_p.get("k", k)), 1), 10)
+            except (ValueError, KeyError, TypeError):
+                print('usage: /gen {"q": "...", "text": "...", "retrieve": false}')
+                continue
+            _budget = max((ctx_len - _mn - 192) // 2, 128)
+            _parts = []
+            if _p.get("retrieve") and retriever is not None:
+                _res = [r for r in retriever.search(_q, k=_kk) if r[2] >= args.min_score] \
+                    or retriever.search(_q, k=_kk)
+                for _t, _f, _s in _res:
+                    print(f"  [retrieved] {_f}  (score {_s:.3f})")
+                if _res:
+                    _parts.append(fit_context(sp, _res, _budget))
+            if _p.get("text"):
+                _ids = sp.Encode(str(_p["text"]))
+                _parts.append(sp.Decode(_ids[:_budget]) + (" ..." if len(_ids) > _budget else ""))
+            _ctx = "\n\n".join(_parts) or None
+            if _p.get("echo_ctx") and _ctx:     # rion_web saves (question, context, answer) traces
+                print("  [context] " + json.dumps(_ctx))
+            _prompt = build_prompt(_q, context=_ctx, history=[])
+            print("rion> ", end="", flush=True)
+            _text, _n, _dt = generate_stream(model, sp, _prompt, device, max_new=_mn, temp=_tp,
+                                             top_k=args.top_k, repetition_penalty=args.repetition_penalty,
+                                             min_p=args.min_p, dry=args.dry, pld=args.pld)
+            if _n and _dt > 0:
+                print(f"  ({_n} tokens, {_n / _dt:.1f} tok/s)")
+            continue
+        if q.startswith("/plan "):
+            # rion_web Research: which known entities and which notes a question touches. One JSON line.
+            try:
+                _p = json.loads(q[6:])
+                _q = str(_p["q"]).strip()
+                _kk = min(max(int(_p.get("k", 8)), 1), 20)
+            except (ValueError, KeyError, TypeError):
+                print('usage: /plan {"q": "...", "k": 8}')
+                continue
+            # display names ("Mercedes-Benz", "Ford Motor Company"), in question order
+            _ents = [_FACT_STORE.display.get(_e) or _e for _e in _FACT_STORE.entities_in(_q)] if _FACT_STORE else []
+            _notes, _seen = [], set()
+            if retriever is not None:
+                for _t, _f, _s in retriever.search(_q, k=_kk * 3):
+                    if _f not in _seen:
+                        _seen.add(_f)
+                        _notes.append({"file": _f, "score": round(float(_s), 4)})
+                    if len(_notes) >= _kk:
+                        break
+            print("rion> " + json.dumps({"entities": _ents, "notes": _notes}))
             continue
         if q.startswith("/k "):
             try:

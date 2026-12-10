@@ -206,7 +206,9 @@ def search_vault_chunks(query, index_path, k=1):
     index = torch.load(index_path, map_location="cpu", weights_only=False)
     embeddings_np = index["embeddings"].numpy()
     metadata = index["metadata"]
-    
+    for m in metadata:  # indexes built on Windows store '\' paths
+        m["file"] = m["file"].replace("\\", "/")
+
     # Transfer to CuPy and normalize
     gpu_emb = cp.asarray(embeddings_np)
     norms = cp.linalg.norm(gpu_emb, axis=1, keepdims=True)
@@ -215,7 +217,8 @@ def search_vault_chunks(query, index_path, k=1):
     
     # Load model and encode
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    model = SentenceTransformer("all-MiniLM-L6-v2").to(device)
+    from src.encoders import load_encoder, index_encoder
+    model = load_encoder(index_encoder(index), device)
     q_emb = model.encode([query], convert_to_numpy=True)
     
     q_gpu = cp.asarray(q_emb)

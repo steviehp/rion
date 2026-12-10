@@ -1,0 +1,185 @@
+"""
+memory_cards.py -- long-term memory as dated notes you choose (rion_memory/Remembered/*.md).
+
+Ideas from ReMe (memory is plain Markdown searched like any note), recall (each fact has the date it became
+true and its source; a changed fact closes the old one instead of contradicting it) and the "night shift"
+merge of duplicates -- done here at write time, deterministically. No code was taken from those projects.
+
+Rion never writes memories on its own: a 500M distilling conversations would invent facts. Cards come from
+"remember that ..." in chat, or the Remember button on an answer.
+
+A card:
+
+    ---
+    type: remembered
+    status: active            # active | superseded | forgotten  (retrieval skips the last two)
+    key: my sister's birthday is
+    since: 2026-12-10
+    until:
+    source: chat 1a2b3c
+    ---
+    # My sister's birthday is March 3
+    My sister's birthday is March 3.
+
+`key` decides what a new card replaces: "my sister's birthday is March 4" has the same key, so it closes the
+March 3 card (status superseded, until today) and becomes the active one. Pure Python; run_rag's
+VaultRetriever.sync_cards() puts the cards into the search index.
+"""
+from __future__ import annotations
+
+import re
+import secrets
+from datetime import date
+from pathlib import Path
+
+FOLDER = "Remembered"
+TYPE = "remembered"
+HIDDEN = ("superseded", "forgotten")           # statuses retrieval skips
+_VERBS = ("is", "are", "was", "were", "am", "has", "have", "had", "lives", "live", "likes", "like", "loves",
+          "love", "hates", "hate", "works", "work", "uses", "use", "prefers", "prefer", "wants", "want",
+          "goes", "go", "drives", "drive", "owns", "own", "needs", "need", "takes", "take", "studies", "study")
+_LEAD = re.compile(r"^\s*(?:please\s+)?(?:remember|note|keep in mind)(?:\s+that)?(?:[\s:,]+|$)", re.I)
+_WORD = re.compile(r"[a-z0-9']+")
+
+
+def strip_lead(text: str) -> str:
+    """ "Remember that my sister's birthday is March 3" -> "my sister's birthday is March 3" """
+    return _LEAD.sub("", " ".join(str(text).split())).strip()
+
+
+_NOT_A_FACT = re.compile(r"^(?:when|what|who|whom|where|why|how|which|if|whether|me|us)\b", re.I)
+
+
+def is_remember(message: str) -> bool:
+    """ "remember that X" / "please remember: X" -- but not a question ("remember when we ...?")."""
+    rest = strip_lead(message or "")
+    return (bool(_LEAD.match(message or "")) and len(rest) >= 3 and not rest.rstrip().endswith("?")
+            and not _NOT_A_FACT.match(rest))
+
+
+def key_of(text: str) -> str:
+    """What a fact is ABOUT: the words up to and including its first verb ("my sister's birthday is",
+    "i live"); without a verb, its first five words."""
+    words = _WORD.findall(text.lower())
+    for i, w in enumerate(words[:12]):
+        if w in _VERBS and i > 0:
+            return " ".join(words[: i + 1])
+    return " ".join(words[:5])
+
+
+def shingles(text: str) -> set:
+    w = _WORD.findall(text.lower())
+    return {tuple(w[i:i + 3]) for i in range(max(len(w) - 2, 1))} if w else set()
+
+
+def similar(a: str, b: str) -> float:
+    sa, sb = shingles(a), shingles(b)
+    return len(sa & sb) / len(sa | sb) if sa and sb else 0.0
+
+
+def parse(text: str) -> dict:
+    m = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.S)
+    if not m:
+        return {"body": text.strip()}
+    card = dict(re.findall(r"^(\w+):[ \t]*(.*?)[ \t]*$", m.group(1), re.M))
+    card["body"] = m.group(2).strip()
+    return card
+
+
+def render(card: dict) -> str:
+    fm = "\n".join(f"{k}: {card.get(k, '')}" for k in ("type", "status", "key", "since", "until", "source", "question"))
+    return f"---\n{fm}\n---\n{card['body'].strip()}\n"
+
+
+def fact_of(card: dict) -> str:
+    """The card's text without its title line."""
+    return re.sub(r"^#[^\n]*\n", "", card.get("body", "")).strip()
+
+
+def folder(vault) -> Path:
+    return Path(vault) / FOLDER
+
+
+def list_cards(vault) -> list[dict]:
+    out = []
+    for f in sorted(folder(vault).glob("*.md")):
+        try:
+            card = parse(f.read_text(encoding="utf-8"))
+        except OSError:
+            continue
+        card["file"] = f"{FOLDER}/{f.name}"
+        out.append(card)
+    return out
+
+
+def _write(vault, card: dict) -> None:
+    path = Path(vault) / card["file"]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(render({k: v for k, v in card.items() if k != "file"}), encoding="utf-8")
+    tmp.replace(path)
+
+
+def remember(vault, text: str, question: str = "", source: str = "", today: str | None = None) -> tuple[dict, str]:
+    """Save a fact. Returns (card, action): "new", "same" (an active card already says this: nothing written),
+    or "replaced" (an active card with the same key was closed). A question makes it an answer card: keyed by
+    the question, titled with it."""
+    today = today or date.today().isoformat()
+    fact = " ".join(str(text).split())[:600]
+    if question:
+        question = " ".join(str(question).split())[:200]
+    else:
+        fact = strip_lead(fact)
+        fact = fact[:1].upper() + fact[1:]
+        if fact and fact[-1] not in ".!?":
+            fact += "."
+    if len(fact) < 3:
+        raise ValueError("nothing to remember")
+    # an answer card is about its whole question ("where is toyota headquartered"), not its first verb --
+    # else every "Where is ...?" answer would replace the last one
+    key = " ".join(_WORD.findall(question.lower())) if question else key_of(fact)
+    cards = [c for c in list_cards(vault) if c.get("status", "active") == "active"]
+    for c in cards:
+        if similar(fact_of(c), fact) > 0.8 and c.get("question", "") == question:
+            return c, "same"                       # write-time "night shift": no duplicates
+    action = "new"
+    for c in cards:
+        if c.get("key") == key:
+            c.update(status="superseded", until=today)
+            _write(vault, c)
+            action = "replaced"
+    title = question or fact.rstrip(".")
+    slug = re.sub(r"[^a-z0-9]+", "-", key.lower()).strip("-")[:48] or "memory"
+    card = {"type": TYPE, "status": "active", "key": key, "since": today, "until": "", "source": source,
+            "question": question, "body": f"# {title[:80]}\n{fact}", "file": f"{FOLDER}/{slug}-{secrets.token_hex(3)}.md"}
+    _write(vault, card)
+    return card, action
+
+
+def forget(vault, file: str, today: str | None = None) -> dict:
+    """Soft delete: the card stays on disk (you can see it in Notes) but retrieval skips it."""
+    if not re.fullmatch(rf"{FOLDER}/[\w.-]+\.md", file or ""):
+        raise ValueError("not a memory card")
+    path = Path(vault) / file
+    if not path.is_file():
+        raise ValueError("no such memory")
+    card = parse(path.read_text(encoding="utf-8"))
+    card.update(file=file, status="forgotten", until=today or date.today().isoformat())
+    _write(vault, card)
+    return card
+
+
+def sync_plan(vault, metadata: list[dict]) -> tuple[list[dict], dict, set]:
+    """Compare the cards on disk with a search index's chunk metadata.
+    Returns (to_add: [{file, text, type, status}], status_changes: {file: status}, to_remove: {file})."""
+    on_disk = {c["file"]: c for c in list_cards(vault)}
+    indexed = {}
+    for m in metadata:
+        f = m["file"].replace("\\", "/")
+        if f.startswith(FOLDER + "/"):
+            indexed[f] = m.get("status", "")
+    add = [{"file": f, "text": c["body"], "type": TYPE, "status": c.get("status", "active")}
+           for f, c in on_disk.items() if f not in indexed]
+    changes = {f: c.get("status", "active") for f, c in on_disk.items()
+               if f in indexed and indexed[f] != c.get("status", "active")}
+    return add, changes, set(indexed) - set(on_disk)

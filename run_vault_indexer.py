@@ -49,14 +49,14 @@ def chunk_text(text, max_chars=600, overlap=100):
         
     return chunks
 
-def build_index(vault_path, output_path, title_prefix=False):
-    print(f"Loading embedding model: all-MiniLM-L6-v2 ...")
-    model = SentenceTransformer("all-MiniLM-L6-v2")
-    
-    # Enable CUDA acceleration if available
+def build_index(vault_path, output_path, title_prefix=False, encoder=None):
+    from src.encoders import load_encoder, DEFAULT_ENCODER
+    encoder = encoder or DEFAULT_ENCODER
+    print(f"Loading embedding model: {encoder} ...")
+    # Enable CUDA acceleration if available (model2vec encoders are CPU-only regardless)
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    model = model.to(device)
-    print(f"Model loaded on device: {device}")
+    model = load_encoder(encoder, device)
+    print(f"Model loaded" + ("" if encoder.startswith("model2vec:") else f" on device: {device}"))
     
     print(f"Scanning vault path: {vault_path} ...")
     vault_root = Path(vault_path) if hasattr(vault_path, 'glob') else os.path.abspath(vault_path)
@@ -72,7 +72,7 @@ def build_index(vault_path, output_path, title_prefix=False):
         for f in files:
             if f.endswith(".md"):
                 file_path = os.path.join(root, f)
-                rel_path = os.path.relpath(file_path, vault_root)
+                rel_path = os.path.relpath(file_path, vault_root).replace("\\", "/")  # portable across OSes
                 
                 try:
                     with open(file_path, "r", encoding="utf-8") as file_handle:
@@ -128,7 +128,8 @@ def build_index(vault_path, output_path, title_prefix=False):
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
     torch.save({
         "embeddings": torch.tensor(embeddings, dtype=torch.float32),
-        "metadata": all_metadata
+        "metadata": all_metadata,
+        "encoder": encoder,   # retrievers embed queries with the same model (src/encoders.py)
     }, output_path)
     
     print(f"Successfully saved vault index with {len(all_chunks)} chunks to: {output_path}")
@@ -143,6 +144,9 @@ if __name__ == "__main__":
                              "their own subject)")
     parser.add_argument("--output", type=str, default="data/vault_index.pt",
                         help="Output path for the generated vector index file")
+    parser.add_argument("--encoder", type=str, default=None,
+                        help="embedding model: all-MiniLM-L6-v2 (default) or "
+                             "model2vec:minishlab/potion-base-8M (CPU static, 0 VRAM)")
     args = parser.parse_args()
-    
-    build_index(args.vault, args.output, title_prefix=args.title_prefix)
+
+    build_index(args.vault, args.output, title_prefix=args.title_prefix, encoder=args.encoder)
