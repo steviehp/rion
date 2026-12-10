@@ -146,6 +146,8 @@ def clean_live(values):
         out[key] = min(max(v, lo), hi)
     return out
 
+# biggest legit body: a 20 MB PDF as base64 (~27 MB) or 120 s of 48 kHz PCM16 as base64 (~15 MB)
+MAX_BODY = 32 * 1024 * 1024
 INTERNAL_TOKEN = secrets.token_hex(16)   # run_rag child -> this server (MCP bridge calls)
 ALLOWED_HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
 ALLOWED_ORIGINS = {f"http://127.0.0.1:{PORT}", f"http://localhost:{PORT}",
@@ -639,6 +641,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def _body(self):
         n = int(self.headers.get("Content-Length") or 0)
+        if n > MAX_BODY:                       # gem #26: one request can't fill memory
+            raise ValueError(f"request is too big (max {MAX_BODY // (1024 * 1024)} MB)")
         try:
             return json.loads(self.rfile.read(n) or b"{}")
         except json.JSONDecodeError:
@@ -736,7 +740,11 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         if not self._allowed(post=True):
             return self._json({"error": "forbidden"}, 403)
-        body = self._body()
+        try:
+            body = self._body()
+        except ValueError as e:
+            self.close_connection = True       # the unread body must not be parsed as the next request
+            return self._json({"error": str(e)}, 413)
         try:
             if path == "/api/chat":
                 return self._chat(body)
@@ -1008,7 +1016,7 @@ class Handler(BaseHTTPRequestHandler):
         if not DIST.exists():
             return self._json({"error": "UI not built: cd src/webui && npm run build"}, 503)
         f = (DIST / path.lstrip("/")).resolve()
-        if not str(f).startswith(str(DIST.resolve())) or not f.is_file():
+        if not f.is_relative_to(DIST.resolve()) or not f.is_file():   # not a prefix test: dist-old/ would pass
             f = DIST / "index.html"             # SPA fallback
         data = f.read_bytes()
         self.send_response(200)

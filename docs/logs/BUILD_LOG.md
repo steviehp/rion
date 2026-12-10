@@ -15,6 +15,17 @@ Training and research results still go in [`TRAINING_LOG.md`](TRAINING_LOG.md). 
 
 <!-- entries below; newest first; keep the "## vX.Y.Z (YYYY-MM-DD): title" heading format (the web app parses it) -->
 
+## v0.16.7 (2026-12-10): Security pass on the web app (gem #26)
+- Gem #26 security pass on the web app. Already in place: the Host/Origin guard, the localhost bind, path checks
+  on note/doc/memory routes, upload size caps, no raw HTML in the UI, safe link URLs, one chat turn at a time.
+- Fixed: notes and web pages can no longer fake a chat turn. `### User:` / `### Assistant:` inside the context
+  block are defanged (`src/rag_prompt.defang`).
+- Fixed: web results go through the same tool-marker filter as notes and tool output.
+- Fixed: only `http(s)` web result links are kept; a `javascript:` link from a search result can't become a chip.
+- Fixed: request bodies over 32 MB are refused with 413 before anything is read.
+- Fixed: the static-file check uses `is_relative_to` instead of a string prefix (`dist-old/` would have passed).
+- New `tests/test_security.py` (8 tests; 87 in total).
+
 ## v0.16.6 (2026-12-10): Vault search uses the question, not just the names in it
 - The vault search and the web search now use the question itself (Cycle 104). Before, they used the
   Mouth's search query, which kept only the vault names it found: "Who founded the maker of the Model T?"

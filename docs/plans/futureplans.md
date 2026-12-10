@@ -489,10 +489,10 @@ Curated from current GitHub repos and papers — filtered strictly for **single-
 
 Spotted in Threads/Instagram screenshots. Ideas only, no copied code: check each license before reading code. Plan and audit like round 2 in `stolen_ideas.md`.
 
-25. **Hybrid Keyword + Vector Chunk Retrieval — [`neuml/txtai`](https://github.com/neuml/txtai)**
+25. **(DONE v0.16.1–v0.16.6, Cycles 103/104) Hybrid Keyword + Vector Chunk Retrieval — [`neuml/txtai`](https://github.com/neuml/txtai)**
     - **Plain English:** Rion picks chunks by embedding similarity only; BM25 is used later, when packing sentences. Fusing BM25 and dense scores at chunk-pick time should catch exact names and rare words the 384-d encoder misses. Cheap, CPU-only, testable with Cycle 100 Part A.
 
-26. **Security Pass on the Web App ("15 Ways Your Vibe-Coded App Will Get Hacked" video)**
+26. **(DONE v0.16.7) Security Pass on the Web App ("15 Ways Your Vibe-Coded App Will Get Hacked" video)**
     - **Plain English:** `rion_web.py` is reachable over Tailscale. Check prompt injection via web results and notes, upload type checks, path traversal on every file route, a rate limit on `/api/chat`, no secrets (`.env`) in git, and escaping of note and chat text in the UI.
 
 27. **Facts That Change Over Time (Temporal Knowledge Graph) — [`getzep/graphiti`](https://github.com/getzep/graphiti)**
