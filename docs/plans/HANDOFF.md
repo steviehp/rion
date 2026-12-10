@@ -9,7 +9,7 @@ Read this, then `CLAUDE.md`, then the top of `docs/logs/BUILD_LOG.md`.
 |---|---|---|
 | 4B healing (Cycle 92) | user unit `rion-heal-c92`, **GPU 1 (RTX PRO 2000)** | active, step ~60,870 of 150,000, loss ~2.65, ~1,220 tok/s |
 | Post-heal autopilot | user unit `rion-post-heal` runs `cycles/post_heal_autopilot.sh`; it waits for healing to finish, then runs the follow-up evals | active (waiting) |
-| Web app | user unit `rion-web-dev`, port 8770, **GPU 0 (T2000)** | active, v0.16.1 |
+| Web app | user unit `rion-web-dev`, port 8770, **GPU 0 (T2000)** | active, v0.16.3 |
 
 Healing log: `checkpoints/rion-4b-heal-c92/train.log`.
 
@@ -34,10 +34,10 @@ Normal log gaps are up to ~2 min (checkpoint saves). To restart after a crash, r
 ## To do
 
 1. **When healing finishes:** read the post-heal autopilot's results and log them as **Cycle 98** in `docs/logs/TRAINING_LOG.md`.
-2. **Waiting on the user's answer, do not start unasked:**
-   - Cycle 99 three-seed recheck of the 4-layer looped model.
-   - Downloading sherpa-onnx, pypdf or pytest (no third-party downloads without permission).
-   - Ternary QAT after healing.
+2. **Waiting on the user's answer, do not start unasked:** ternary QAT after healing.
+   (Done on 2026-12-10: the Cycle 99 recheck, a tie with 15% fewer weights, and installing sherpa-onnx, pypdf and pytest.)
+3. **Rerun the live scorecard** (`scripts/scorecard.py --live`) once the search engines stop blocking us. Our
+   testing got DuckDuckGo, Google, Brave and Mojeek to block this IP on 2026-12-10; Wikipedia's API is the fallback meanwhile.
 
 ## Rules that are easy to forget
 
@@ -47,16 +47,96 @@ Normal log gaps are up to ~2 min (checkpoint saves). To restart after a crash, r
 - Cap risky runs with `systemd-run --user --scope -p MemoryMax=...`.
 - Every code change: `scripts/bump_version.py`, a BUILD_LOG entry, and a UI rebuild if the UI changed.
 - Ideas from other repos only, no copied code (Odysseus is AGPL-3.0).
-- Never enter the sudo password. Don't commit unless asked (nothing from v0.10–0.12 is committed yet).
+- Never enter the sudo password. Commit and push when the user says so; stage only your own files (`git add <paths>`, never `-A`).
+- Update `README.md` every so often, and whenever what Rion does or how to run it changes.
 - Delete test data (memory cards, chats, localStorage) after testing.
 
-## Latest work (v0.12.0)
+## Latest work (v0.16.x, 2026-12-10)
 
-- Sentence packing is the default context builder (`src/context_pack.py`): 500M accuracy 85.1% → 88.6% (Cycle 100).
-- Long-term memory: "remember that …" or the Remember button saves a card to `Remembered/` (`src/memory_cards.py`); `/memsync`; Forget in Notes.
-- Tests: `.venv/bin/python -m unittest discover -s tests` (42 tests, ~2 s, no GPU).
-- Known: with no relevant notes the 500M sometimes invents an answer instead of saying it doesn't know.
-- Details: `docs/plans/stolen_ideas.md` (round 2), TRAINING_LOG Cycles 99–100.
+- **Vault first, then the web:** `src/lookup_gate.py` decides; `src/web_search.py` uses SearXNG (container
+  `rion-searxng`) with a Wikipedia API fallback, cross-checks sources, caches results in `data/cache/web/`, and throttles itself.
+- **Self-knowledge:** `src/self_knowledge.py` ("what are you?", "what version are you?"); vault note `00-Core/About-Rion.md`.
+- **Hybrid retrieval:** meaning + keywords + note names (Cycle 103/103b); "What was Decision 003 about?" works now.
+- **PDF import and offline dictation** (Moonshine via sherpa-onnx; model in `models/asr/`, not in git).
+- **Scorecard:** `.venv/bin/python scripts/scorecard.py` (unit tests, UI type check, routing on 48 cases; `--live`
+  asks the running app and checks the answers). Unit tests: 79, ~2 s, run by the pre-commit hook.
+- Details: `docs/logs/BUILD_LOG.md` (what changed) and `docs/logs/TRAINING_LOG.md` Cycles 99–103.
+
+## Setting up the Windows desktop (the old Rion there)
+
+The Linux box is the main machine: it trains and serves. The Windows desktop is for chatting with the 500M and light
+edits. Both work off the **same `master`** on GitHub (`https://github.com/steviehp/rion.git`). There are no
+per-machine branches: run `git pull` before starting work on either machine, and push when you're done.
+
+**1. Save anything from the old copy first** (PowerShell, in the old Rion folder):
+```powershell
+git status            # anything listed as changed or untracked?
+git log --oneline -5  # any commits that were never pushed?
+```
+If there are changes or unpushed commits, keep them on a branch so nothing is lost:
+```powershell
+git switch -c old-windows
+git add -A
+git commit -m "Old Windows state, before re-setup"
+git push -u origin old-windows
+```
+Notes edited in Obsidian on Windows live in `rion_memory\`; that commit captures them too.
+
+**2. Get a fresh copy next to the old one** (keep the old folder until the new one works):
+```powershell
+cd $HOME\Projects
+git clone https://github.com/steviehp/rion.git rion
+cd rion
+git config core.hooksPath scripts/git-hooks     # tests run before every commit (needs Git for Windows' bash)
+```
+
+**3. Python environment** (needs Python 3.12 or newer; use 3.14 like Linux if PyTorch has a CUDA build for it):
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+# Install CUDA PyTorch for your driver first (pick the command at pytorch.org), then:
+pip install -r requirements.txt
+```
+
+**4. Copy the files that aren't in git** from the Linux box (USB, network share, or `scp`/`tailscale file`):
+
+| Path (same place in both folders) | Size | Needed for |
+|---|---|---|
+| `checkpoints/rion-500m-rag-mt2/best.pt` | 2.0 GB | chatting (the 500M) |
+| `models/asr/` (whole folder) | 120 MB | dictation (optional) |
+| `data/vault_index.pt` | 3 MB | optional: or rebuild it with `python run_vault_indexer.py` |
+
+The 4B checkpoints and the 13 GB pretraining data stay on Linux.
+
+**5. Web app UI** (built files aren't in git). Needs Node.js 20 or newer:
+```powershell
+cd src\webui
+npm install
+npm run build
+cd ..\..
+```
+
+**6. Run it:**
+```powershell
+python run_rag.py      # chat in the terminal
+python rion_web.py     # or the web app: http://127.0.0.1:8770
+```
+- On Windows the web app runs the model without the Linux memory cap (`systemd-run` doesn't exist there); since
+  v0.16.3 it falls back by itself. If the desktop has one GPU, choose GPU 0 under Settings.
+- **Web search** is optional. Without SearXNG, Rion uses Wikipedia's API. For the full setup, install Docker Desktop
+  and run the same container as on Linux:
+  `docker run -d --name rion-searxng --restart unless-stopped -p 127.0.0.1:8892:8080 -v $HOME\.config\rion\searxng\settings.yml:/etc/searxng/settings.yml searxng/searxng`
+  (copy `~/.config/rion/searxng/settings.yml` from Linux first).
+- **Tailscale** is optional too; without it the app is reachable from that PC only.
+
+**7. Check it works:**
+```powershell
+python -m unittest discover -s tests     # 79 tests, no GPU needed
+python scripts\scorecard.py              # routing + tests; add --live while the web app runs
+```
+
+**8. When the new copy works:** delete the old folder. Its changes are safe on the `old-windows` branch on GitHub if
+you made one. Untested so far: nothing above has been run on Windows yet, so the first run may turn up something.
 
 ## Round 3 idea candidates
 
