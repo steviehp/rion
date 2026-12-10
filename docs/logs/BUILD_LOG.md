@@ -15,6 +15,17 @@ Training and research results still go in [`TRAINING_LOG.md`](TRAINING_LOG.md). 
 
 <!-- entries below; newest first; keep the "## vX.Y.Z (YYYY-MM-DD): title" heading format (the web app parses it) -->
 
+## v0.16.8 (2026-12-10): Web answers must say what was asked
+- Web lookups refuse when no result says what was asked (`lookup_gate.unanswered`). "What is the capital of
+  Mars?" found Wikipedia's Mars, moons and novel articles, which "agreed" on words like Earth, and the 500M answered
+  "Mars is the capital of the Roman Empire". Now none of them says "capital", so Rion says it doesn't know.
+  On the scorecard's real web questions it flags none.
+- Search results with no host (`http:///go/v1/...` redirect links from one engine) are dropped. Copies of one
+  press release behind those links counted as separate sources.
+- Strict live scorecard with search back up: 83.3% (was 74.4% while blocked). This run's misses: Mars
+  (now fixed), Siemens (right on retry), Atlantis (the web really has a "President of Atlantis", the Dubai resort),
+  stock price/newest iPhone/Japan population (the 500M garbles live pages), Bugatti/Patagonia (flaky).
+
 ## v0.16.7 (2026-12-10): Security pass on the web app (gem #26)
 - Gem #26 security pass on the web app. Already in place: the Host/Origin guard, the localhost bind, path checks
   on note/doc/memory routes, upload size caps, no raw HTML in the UI, safe link URLs, one chat turn at a time.

@@ -87,6 +87,26 @@ def missing_terms(question: str, chunks: list[str]) -> list[str]:
     return [t for t in key_terms(question) if not _present(t, blob, words)]
 
 
+# words that only shape the question ("look up", "latest news about"): never what is asked
+_ASK_FILLER = set("""hey hi hello yo ok okay so please pls tell me about explain describe give show teach what whats
+what's who whos who's when where which why how is was are were did does do the a an can could would you your my
+know want need like to of us info information on in and or for with look up search web find latest current newest
+recent today now right news""".split())
+
+
+def unanswered(question: str, texts: list[str]) -> list[str]:
+    """The words saying WHAT is asked ("capital", "founded", "president") that no web result contains.
+    `missing_terms` only checks the names: "What is the capital of Mars?" -> Wikipedia's Mars, moons and
+    novel articles all say "Mars" and back each other up on "Earth", but none says "capital" -- so the web
+    didn't answer it (scorecard u01). Stems match ("founded" ~ "founder"). Real questions on the
+    scorecard: none flagged; the made-up ones: all flagged."""
+    blob = " ".join(t.lower() for t in texts)
+    keys = set(key_terms(question))
+    asked = [w for w in re.findall(r"[a-z]+", question.lower())
+             if len(w) > 2 and w not in _ASK_FILLER and w not in keys]
+    return [w for w in dict.fromkeys(asked) if not re.search(r"\b" + re.escape(w[:max(4, len(w) - 3)]), blob)]
+
+
 def decide(question: str, chunks: list[str]) -> tuple[str, str]:
     """-> ("vault" | "web", reason)."""
     if is_time_sensitive(question):

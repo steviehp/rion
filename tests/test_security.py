@@ -40,6 +40,7 @@ class WebLinks(unittest.TestCase):
         body = {"results": [
             {"title": "bad", "url": "javascript:alert(1)", "content": "Founded in 1932 by someone."},
             {"title": "data", "url": "data:text/html,hi", "content": "Founded in 1932 by someone else."},
+            {"title": "no host", "url": "http:///go/v1/AdJacX", "content": "Founded in 1932 by a press release."},
             {"title": "ok", "url": "https://example.org/lego", "content": "Lego was founded in 1932."},
         ]}
         fake = mock.MagicMock()
