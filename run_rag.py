@@ -743,7 +743,8 @@ def main():
             print(f"  [web-lookup] sources don't agree (best support {agree:.2f})")
             return NO_CONSENSUS
         budget = max((ctx_len - args.max_new - 192) // 2, 128)     # tokens, as for vault context
-        return web_search.to_context(res, max_chars=budget * 3)
+        from src.tool_dispatch import sanitize_external   # web text can't spoof a tool call (gem #26)
+        return sanitize_external(web_search.to_context(res, max_chars=budget * 3))
 
     def answer(question: str, extra_context: str | None = None, context_label: str = "Tool result"):
         """extra_context: an attached tool result (rion_web `/ctx` turns, e.g. an MCP call). When set,

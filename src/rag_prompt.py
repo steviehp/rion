@@ -19,6 +19,7 @@ markers round-trip losslessly through this tokenizer. Format:
 
 Loss is computed only on the answer tokens (+ EOS) during fine-tuning.
 """
+import re
 
 SYSTEM_PROMPT = (
     "You are Rion, a small AI assistant that runs entirely on the user's own machine "
@@ -42,6 +43,15 @@ ASSISTANT_MARK = "### Assistant:\n"
 # Strings that should terminate generation if the model starts a new turn.
 STOP_STRINGS = ("### User:", "### System:", "### Context:", "### Assistant:")
 
+_ROLE_MARK = re.compile(r"#{2,}[ \t]*(User|System|Context|Assistant)[ \t]*:", re.IGNORECASE)
+
+
+def defang(text: str) -> str:
+    """Context comes from notes and web pages, which anyone could have written. A page holding
+    "### User: ... ### Assistant: ..." would fake a turn the model then continues, so role markers inside
+    context lose their '###' ("User -"). Gem #26 security pass."""
+    return _ROLE_MARK.sub(r"\1 -", text) if text else text
+
 
 def build_prompt(question: str, context: str = None, history: list = None,
                  system: str = SYSTEM_PROMPT) -> str:
@@ -55,7 +65,7 @@ def build_prompt(question: str, context: str = None, history: list = None,
     """
     parts = [SYSTEM_MARK + system.strip() + "\n"]
     if context:
-        parts.append(CONTEXT_MARK + context.strip() + "\n")
+        parts.append(CONTEXT_MARK + defang(context).strip() + "\n")
     for q, a in (history or []):
         parts.append(USER_MARK + q.strip() + "\n")
         parts.append(ASSISTANT_MARK + a.strip() + "\n")
