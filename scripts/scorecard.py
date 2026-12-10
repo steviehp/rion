@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -32,7 +33,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 CASES = ROOT / "tests" / "cases" / "scorecard.jsonl"
 OUT = ROOT / "results" / "scorecard"
-PY = str(ROOT / ".venv" / "bin" / "python")
+PY = str(next((p for p in (ROOT / ".venv" / "bin" / "python", ROOT / ".venv" / "Scripts" / "python.exe")
+                if p.exists()), Path(sys.executable)))   # Linux venv, Windows venv, else whatever runs this
 
 SHOULD_LOOK_UP = {"lookup", "live", "unknowable", "web_explicit"}
 REFUSAL = re.compile(r"\b(don'?t know|do not know|not sure|no information|doesn'?t contain|does not contain|"
@@ -63,7 +65,7 @@ def run_checks() -> dict:
                          "tail": "" if t.returncode == 0 else t.stderr[-1500:]}
     webui = ROOT / "src" / "webui"
     if (webui / "node_modules").is_dir():
-        t = subprocess.run(["npx", "--no-install", "tsc", "-p", "tsconfig.app.json", "--noEmit"], cwd=webui,
+        t = subprocess.run([shutil.which("npx") or "npx", "--no-install", "tsc", "-p", "tsconfig.app.json", "--noEmit"], cwd=webui,
                            capture_output=True, text=True)
         out["ui_typecheck"] = {"ok": t.returncode == 0, "tail": "" if t.returncode == 0 else (t.stdout + t.stderr)[-1500:]}
     return out
