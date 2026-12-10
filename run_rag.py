@@ -60,6 +60,8 @@ THOUGHT_PARROT_RE = __import__("re").compile(
 # Retrieval
 # ---------------------------------------------------------------------------
 
+NAMED_BONUS = 0.5     # rank boost for chunks whose note name holds every keyword of the question (Cycle 103b)
+TITLE_WEIGHT = 1.0    # note-name matches count as much as body keywords (Cycle 103b: note@1 71% -> 98%)
 BM25_WEIGHT = 0.3     # hybrid retrieval default (Cycle 103: other-note hits@3 72.8% -> 91.2%, company 98.9 -> 99.4)
 
 
@@ -116,10 +118,9 @@ class VaultRetriever:
         if getattr(self, "bm25_w", 0) > 0:
             # hybrid (Cycle 103, gem #25 / txtai idea): add a keyword score so exact names and rare words the
             # 384-d encoder blurs still win. Ranking only -- the reported score stays raw cosine.
-            kw = self._bm25(query).to(scores.device)
-            top_kw = float(kw.max())
-            if top_kw > 0:
-                rank = scores + self.bm25_w * kw / top_kw
+            kw = self._kw(query).to(scores.device)
+            if float(kw.max()) > 0:
+                rank = scores + self.bm25_w * kw + NAMED_BONUS * self.named(query).float().to(scores.device)
         graph = getattr(self, "graph", None)
         rank = graph.boost(rank, **self.ppr_kw) if graph is not None else rank
         top = torch.topk(rank, k)
@@ -127,7 +128,41 @@ class VaultRetriever:
         return [(self.metadata[i]["text"], self.metadata[i]["file"], s)
                 for i, s in zip(top.indices.tolist(), scores[top.indices].tolist())]
 
-    def enable_bm25(self, weight=0.2, k1=1.2, b=0.75):
+    def _kw(self, query: str) -> torch.Tensor:
+        """Keyword strength per chunk, 0..1: BM25 (normalised to this query's best) plus, with title_w, the share
+        of the query's words found in the chunk's NOTE NAME (Cycle 103b: "What was Decision 003 about?" --
+        the 05-Decisions index lists every decision, so on BM25 alone it beat the Decision-003 note itself)."""
+        from src.context_pack import terms
+        kw = self._bm25(query)
+        if float(kw.max()) > 0:
+            kw = kw / kw.max()
+        if getattr(self, "title_w", 0) > 0:
+            hit, nq = self._title_hits(query)
+            if nq:
+                kw = (kw + self.title_w * hit / nq) / (1 + self.title_w)
+        return kw
+
+    def _title_hits(self, query: str):
+        """(per-chunk count of the query's keywords found in the chunk's note name, number of keywords)."""
+        from src.context_pack import terms
+        q = set(terms(query))
+        hit = torch.zeros(self._bm25_n)
+        for t in q:
+            idx = self._title_post.get(t)
+            if idx is not None:
+                hit.index_add_(0, idx, torch.ones(len(idx)))
+        return hit, len(q)
+
+    def named(self, query: str) -> torch.Tensor:
+        """Bool per chunk: its note's name contains EVERY keyword of the question ("What was Decision 003
+        about?" -> Decision-003-TinyStories-Dataset). Such a question names the note; embeddings can't see
+        that (cosine ~0.0 there), so these chunks are ranked in and pass the cutoff (Cycle 103b)."""
+        if getattr(self, "bm25_w", 0) <= 0 or not hasattr(self, "_title_post"):
+            return torch.zeros(len(self.metadata), dtype=torch.bool)
+        hit, nq = self._title_hits(query)
+        return (hit >= nq) & (hit > 0)
+
+    def enable_bm25(self, weight=0.2, k1=1.2, b=0.75, title_w=0.0):
         """Keyword (BM25) index over the chunks, each with its note's name, for hybrid ranking. 0 disables."""
         import math
         from collections import Counter, defaultdict
@@ -146,7 +181,27 @@ class VaultRetriever:
                                torch.tensor([i for i, _ in ps]), torch.tensor([w for _, w in ps]))
                            for t, ps in post.items()}
         self._bm25_n = n
+        self._key2idx = {(m["file"], m["text"]): i for i, m in enumerate(self.metadata)}
+        self.title_w = title_w
+        tpost = defaultdict(list)
+        for i, m in enumerate(self.metadata):
+            for t in set(terms(title_of(m["file"], []))):
+                tpost[t].append(i)
+        self._title_post = {t: torch.tensor(ix) for t, ix in tpost.items()}
         return self
+
+    def keep(self, results, query: str, min_score: float):
+        """The min-score cutoff, except for chunks of a note the question names (`named`): "What was Decision
+        003 about?" -> the Decision-003 note has cosine ~0.0, so the plain cutoff always dropped it (Cycle 103b).
+        A cosine floor for strong keyword hits was measured too and added nothing on top of this."""
+        if getattr(self, "bm25_w", 0) <= 0 or not results:
+            return [r for r in results if r[2] >= min_score]
+        named = self.named(query)
+
+        def is_named(r):
+            i = self._key2idx.get((r[1], r[0]))
+            return i is not None and bool(named[i])
+        return [r for r in results if r[2] >= min_score or is_named(r)]
 
     def _bm25(self, query: str) -> torch.Tensor:
         from src.context_pack import terms
@@ -429,6 +484,8 @@ def main():
                         help="bf16 halves resident weights; required for 4b on a 16 GB card")
     parser.add_argument("--tokenizer", default="data/tokenizer_v2/tokenizer.model")
     parser.add_argument("--index", default="data/vault_index.pt")
+    parser.add_argument("--title-weight", type=float, default=TITLE_WEIGHT,
+                        help="share of keyword strength from words in the note's NAME (Cycle 103b); 0 = body only")
     parser.add_argument("--bm25-weight", type=float, default=BM25_WEIGHT,
                         help="hybrid retrieval: weight of the keyword (BM25) score added to cosine when ranking "
                              "chunks (Cycle 103); 0 = embeddings only")
@@ -526,7 +583,7 @@ def main():
         if os.path.exists(args.index):
             retriever = VaultRetriever(args.index, device)
             if args.bm25_weight > 0:
-                retriever.enable_bm25(args.bm25_weight)
+                retriever.enable_bm25(args.bm25_weight, title_w=args.title_weight)
             retriever.no_memory = args.no_memory
             try:                                  # cards saved while the model was down
                 print(retriever.sync_cards())
@@ -858,9 +915,8 @@ def main():
                     print(f"  [entity-budget] {len(_ents)} entities -> "
                           f"{len(results)} chunks ({', '.join(_ents)})")
             if not results:
-                results = [r for r in retriever.search(search_query, k=k,
-                                                       types=_inc, exclude_types=_exc)
-                           if r[2] >= args.min_score]
+                results = retriever.keep(retriever.search(search_query, k=k, types=_inc, exclude_types=_exc),
+                                         search_query, args.min_score)
             if args.show_sources:
                 if results:
                     for _t, f, s in results:
