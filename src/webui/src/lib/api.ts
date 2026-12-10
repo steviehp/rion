@@ -77,12 +77,12 @@ export interface Settings {
 
 export interface ResearchSettings {
   depth: number; max_topics: number; k: number; section_len: number; summary: boolean; temp: number
-  citations: 'numbers' | 'names'; save_traces: boolean
+  citations: 'numbers' | 'names'; save_traces: boolean; style: 'deep' | 'short'; web: boolean
 }
 export interface DocMeta { id: string; title: string; kind: 'doc' | 'research'; created: string; updated: string; words: number; question?: string | null }
 export interface Doc {
   id: string; title: string; content: string; kind: 'doc' | 'research'; created: string; updated: string
-  meta: { question?: string; sources?: { n: number; file: string; title: string }[]; secs?: number; sections?: number; model?: string; settings?: ResearchSettings; from?: string; trace_id?: string | null }
+  meta: { question?: string; sources?: { n: number; file?: string | null; url?: string | null; title: string }[]; secs?: number; sections?: number; model?: string; settings?: ResearchSettings; from?: string; trace_id?: string | null }
 }
 /** A `/` command for the chat box, from skills/*.md. */
 export interface Skill { name: string; description: string; action: 'prompt' | 'research' | 'doc'; placeholder: string; template: string }

@@ -150,6 +150,8 @@ RESEARCH_SPEC = {
     "temp": (float, 0.0, 1.0, 0.3),
     "citations": (str, ("numbers", "names"), None, "numbers"),
     "save_traces": (bool, None, None, True),  # keep research/file/tool answers as rateable training examples
+    "style": (str, ("deep", "short"), None, "deep"),   # deep: the long page (src/deep_report.py)
+    "web": (bool, None, None, True),         # deep: read the topic's Wikipedia article and search the web
 }
 
 ASPECTS = [("Overview", "What is {e}?"),

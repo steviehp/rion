@@ -102,19 +102,21 @@ export function ResearchView({ seed, onSeedUsed, onOpenDoc, onOpenNote, onOpenSe
           <span className="grid size-8 place-items-center rounded-xl bg-gradient-to-br from-cyan-400/20 to-violet-500/20 text-cyan-400"><Telescope size={16} /></span>
           <div>
             <div className="text-[18px] font-semibold tracking-tight">Research</div>
-            <div className="text-[12.5px] text-[var(--muted)]">Rion reads your notes topic by topic and writes a cited report.</div>
+            <div className="text-[12.5px] text-[var(--muted)]">{settings?.style === 'short'
+              ? 'Rion reads your notes topic by topic and writes a short cited report.'
+              : 'Rion reads your notes, Wikipedia and the web topic by topic, and writes a long cited report.'}</div>
           </div>
         </div>
         <div className="mt-4 rounded-3xl border border-[var(--line)] bg-[var(--panel)] p-2 shadow-lg shadow-black/5 focus-within:border-cyan-400/40">
           <textarea ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} rows={2} disabled={running}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); start() } }}
-            placeholder="What should Rion research in your notes?"
+            placeholder="What should Rion research?"
             className="w-full resize-none bg-transparent px-3 py-2 text-[15px] outline-none placeholder:text-[var(--muted)]" />
           <div className="flex items-center gap-1.5 px-1.5 pb-0.5">
             {settings && (
               <button onClick={onOpenSettings} title="Research settings"
                 className="flex items-center gap-1.5 rounded-full border border-[var(--line)] px-2.5 py-1 text-[11.5px] text-[var(--muted)] hover:text-[var(--fg)]">
-                <Settings2 size={12} /> {settings.max_topics} topics · {settings.depth} parts each · {settings.k} notes per part
+                <Settings2 size={12} /> {settings.style === 'short' ? 'Short' : `Deep${settings.web ? ' + web' : ''}`} · {settings.max_topics} topics · depth {settings.depth}
               </button>
             )}
             {running ? (
@@ -218,7 +220,7 @@ export function ResearchView({ seed, onSeedUsed, onOpenDoc, onOpenNote, onOpenSe
               <div className="mb-3 flex flex-wrap gap-1.5 text-[11px]">
                 <span className="rounded-full bg-cyan-400/15 px-2.5 py-0.5 font-medium text-cyan-400">Research report</span>
                 {report.meta?.sections !== undefined && <span className={chip}>{report.meta.sections} parts</span>}
-                <span className={chip}>{report.meta?.sources?.length ?? 0} notes</span>
+                <span className={chip}>{report.meta?.sources?.length ?? 0} sources</span>
                 {report.meta?.secs !== undefined && <span className={chip}>{report.meta.secs}s</span>}
                 <span className={chip}>{new Date(report.created).toLocaleDateString()}</span>
               </div>
@@ -236,23 +238,30 @@ export function ResearchView({ seed, onSeedUsed, onOpenDoc, onOpenNote, onOpenSe
               </div>
             </div>
             <div className="px-6 py-5">
-              <MarkdownView text={report.content.replace(/^> Researched by.*\n/m, '').replace(/\n## Sources\n[\s\S]*$/, '')}
+              <MarkdownView text={report.content.replace(/^> Researched by.*\n/m, '').replace(/\n## Sources\n[\s\S]*?(?=\n## |$)/, '')}
                 onOpenNote={onOpenNote} className="text-[15px]" />
             </div>
             {(report.meta?.sources?.length ?? 0) > 0 && (
               <div className="border-t border-[var(--line)] p-4">
                 <div className="mb-2 px-1 text-[11px] font-medium uppercase tracking-wider text-[var(--muted)]">Sources</div>
                 <div className="grid gap-2 sm:grid-cols-2">
-                  {report.meta!.sources!.map((s) => (
-                    <button key={s.file} onClick={() => onOpenNote(s.file)}
-                      className="flex items-center gap-2.5 rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-2.5 text-left transition-colors hover:border-violet-500/40">
-                      <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-violet-500/15 font-mono text-[11px] font-semibold text-violet-400">{s.n}</span>
-                      <span className="min-w-0">
-                        <span className="block truncate text-[13px] font-medium capitalize">{s.title}</span>
-                        <span className="block truncate text-[11px] text-[var(--muted)]">{s.file}</span>
-                      </span>
-                    </button>
-                  ))}
+                  {report.meta!.sources!.map((s) => {
+                    const card = 'flex items-center gap-2.5 rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-2.5 text-left transition-colors'
+                    const inner = (web: boolean) => (
+                      <>
+                        <span className={`grid size-7 shrink-0 place-items-center rounded-lg font-mono text-[11px] font-semibold ${web ? 'bg-cyan-400/15 text-cyan-400' : 'bg-violet-500/15 text-violet-400'}`}>{s.n}</span>
+                        <span className="min-w-0">
+                          <span className="block truncate text-[13px] font-medium">{s.title}</span>
+                          <span className="block truncate text-[11px] text-[var(--muted)]">{web ? s.url!.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] : s.file}</span>
+                        </span>
+                      </>
+                    )
+                    return s.file ? (
+                      <button key={s.file} onClick={() => onOpenNote(s.file!)} className={`${card} hover:border-violet-500/40`}>{inner(false)}</button>
+                    ) : s.url && /^https?:\/\//.test(s.url) ? (
+                      <a key={s.url} href={s.url} target="_blank" rel="noreferrer noopener" className={`${card} hover:border-cyan-400/40`}>{inner(true)}</a>
+                    ) : null
+                  })}
                 </div>
               </div>
             )}

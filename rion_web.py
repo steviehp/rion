@@ -37,12 +37,15 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+from src import deep_report as dr
 from src import memory_cards as mc
 from src import pdf_import
 from src import speech
 from src import traces
 from src import web_docs as wd
+from src import web_search
 from src.mcp_client import MCPManager
+from src.tool_dispatch import sanitize_external
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "src" / "webui" / "dist"
@@ -600,6 +603,58 @@ def research_part(sec: dict, s: dict, on_event, echo_ctx: bool = False) -> str |
     return r["context"]
 
 
+def research_topics(question: str, s: dict) -> list[tuple[str, str]]:
+    """Deep style: the topics to cover, as (name, "company" | "topic"). Companies are the fact store's
+    entities; a named note's title is a topic; with neither, the question's own subject is the topic."""
+    raw = WORKER.run("/plan " + json.dumps({"q": question, "k": s["max_topics"] * 2}))["text"]
+    try:
+        plan = json.loads(raw[raw.index("{"):])
+    except ValueError:
+        plan = {}
+    ents = {wd.display_entity(e) for e in plan.get("entities", [])}
+    names = wd.topics_in(question, plan.get("entities", []), plan.get("notes", []), _title_of)
+    topics = [(n, "company" if n in ents else "topic") for n in names] or [(dr.subject_of(question), "topic")]
+    return topics[: s["max_topics"]]
+
+
+def research_part_deep(sec: dict, s: dict, on_event, article: dict | None, web: list[dict], seen: list,
+                       on_page: set) -> list[tuple]:
+    """Deep style: answer each of the part's sub-questions from its own evidence (the article sentences
+    and web snippets that bear on it, plus the vault), keep only what the sources support, and add the
+    source's own sentences. Fills sec["text"], sec["sources"], sec["quotes"]; returns the
+    (question, context, answer) triples for training traces. `seen` is shared by the whole report.
+    The vault is read for the Overview only (or when there are no web sources): read for every part,
+    one strong note drowned the part's own evidence and the 500M repeated it everywhere."""
+    written, triples, sources = [], [], []
+    vault = sec["title"] == "Overview" or not (article or web)
+    founded = dict(dr.glance(article)).get("Founded")
+    for j, q in enumerate(sec["qs"]):
+        ev = sanitize_external(dr.evidence(sec, q, article, web))
+        cmd = {"q": q, "max_new": min(s["section_len"], 200), "temp": s["temp"], "k": s["k"],
+               "retrieve": vault or not ev, "echo_ctx": True}
+        if ev:
+            cmd["text"] = ev
+        if j:
+            on_event({"type": "token", "t": " "})
+        r = WORKER.run("/gen " + json.dumps(cmd), on_event)
+        answer = dr.framed(q, wd.clean_answer(r["text"]))
+        kept = dr.keep_supported(answer, (r["context"] or "") + "\n" + ev, seen, topic=sec["group"],
+                                 founded=founded, first=not written)
+        triples.append((q, r["context"], answer))
+        if not kept:
+            continue
+        written += kept
+        sources += [{"file": x["file"]} for x in r["sources"] if x.get("score", 0) >= 0.3]
+        if article and any(line and line in article["text"] for line in ev.splitlines()):
+            sources.append({"url": article["url"], "title": article["title"] + " (Wikipedia)"})
+        sources += [{"url": w["url"], "title": w["title"]} for w in web if w["content"] in ev]
+    sec["text"] = " ".join(written)
+    sec["sources"] = sources
+    on_page.update(written)
+    sec["quotes"] = dr.quotes(sec, article, n=3, skip=on_page)
+    return triples
+
+
 def system_status():
     if time.time() - _SYS_CACHE["t"] < 5 and _SYS_CACHE["v"]:
         return _SYS_CACHE["v"]
@@ -949,6 +1004,8 @@ class Handler(BaseHTTPRequestHandler):
         t0 = time.time()
         self._sse_start()
         group = traces.new_id() if s["save_traces"] else None    # one trace group per report
+        if s["style"] == "deep":
+            return self._research_deep(question, s, t0, group)
         try:
             if not self._sse({"type": "stage", "text": "Planning"}):
                 return
@@ -982,6 +1039,63 @@ class Handler(BaseHTTPRequestHandler):
             secs = round(time.time() - t0, 1)
             md, sources = wd.build_report(question, sections, summary or None, s, _title_of,
                                           datetime.now().strftime("%b %-d, %Y"))
+            doc = wd.save_doc({"title": question[:120], "content": md, "kind": "research",
+                               "meta": {"question": question, "sources": sources, "settings": s, "secs": secs,
+                                        "sections": len(sections), "model": WORKER.ckpt, "trace_id": group}})
+            self._sse({"type": "done", "doc_id": doc["id"], "secs": secs, "trace_id": group})
+        except (RuntimeError, ValueError) as e:
+            self._sse({"type": "error", "message": str(e)})
+
+    def _research_deep(self, question, s, t0, group):
+        """The long report: same SSE events as the short one, plus "stage" lines while sources are fetched."""
+        try:
+            if not self._sse({"type": "stage", "text": "Planning"}):
+                return
+            topics = research_topics(question, s)
+            sections = dr.outline(topics, s["depth"])
+            if not self._sse({"type": "plan", "entities": [t for t, _ in topics],
+                              "sections": [{"title": x["title"], "group": x["group"]} for x in sections]}):
+                return
+            articles, web, seen, on_page = {}, {name: [] for name, _ in topics}, [], set()
+            if s["web"]:
+                for name, _ in topics:
+                    if not self._sse({"type": "stage", "text": f"Reading about {name}"}):
+                        return
+                    try:
+                        articles[name] = web_search.wikipedia_article(name)
+                    except Exception:                       # noqa: BLE001 -- no article is fine
+                        articles[name] = None
+            for i, sec in enumerate(sections):
+                if not self._sse({"type": "section", "i": i, "phase": "start"}):
+                    return
+                hits = []
+                if s["web"] and sec["web"]:
+                    try:
+                        hits = [{**h, "content": sanitize_external(h["content"])} for h in web_search.search(sec["web"], n=3)]
+                    except RuntimeError:
+                        hits = []
+                    web[sec["group"]] += [h for h in hits if h["url"] not in {w["url"] for w in web[sec["group"]]}]
+                gone = []
+
+                def relay(ev, i=i):
+                    if ev["type"] in ("token", "source") and not gone and not self._sse({**ev, "i": i}):
+                        gone.append(True)
+
+                triples = research_part_deep(sec, s, relay, articles.get(sec["group"]), hits, seen, on_page)
+                if gone:
+                    return
+                if group:
+                    for q, ctx, ans in triples:
+                        traces.log("research", q, ctx, ans, group=group,
+                                   meta={"question": question, "part": sec["title"], "topic": sec["group"], "model": WORKER.ckpt})
+                if not self._sse({"type": "section", "i": i, "phase": "end", "text": sec["text"]}):
+                    return
+            summary = wd.key_findings(sections) if s["summary"] else ""
+            if summary and not self._sse({"type": "summary", "t": summary}):
+                return
+            secs = round(time.time() - t0, 1)
+            md, sources = dr.build_long_report(question, sections, summary or None, s, _title_of,
+                                               datetime.now().strftime("%b %-d, %Y"), articles, web)
             doc = wd.save_doc({"title": question[:120], "content": md, "kind": "research",
                                "meta": {"question": question, "sources": sources, "settings": s, "secs": secs,
                                         "sections": len(sections), "model": WORKER.ckpt, "trace_id": group}})
