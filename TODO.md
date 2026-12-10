@@ -134,13 +134,15 @@ python cycles/pretrain_500m.py \
 ---
 
 ## Next Speed & IQ Upgrades Queued Up (`docs/plans/futureplans.md` Sections 9 & 10)
-- [ ] **A/B Benchmark on CachyOS (Section 9A):** Run 200 steps each of `BAdam + compile`, `APOLLO-Mini + compile`, and `+ --fp8` to pick the fastest `tok/s` and loss-drop/hour winner.
-- [ ] **Afternoon Quick Wins (Zero Retraining):**
-  - [ ] Swap `top_k=50` in `src/rion_transformer.py` for **`Min-p` (`0.05`) + `DRY` repetition penalty** (Gem #21).
-  - [ ] Add 30-line **Prompt Lookup Decoding** for `2×–4×` faster RAG replies with zero draft model (Gem #12).
-  - [ ] Add 20-line **HippoRAG Personalized PageRank** walk over `rion_memory/`'s 1,402 `[[wikilinks]]` inside `VaultRetriever` (Gem #9).
-  - [ ] Swap `all-MiniLM-L6-v2` GPU encoder for **`model2vec`** static CPU embeddings (`500×` faster, `0 MB` GPU VRAM — Gem #11).
+- [x] **A/B Benchmark on CachyOS (Section 9A):** done in Cycle 92 (all-layer APOLLO beats BAdam; BAdam OOMs at ctx 4096).
+- [x] **Afternoon Quick Wins (Zero Retraining):** all built and measured in Cycle 91.
+  - [x] DRY sampler on by default (repetition 4× lower); min-p built, no measurable effect, off (Gem #21).
+  - [x] Prompt Lookup Decoding on by default, 1.6–1.9× decode, identical output (Gem #12).
+  - [x] PageRank over wikilinks built, never beat flat retrieval, off (Gem #9).
+  - [x] model2vec built: 800× faster query but −1.2 to −3.2 pp; MiniLM stays (Gem #11).
+- [x] **Round-3 gems (Tier 7):** #25 hybrid retrieval (Cycles 103/104), #26 security pass (v0.16.7). #24 soup runs in the
+  post-heal autopilot. #28 phone pings needs your pick; #29/#32 wait for the 4B; #27/#30/#31 have no data yet.
 - [ ] **Big-Swing Training Multipliers:**
   - [ ] Test **Minitron top-k logit distillation** (`40×` fewer tokens to heal `rion-4b` than raw text — Gem #1).
-  - [ ] Drop 3-line **Cautious Optimizer mask (`u * g > 0`)** into `Muon` / `AdamW` (Gem #3).
+  - [x] Cautious mask built (`--cautious`): tie by step 400, AdamW stays default (Gem #3, Cycle 91).
   - [ ] Try **`Search-R1` single-GPU GRPO** (~1–2 hours on `rion-500m`) or **Karpathy's `autoresearch`** overnight loop (Gems #13–#14).

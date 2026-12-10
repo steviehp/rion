@@ -15,6 +15,11 @@ Training and research results still go in [`TRAINING_LOG.md`](TRAINING_LOG.md). 
 
 <!-- entries below; newest first; keep the "## vX.Y.Z (YYYY-MM-DD): title" heading format (the web app parses it) -->
 
+## v0.16.9 (2026-12-10): About-me questions keep the Rion search; Cycle 104 as served
+- About-me questions keep searching for "Rion", as before v0.16.6. Everything else searches on the question.
+  Cycle 104 rerun as served (PageRank off): company answers 97.4% → 99.4%, nothing lost.
+- `cycles/cycle104_mouth_query.py` now has a `served` mode and runs without PageRank, like the app.
+
 ## v0.16.8 (2026-12-10): Web answers must say what was asked
 - Web lookups refuse when no result says what was asked (`lookup_gate.unanswered`). "What is the capital of
   Mars?" found Wikipedia's Mars, moons and novel articles, which "agreed" on words like Earth, and the 500M answered
