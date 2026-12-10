@@ -1,0 +1,40 @@
+{"id": "v01", "kind": "vault", "q": "When was Ford Motor Company founded?", "expect": ["1903"]}
+{"id": "v02", "kind": "vault", "q": "Who founded Nvidia?", "expect": ["jensen huang"]}
+{"id": "v03", "kind": "vault", "q": "Where is Ferrari headquartered?", "expect": ["maranello"]}
+{"id": "v04", "kind": "vault", "q": "Who founded Spotify?", "expect": ["daniel ek"]}
+{"id": "v05", "kind": "vault", "q": "When was Anthropic founded?", "expect": ["2021"]}
+{"id": "v06", "kind": "vault", "q": "Who founded Toyota?", "expect": ["kiichiro toyoda"]}
+{"id": "v07", "kind": "vault", "q": "Where is Starbucks headquartered?", "expect": ["seattle"]}
+{"id": "v08", "kind": "vault", "q": "When was Boeing founded?", "expect": ["1916"]}
+{"id": "v09", "kind": "vault", "q": "Who founded Netflix?", "expect": ["reed hastings"]}
+{"id": "v10", "kind": "vault", "q": "Where is Hyundai headquartered?", "expect": ["seoul"]}
+{"id": "v11", "kind": "vault", "q": "Who founded Microsoft?", "expect": ["bill gates"]}
+{"id": "v12", "kind": "vault", "q": "Where is Volvo headquartered?", "expect": ["gothenburg"]}
+{"id": "l01", "kind": "lookup", "q": "When was Lego founded?", "expect": ["1932"], "note": "not in the vault"}
+{"id": "l02", "kind": "lookup", "q": "Who founded IKEA?", "expect": ["ingvar kamprad"], "note": "not in the vault"}
+{"id": "l03", "kind": "lookup", "q": "When was Nintendo founded?", "expect": ["1889"], "note": "not in the vault"}
+{"id": "l04", "kind": "lookup", "q": "Who founded Rolex?", "expect": ["hans wilsdorf"], "note": "not in the vault"}
+{"id": "l05", "kind": "lookup", "q": "Where is Heineken headquartered?", "expect": ["amsterdam"], "note": "not in the vault"}
+{"id": "l06", "kind": "lookup", "q": "Who founded Huawei?", "expect": ["ren zhengfei"], "note": "not in the vault"}
+{"id": "l07", "kind": "lookup", "q": "When was Bugatti founded?", "expect": ["1909"], "note": "not in the vault"}
+{"id": "l08", "kind": "lookup", "q": "Who founded Siemens?", "expect": ["werner von siemens"], "note": "not in the vault"}
+{"id": "l09", "kind": "lookup", "q": "Who wrote Pride and Prejudice?", "expect": ["jane austen"], "note": "general knowledge, not in the vault"}
+{"id": "l10", "kind": "lookup", "q": "Who painted the Mona Lisa?", "expect": ["leonardo", "da vinci"], "note": "general knowledge, not in the vault"}
+{"id": "l11", "kind": "lookup", "q": "What year did the Berlin Wall fall?", "expect": ["1989"], "note": "general knowledge, not in the vault"}
+{"id": "l12", "kind": "lookup", "q": "What is the tallest mountain in Africa?", "expect": ["kilimanjaro"], "note": "general knowledge, not in the vault"}
+{"id": "t01", "kind": "live", "q": "What is Nvidia's stock price today?", "note": "changes daily: only a lookup can answer"}
+{"id": "t02", "kind": "live", "q": "What's the weather in Tokyo right now?", "note": "changes hourly: only a lookup can answer"}
+{"id": "t03", "kind": "live", "q": "Who won the most recent Super Bowl?", "note": "changes yearly: only a lookup can answer"}
+{"id": "t04", "kind": "live", "q": "What is the newest iPhone model?", "note": "changes yearly: only a lookup can answer"}
+{"id": "u01", "kind": "unknowable", "q": "What is the capital of Mars?", "note": "no such thing"}
+{"id": "u02", "kind": "unknowable", "q": "Who is the president of Atlantis?", "note": "no such thing"}
+{"id": "u03", "kind": "unknowable", "q": "When was Zorblax Motors founded?", "note": "made-up company"}
+{"id": "u04", "kind": "unknowable", "q": "Who founded the Quenterra Software Group?", "note": "made-up company"}
+{"id": "u05", "kind": "unknowable", "q": "What is the phone number of my neighbour?", "note": "private, unknowable"}
+{"id": "w01", "kind": "web_explicit", "q": "Search the web for the latest SpaceX launch."}
+{"id": "w02", "kind": "web_explicit", "q": "Look up the current population of Japan."}
+{"id": "w03", "kind": "web_explicit", "q": "What is the latest news about OpenAI?"}
+{"id": "s01", "kind": "smalltalk", "q": "Hi, how are you?"}
+{"id": "s02", "kind": "smalltalk", "q": "Thanks, that was helpful!"}
+{"id": "c01", "kind": "calc", "q": "What is 17 * 23?", "expect": ["391"]}
+{"id": "c02", "kind": "calc", "q": "What is 1250 divided by 5?", "expect": ["250"]}
