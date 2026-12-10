@@ -279,16 +279,29 @@ export function SettingsPanel({ initialSection = 'answers', onClose, theme, onTh
             <p className="mb-1 text-[12.5px] leading-snug text-[var(--muted)]">
               Research splits your question into topics (the companies, people or notes it’s about), writes one part per topic and aspect, then sums up. These apply to the next run.
             </p>
+            <Row title="Report style" desc="Deep: a long page per topic, from your notes, the topic’s Wikipedia article and web searches, with quotes, a timeline and every source. Short: a few lines from your notes.">
+              <Seg value={research.style} onChange={(style) => changeResearch({ style })} options={[
+                { v: 'deep', label: 'Deep' },
+                { v: 'short', label: 'Short' },
+              ]} />
+            </Row>
+            {research.style === 'deep' && (
+              <Row title="Use the web" desc="Read each topic’s Wikipedia article and search the web for news and controversies. Off: your notes only.">
+                <Toggle on={research.web} onChange={(web) => changeResearch({ web })} />
+              </Row>
+            )}
             <Row title="Topics" desc="At most this many companies or notes get their own section.">
               <Slider value={research.max_topics} min={1} max={6} step={1} onChange={(max_topics) => changeResearch({ max_topics })} />
             </Row>
-            <Row title="Depth" desc="Parts per topic: 1 overview · 2 + history · 3 + known for · 4 + today.">
+            <Row title="Depth" desc={research.style === 'deep'
+              ? 'Parts per topic: 1 → 4 parts · 2 → 7 (adds news and controversies) · 3–4 → 9 (adds competition and legacy).'
+              : 'Parts per topic: 1 overview · 2 + history · 3 + known for · 4 + today.'}>
               <Slider value={research.depth} min={1} max={4} step={1} onChange={(depth) => changeResearch({ depth })} />
             </Row>
             <Row title="Notes per part" desc="How many note chunks Rion reads for each part.">
               <Slider value={research.k} min={1} max={6} step={1} onChange={(k) => changeResearch({ k })} />
             </Row>
-            <Row title="Part length" desc="Max tokens Rion writes per part.">
+            <Row title="Part length" desc={research.style === 'deep' ? 'Max tokens Rion writes per question (deep parts ask 1–3 questions each, up to 200 tokens).' : 'Max tokens Rion writes per part.'}>
               <Slider value={research.section_len} min={48} max={400} step={8} onChange={(section_len) => changeResearch({ section_len })} />
             </Row>
             <Row title="Creativity" desc="Temperature for research writing. Low sticks closest to your notes.">

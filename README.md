@@ -53,6 +53,11 @@ User Question
       turn's retrieved chunks (prevents hallucination loops), logged to an undoable JSONL journal
 ```
 
+**Research tab (deep reports, v0.18):** code plans the page (topics → parts → 1–3 questions each). Rion answers each
+question from the sentences of the topic's Wikipedia article, web results and vault notes that bear on it.
+Only sentences whose numbers and words are in what it read are kept. Quotes, an "At a glance" table, a timeline,
+numbered sources and the raw web findings are added straight from the sources. One topic takes about a minute.
+
 ---
 
 ## Lessons from 100+ Experiment Cycles (`cycles/`)
@@ -76,6 +81,7 @@ src/
   mouth.py              # Intent parser, pronoun resolver, and retrieval gate
   lookup_gate.py        # Vault-or-web decision (does the vault mention what was asked?)
   web_search.py         # SearXNG + Wikipedia search, cross-checking, cache and throttle
+  deep_report.py        # Research tab's long reports: outline, evidence, grounding checks, the page
   self_knowledge.py     # What Rion knows about itself (live version, model, features)
   context_pack.py       # Packs the most relevant sentences into the model's context
   speech.py             # Offline dictation (Moonshine via sherpa-onnx)

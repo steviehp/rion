@@ -359,7 +359,7 @@ export function DocsView({ target, onTargetHandled, onResearch, narrow }: {
                       <div className="mb-4 flex flex-wrap gap-1.5 text-[11.5px]">
                         <span className="rounded-full bg-cyan-400/10 px-2.5 py-1 text-cyan-400">Research report</span>
                         <span className="rounded-full bg-[var(--line)] px-2.5 py-1 text-[var(--muted)]">{doc.meta.sections} parts</span>
-                        <span className="rounded-full bg-[var(--line)] px-2.5 py-1 text-[var(--muted)]">{doc.meta.sources?.length ?? 0} notes</span>
+                        <span className="rounded-full bg-[var(--line)] px-2.5 py-1 text-[var(--muted)]">{doc.meta.sources?.length ?? 0} sources</span>
                         <span className="rounded-full bg-[var(--line)] px-2.5 py-1 text-[var(--muted)]">{doc.meta.secs}s</span>
                       </div>
                     )}

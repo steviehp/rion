@@ -15,6 +15,28 @@ Training and research results still go in [`TRAINING_LOG.md`](TRAINING_LOG.md). 
 
 <!-- entries below; newest first; keep the "## vX.Y.Z (YYYY-MM-DD): title" heading format (the web app parses it) -->
 
+## v0.18.0 (2026-12-10): Deep research: long cited report pages
+- The Research tab writes a long page per topic now, instead of one sentence per part (idea from Odysseus's
+  deep research, AGPL, ideas only). New default style "Deep"; the old one is still there as "Short"
+  (Settings → Research → Report style). A one-topic page runs about 10k characters in 60–85 s; two topics run about 20k in about 140 s.
+- New `src/deep_report.py`. Code does the planning: each topic gets 4/7/9 parts (Depth 1/2/3–4) with 1–3
+  questions each. Companies get Overview, History, Products, People, Business, Recent news,
+  Controversies, Competition and Legacy; other topics get Overview, Origins, How it works, Facts, Uses, Debates, Outlook and Related.
+- Rion answers each question from its own evidence: the matching sentences of the topic's whole Wikipedia
+  article (new `web_search.wikipedia_article`, cached a week), web results for news, controversies and competitors,
+  and the vault for the Overview.
+- What Rion writes is kept only if it's grounded. Every number must be in what it read, and most of its words too.
+  Founding years that contradict the article are dropped. So are near-repeats anywhere on the page, refusals,
+  copied search snippets, lists (it drifts there), thin fragments and pronoun openers. At most 3 sentences per answer.
+  Short list answers ("pacemakers, RFIDs, wearables") are put into a sentence.
+- The page also has parts taken straight from the sources, never generated: an "At a glance" table
+  (first sentence, founded, founder, headquarters), "From the sources" quotes per part (each quoted once per page),
+  a timeline (one dated sentence per year), numbered sources (notes and web links), and "Collected findings"
+  (the raw web results, Odysseus-style).
+- Settings: new "Report style" (Deep/Short) and "Use the web" toggle. The research view shows web sources as link
+  cards and keeps "Collected findings" on the page. Report chips count sources, not notes.
+- Tests: `tests/test_deep_report.py` (9).
+
 ## v0.17.0 (2026-12-10): Phone pings for healing through ntfy (gem #28)
 - Phone pings through ntfy (gem #28): `scripts/heal_notify.sh`, running as the user unit `rion-heal-notify`.
   It pings when healing finishes, stops, stalls 25 min or goes NaN, every 25k steps (with val loss), when a

@@ -85,6 +85,38 @@ def wikipedia(q: str, n: int = 4, timeout: float = TIMEOUT) -> list[dict]:
     return out
 
 
+ARTICLE_MAX = 60_000                          # chars of one article kept for a research report
+
+
+def wikipedia_article(topic: str, timeout: float = TIMEOUT) -> dict | None:
+    """The whole plain-text Wikipedia article for a topic (research reports): {"title", "url", "text"},
+    with "== Heading ==" lines between sections. Cached on disk for a week. None when nothing matches."""
+    key = "article:" + " ".join(topic.lower().split())
+    hit = _cache_get(key, CACHE_TTL_S)
+    if hit is not None:
+        return hit[0] if hit else None
+    top = wikipedia(topic, n=1, timeout=timeout)
+    if not top:
+        return None
+    title = top[0]["title"].removesuffix(" - Wikipedia")
+    url = WIKI_API + "?" + urllib.parse.urlencode({
+        "action": "query", "prop": "extracts", "explaintext": 1, "titles": title, "redirects": 1,
+        "format": "json", "utf8": 1})
+    try:
+        pages = (_get_json(url, timeout, WIKI_AGENT).get("query") or {}).get("pages") or {}
+    except (OSError, ValueError, AttributeError):
+        return None
+    page = next(iter(pages.values()), {}) if pages else {}
+    text = (page.get("extract") or "").strip()
+    if not text:
+        return None
+    name = page.get("title", title)
+    art = {"title": name, "text": text[:ARTICLE_MAX],
+           "url": "https://en.wikipedia.org/wiki/" + urllib.parse.quote(name.replace(" ", "_"))}
+    _cache_put(key, [art])
+    return art
+
+
 def _ttl(q: str) -> float:
     from src import lookup_gate                    # local import: lookup_gate must not depend on this module
     return CACHE_TTL_NEWS_S if lookup_gate.is_time_sensitive(q) else CACHE_TTL_S
