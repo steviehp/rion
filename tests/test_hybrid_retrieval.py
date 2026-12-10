@@ -42,6 +42,19 @@ class Hybrid(unittest.TestCase):
         self.assertEqual([x[1] for x in r.search("hello there", k=3)],
                          ["notes/Gardening.md", "notes/Cooking.md", "notes/Zorbalite.md"])
 
+    def test_a_question_that_names_a_note_finds_it_even_at_zero_cosine(self):
+        r = _retriever()
+        r.metadata.append({"file": "notes/Decision-003-Tiny-Data.md", "text": "We picked a small dataset."})
+        r.embeddings = torch.cat([r.embeddings, torch.tensor([[0.0, 1.0]])])   # cosine 0 with every query
+        r.enable_bm25(0.3, title_w=1.0)
+        res = r.search("what was decision 003 about?", k=3)
+        hit = [x for x in res if x[1] == "notes/Decision-003-Tiny-Data.md"]
+        self.assertEqual(len(hit), 1)                                          # ranked into the top 3
+        self.assertAlmostEqual(hit[0][2], 0.0, places=5)                       # still reports raw cosine
+        kept = r.keep(res, "what was decision 003 about?", 0.30)
+        self.assertEqual([x[1] for x in kept if x[2] < 0.30], ["notes/Decision-003-Tiny-Data.md"])
+        self.assertEqual(r.keep(res, "what is gardening about 003?", 0.30), [x for x in res if x[2] >= 0.30])
+
     def test_weight_zero_is_off(self):
         r = _retriever().enable_bm25(0)
         self.assertEqual(r.search("what is zorbalite?", k=1)[0][1], "notes/Gardening.md")

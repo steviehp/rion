@@ -4,6 +4,8 @@ Can a small **476M-parameter** language model built from scratch run fast *and* 
 
 Commercial LLMs need tens of billions of parameters largely because they memorize world facts inside their weights. **Rion** tests a simpler split: keep the neural network small so it runs in milliseconds, push **facts** out to local search over a markdown vault, and push **math/system queries** out to Python tools — spending the model's weights on reasoning, formatting, and routing instead of memorization.
 
+**Current version:** see [`VERSION`](VERSION) and the [build log](docs/logs/BUILD_LOG.md) (also under Settings → About in the web app). Experiments are in the [training log](docs/logs/TRAINING_LOG.md).
+
 ---
 
 ## Key Results
@@ -15,6 +17,8 @@ Commercial LLMs need tens of billions of parameters largely because they memoriz
 | **SFT Throughput** | **~21,000 tok/s** on a single 16 GB consumer GPU |
 | **Function-Preserving Growth (`rion-4b`)** | Stretched trained `476M → 3.46B` (`66L × 2048D × 32H`, `4096` context) with **`max \|Δlogit\| = 6.0e-4`** and **100% argmax agreement** |
 | **Single-GPU `3.46B` Training** | Fits inside **12–13 GiB VRAM** on a single 16 GB GPU using block-coordinate BAdam / rank-1 APOLLO, chunked cross-entropy, and gradient checkpointing |
+| **Look-it-up routing** | **100%** right vault-or-web decisions on the 48-case scorecard (`scripts/scorecard.py`), up from 47.5% |
+| **Hybrid vault retrieval** | Right note in the top 3: **72.8% → 99.1%** when asked by name; company answers 98.9% → 99.4% (Cycle 103) |
 | **kNN-LM Domain Split** | Drops in-domain vault perplexity **`13.1 → 3.9`** (no gain on out-of-domain general text) |
 
 ---
@@ -28,22 +32,30 @@ User Question
 1. Intent & Retrieval Gate (src/mouth.py, src/route_dispatch.py)
    ├─ Math expression?       ──► AST-safe Python calculator (skips LLM guesswork)
    ├─ Smalltalk / comparison? ──► Skip search (avoids retrieval distraction)
+   ├─ About Rion itself?     ──► Live "About Rion" facts: version, model size (src/self_knowledge.py)
    └─ Factual / follow-up?    ──► Resolve pronouns ("when was IT founded?" -> active topic)
-                                  and pull top-k chunks from the markdown vault
+                                  and pull top-k chunks from the markdown vault: meaning + keywords +
+                                  note names (hybrid retrieval, Cycle 103)
      │
      ▼
-2. Rion Transformer + Task LoRA (src/rion_transformer.py, src/lora.py)
+2. Vault first, then the web (src/lookup_gate.py, src/web_search.py)
+   └─ Notes don't mention what was asked, or it's about today/latest? ──► search the web
+      (own SearXNG in Docker, Wikipedia API as fallback, cached and throttled), keep only what
+      several sites agree on; if they don't agree, say "I don't know" instead of guessing
+     │
+     ▼
+3. Rion Transformer + Task LoRA (src/rion_transformer.py, src/lora.py)
    └─ KV-cached streaming decode over retrieved context + Hot/Warm conversation memory
      │
      ▼
-3. Grounded Vault Edits (src/mesh_ops.py)
+4. Grounded Vault Edits (src/mesh_ops.py)
    └─ Any proposed knowledge-graph link is rejected unless both notes appeared in that
       turn's retrieved chunks (prevents hallucination loops), logged to an undoable JSONL journal
 ```
 
 ---
 
-## Lessons from 89 Experiment Cycles (`cycles/`)
+## Lessons from 100+ Experiment Cycles (`cycles/`)
 
 Every major design choice was benchmarked before shipping — and ideas that lost were cut:
 
@@ -62,6 +74,13 @@ src/
   rion_transformer.py   # Custom PyTorch Transformer (125M / 350M / 500M / 1B / 4B presets)
   lora.py               # Per-role LoRA adapters
   mouth.py              # Intent parser, pronoun resolver, and retrieval gate
+  lookup_gate.py        # Vault-or-web decision (does the vault mention what was asked?)
+  web_search.py         # SearXNG + Wikipedia search, cross-checking, cache and throttle
+  self_knowledge.py     # What Rion knows about itself (live version, model, features)
+  context_pack.py       # Packs the most relevant sentences into the model's context
+  speech.py             # Offline dictation (Moonshine via sherpa-onnx)
+  pdf_import.py         # PDF -> Markdown note import
+  webui/                # The web app's front end (React + TypeScript)
   memory.py             # Hot / Warm / Cold conversation memory (compress-not-clear)
   mesh_ops.py           # Retrieval-grounded markdown knowledge-graph edits + undo journal
   tool_dispatch.py      # AST-safe calculator + runtime result override
@@ -71,7 +90,10 @@ cycles/                 # 80+ standalone ablation scripts, trace generators, and
 rion_memory/            # Local markdown knowledge vault (~220 linked notes)
 docs/                   # Architecture specs, vault audits, and full training/ablation log
 run_vault_indexer.py    # Embeds rion_memory/ into data/vault_index.pt
-run_rag.py              # Interactive multi-turn RAG chat CLI
+run_rag.py              # Interactive multi-turn RAG chat CLI (also the web app's engine)
+rion_web.py             # The Rion web app (chat, docs, research, dictation), port 8770
+scripts/                # scorecard.py (automated tests), bump_version.py, git hooks
+tests/                  # Unit tests + scorecard cases (run on every commit)
 run_serving.py          # Local HTTP serving endpoint
 ```
 
@@ -109,7 +131,21 @@ Checkpoints (`*.pt`) and tokenized binary shards (`*.bin`) are gitignored due to
 
 ```bash
 python run_vault_indexer.py --vault rion_memory --output data/vault_index.pt
-python run_rag.py
+python run_rag.py            # chat in the terminal
+python rion_web.py           # or the web app: http://127.0.0.1:8770
+```
+
+Web lookups use a local SearXNG container (optional; without it Rion falls back to Wikipedia's API):
+
+```bash
+docker run -d --name rion-searxng --restart unless-stopped -p 127.0.0.1:8892:8080 \
+  -v ~/.config/rion/searxng/settings.yml:/etc/searxng/settings.yml searxng/searxng
+```
+
+Check everything (unit tests, UI type check, routing; add `--live` to ask the running app):
+
+```bash
+python scripts/scorecard.py
 ```
 
 ### 4. Resume `rion-4b` (`3.46B`) Healing Pretrain on Linux / CachyOS (16 GB eGPU)

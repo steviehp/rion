@@ -47,6 +47,7 @@ def main():
     ap.add_argument("--companies", default="rion_memory/03-Knowledge/companies")
     ap.add_argument("--tokenizer", default="data/tokenizer_v2/tokenizer.model")
     ap.add_argument("--weights", default="0,0.05,0.1,0.2,0.3,0.5")
+    ap.add_argument("--title-w", type=float, default=0.0, help="103b: weight of the note-name match in keyword strength")
     ap.add_argument("--min-score", type=float, default=0.30)
     ap.add_argument("--json", default=None)
     ap.add_argument("--show", type=int, default=0, help="print N note-bank questions hybrid fixes/breaks")
@@ -69,6 +70,12 @@ def main():
     notes = note_bank(r, args.companies)
     cases = [json.loads(l) for l in (ROOT / "tests/cases/scorecard.jsonl").read_text().splitlines() if l.strip()]
     gate = [c for c in cases if c["kind"] in ("vault", "lookup", "unknowable")]
+    numbered = []
+    for f in sorted({m["file"] for m in r.metadata}):
+        mm = re.search(r"/((?:Decision|Lesson)-\d{3})-[^/]*\.md$", f)
+        if mm:
+            numbered.append({"q": f"What was {mm.group(1).replace('-', ' ')} about?", "file": f})
+    print(f"D: {len(numbered)} 'What was Decision/Lesson 00N about?' questions")
     print(f"A: {len(bank)} company questions · B: {len(notes)} note questions · C: {len(gate)} gate questions\n")
 
     def retrieve(q, k=3):
@@ -80,13 +87,18 @@ def main():
                                                 k_cap=max(k, 2 * len(ents)), types=inc, exclude_types=exc)
                    if x[2] >= args.min_score]
         if not res:
-            res = [x for x in r.search(q, k=k, types=inc, exclude_types=exc) if x[2] >= args.min_score]
+            res = r.keep(r.search(q, k=k, types=inc, exclude_types=exc), q, args.min_score)
         return res, [fs.display.get(e) or e for e in ents]
 
+    FL = [args.min_score]
+
     out, per_w = {}, {}
-    print(f"{'w':>5} | {'A gold@top3':>11} {'A gold@ctx316':>13} | {'B note@1':>8} {'B note@3':>8} | {'C gate':>7}")
-    for w in [float(x) for x in args.weights.split(",")]:
-        r.enable_bm25(w)
+    print(f"{'w':>5} {'floor':>5} | {'A gold@top3':>11} {'A gold@ctx316':>13} | {'B note@1':>8} {'B note@3':>8} | "
+          f"{'C gate':>7} | {'D @3':>6}")
+    runs = [(float(x), args.min_score) for x in args.weights.split(",") if x]
+    for w, fl in runs:
+        FL[0] = fl
+        r.enable_bm25(w, title_w=args.title_w)
         a_top = a_ctx = 0
         for it in bank:
             res, ents = retrieve(it["q"])
@@ -97,24 +109,26 @@ def main():
         b1 = b3 = 0
         hits = []
         for it in notes:
-            files = [f for _t, f, _s in r.search(it["q"], k=3)]
+            files = [f for _t, f, _s in r.keep(r.search(it["q"], k=3), it["q"], args.min_score)]
             b1 += bool(files) and files[0] == it["file"]
             b3 += it["file"] in files
             hits.append(it["file"] in files)
         c_ok = 0
         for c in gate:
-            res = [x for x in r.search(c["q"], k=3) if x[2] >= args.min_score]
+            res = r.keep(r.search(c["q"], k=3), c["q"], args.min_score)
             where = lookup_gate.decide(c["q"], [t + " " + f for t, f, _s in res])[0]
             c_ok += (where == "vault") == (c["kind"] == "vault")
-        row = {"a_top3": a_top / len(bank), "a_ctx316": a_ctx / len(bank), "b_at1": b1 / len(notes),
+        d3 = sum(it["file"] in [f for _t, f, _s in r.keep(r.search(it["q"], k=3), it["q"], args.min_score)]
+                 for it in numbered)
+        row = {"floor": fl, "d_at3": d3 / max(len(numbered), 1), "a_top3": a_top / len(bank), "a_ctx316": a_ctx / len(bank), "b_at1": b1 / len(notes),
                "b_at3": b3 / len(notes), "c_gate": c_ok / len(gate)}
-        out[str(w)], per_w[w] = row, hits
-        print(f"{w:>5} | {100 * row['a_top3']:>10.1f}% {100 * row['a_ctx316']:>12.1f}% | "
-              f"{100 * row['b_at1']:>7.1f}% {100 * row['b_at3']:>7.1f}% | {c_ok:>3}/{len(gate)}")
+        out[f"{w}@{fl}"], per_w[(w, fl)] = row, hits
+        print(f"{w:>5} {fl:>5} | {100 * row['a_top3']:>10.1f}% {100 * row['a_ctx316']:>12.1f}% | "
+              f"{100 * row['b_at1']:>7.1f}% {100 * row['b_at3']:>7.1f}% | {c_ok:>3}/{len(gate)} | {d3:>2}/{len(numbered)}")
 
     if args.show:
-        ws = sorted(per_w)
-        base, best = per_w[ws[0]], per_w[max(ws, key=lambda w: out[str(w)]["b_at3"])]
+        ws = list(per_w)                                  # first run vs last run
+        base, best = per_w[ws[0]], per_w[ws[-1]]
         fixed = [n["q"] for n, a, b in zip(notes, base, best) if b and not a]
         broke = [n["q"] for n, a, b in zip(notes, base, best) if a and not b]
         print(f"\nfixed ({len(fixed)}): {fixed[:args.show]}\nbroke ({len(broke)}): {broke[:args.show]}")

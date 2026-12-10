@@ -2871,3 +2871,26 @@ Rank = cosine + w · BM25/max(BM25), BM25 over chunk text + note name; the repor
 - Gap: the 0.30 cosine cutoff still drops keyword hits with low cosine ("What was Decision 003 about?": the right
   note ranks third at cosine 0.27). Next: let a strong keyword hit (≥0.8 of max) pass a slightly lower cutoff,
   measured the same way.
+
+### Cycle 103b: questions that name a note (2026-12-10, CPU)
+The 0.30 cosine cutoff dropped keyword hits ("What was Decision 003 about?" → 05-Decisions index only, wrong answer).
+New bank D: "What was Decision/Lesson 00N about?" for the 10 numbered notes. B and C now apply the cutoff as served.
+
+| setup (w = 0.3) | A gold top-3 | B note@1 | B note@3 | C gate | D @3 |
+|---|---|---|---|---|---|
+| embeddings only (w = 0) | 98.9% | 52.6% | 72.8% | 32/32 | 0/10 |
+| hybrid (v0.16.1) | 99.4% | 71.1% | 90.4% | 32/32 | 0/10 |
+| + cosine floor 0.20 for strong keyword hits | 99.7% | 71.1% | 90.4% | 32/32 | 1/10 |
+| + note name in the keyword score (title_w 0.5) | 99.4–99.7% | 80.7% | 94.7% | 32/32 | 0–2/10 |
+| + title_w 1.0 | 99.4% | 89.5% | 96.5% | 32/32 | 0–3/10 |
+| **+ whole-name match ranked in and kept (adopted)** | **99.4%** | **98.2%** | **99.1%** | **32/32** | **10/10** |
+
+- Why the floor couldn't work: the Decision-003 note's cosine for that question is ~0.0. MiniLM sees no link between
+  "Decision 003" and a note about TinyStories; only the name connects them. So the fix is a name rule, not a threshold:
+  if the note name holds every keyword of the question, rank it in (+0.5) and keep it whatever its cosine.
+- With the name rule in, the floor changed nothing, so it was dropped.
+- B is built from note names, so it flatters this change. A (gold answers) and C (gate) are the unbiased checks:
+  both unchanged.
+- Live: Decision 003 → "TinyStories Dataset…", Lesson 001 → its FP8 lesson; Ford/Nvidia/self answers unchanged.
+  Regression: "What is the C-Suite architecture?" now returns just the title (the named note's first chunk is mostly
+  heading). Possible next step: when a named note wins, pack its body sentences rather than the heading chunk.

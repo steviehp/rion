@@ -15,6 +15,12 @@ Training and research results still go in [`TRAINING_LOG.md`](TRAINING_LOG.md). 
 
 <!-- entries below; newest first; keep the "## vX.Y.Z (YYYY-MM-DD): title" heading format (the web app parses it) -->
 
+## v0.16.2 (2026-12-10): Questions that name a note find it
+- Retrieval: a note's name counts as much as its body in the keyword score (`--title-weight`, default 1.0), and when a note's name contains every keyword of the question ("What was Decision 003 about?" → `Decision-003-TinyStories-Dataset`), its chunks are ranked in and pass the 0.30 cutoff even though their embedding score is ~0.0. `VaultRetriever.keep()` is the cutoff now (app and scorecard). The reported score is still raw cosine.
+- Cycle 103b: right note first 71.1% → 98.2%, in the top 3 90.4% → 99.1%; "What was Decision/Lesson 00N about?" 0/10 → 10/10; company answers 99.4% and vault-or-web decisions 32/32 unchanged. A cosine floor for strong keyword hits was tried and added nothing on top, so it's not in.
+- Known gap: "What is the C-Suite architecture?" now answers with the note's title instead of a description (the named note's first chunk is mostly heading).
+- README brought up to date: web app, vault-then-web lookup, hybrid retrieval, self-knowledge, dictation, PDF import, scorecard, SearXNG setup.
+
 ## v0.16.1 (2026-12-10): Hybrid keyword + vector retrieval
 - Versioning: every change is now a patch (0.16.x); `bump_version.py` refuses minor/major without `--new-generation`, which is for when Steve starts a new model generation.
 - Vault retrieval is hybrid (futureplans gem #25, idea from txtai): chunks are ranked by cosine + 0.3 × a keyword (BM25) score over the chunk text and its note's name. Only the ranking changes; the reported score is still raw cosine, so the 0.30 cutoff and the vault-then-web gate behave as before. `--bm25-weight` (0 = embeddings only); the scorecard ranks the same way.
