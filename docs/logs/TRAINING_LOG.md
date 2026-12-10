@@ -2827,3 +2827,25 @@ queries a local SearXNG.
 - The scorecard is lenient on lookup/live: "looked it up" passes even when the answer is wrong. Seen this run:
   "population of Japan is 3.10 million", "NVDA $35 per share", "most recent Super Bowl → Patriots". Next scorecard
   change: check expected answers for the live cases too (fetch the truth at run time, or date-stamp the expectation).
+
+## Cycle 102c: stricter scorecard, and the search engines block us (2026-12-10)
+With the scorecard checking answers (not just "it searched"), v0.14.2 drops from 95.3% to **58.1%**. Most of that
+drop was search, not the model: after ~400 test searches in an hour, DuckDuckGo CAPTCHAs, Google/Brave rate-limit and
+Mojeek denies access; SearXNG then suspends them (CAPTCHA = 1 h). SearXNG's Bing returned one barbershop site for
+every query, so the model "answered" from that ("Huawei was founded by Wang Chuanfu").
+
+| run | pass | right where checkable | wrong | invented | search down |
+|---|---|---|---|---|---|
+| v0.14.2, lenient grading | 95.3% | – | – | 2 | – |
+| v0.14.2, strict, engines blocked + Bing junk | 58.1% | 23/36 | 7 | 5 | – |
+| + throttle/cache, Bing off | 81.4% | 32/39 | 2 | 1 | – |
+| + Wikipedia fallback, all SearXNG engines suspended | 74.4% | 29/37 | 2 | 1 | 2 |
+
+- Vault, smalltalk and calc: always 100%. Losses are lookup/live cases with no working search engine.
+- What Odysseus does (ideas only, AGPL): pins the engines that answer, falls back through keyed APIs
+  (Brave/Tavily/Serper), caches on disk (30 min news / 24 h otherwise). Its own code notes that the default
+  SearXNG engines are "routinely rate-limited". It doesn't escape blocks either; it uses API keys and searches less.
+- Rerun the strict scorecard once the blocks lift (a few hours) for a fair number. The current fallback can't
+  answer news ("latest Super Bowl", "NVDA today") from Wikipedia.
+- Option if this keeps happening: a free-tier keyed API (Brave Search API) as a second provider. Needs the
+  user's OK and an account.

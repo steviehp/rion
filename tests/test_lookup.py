@@ -2,6 +2,7 @@
 No network: the client test fakes SearXNG's JSON."""
 import io
 import json
+import tempfile
 import unittest
 from unittest import mock
 
@@ -44,6 +45,41 @@ class Gate(unittest.TestCase):
 
 
 class Client(unittest.TestCase):
+    def setUp(self):
+        self._dir = tempfile.TemporaryDirectory()
+        self._patches = [mock.patch.object(ws, "CACHE_DIR", self._dir.name), mock.patch.object(ws, "_cool_until", 0.0),
+                         mock.patch.object(ws, "MIN_GAP_S", 0.0), mock.patch.dict(ws._cache, clear=True)]
+        for p in self._patches:
+            p.start()
+
+    def tearDown(self):
+        for p in self._patches:
+            p.stop()
+        self._dir.cleanup()
+
+    def _fake(self, body):
+        fake = mock.MagicMock()
+        fake.__enter__.return_value = io.BytesIO(json.dumps(body).encode())
+        return fake
+
+    def test_wikipedia_fallback_when_searxng_is_blocked(self):
+        blocked = {"results": [], "unresponsive_engines": [["brave", "Suspended: too many requests"]]}
+        wiki = {"query": {"pages": {"1": {"index": 1, "title": "Huawei", "extract": "Huawei was founded in 1987 by Ren Zhengfei."},
+                                    "2": {"index": 2, "title": "Ren Zhengfei", "extract": "Ren Zhengfei founded Huawei in 1987."}}}}
+        with mock.patch("urllib.request.urlopen", side_effect=[self._fake(blocked), self._fake(wiki)]):
+            res = ws.search("who founded huawei", n=3)
+        self.assertEqual(res[0]["url"], "https://en.wikipedia.org/wiki/Huawei")
+        self.assertGreater(ws._cool_until, 0)          # SearXNG is left alone for a while
+        # second time: from the disk cache, no network at all
+        ws._cache.clear()
+        with mock.patch("urllib.request.urlopen", side_effect=AssertionError("network used")):
+            self.assertEqual(ws.search("Who founded  Huawei", n=3)[0]["title"], "Huawei - Wikipedia")
+
+    def test_unreachable_everywhere_raises(self):
+        with mock.patch("urllib.request.urlopen", side_effect=OSError("refused")):
+            with self.assertRaises(RuntimeError):
+                ws.search("who founded nobody corp")
+
     def test_search_parses_and_dedupes(self):
         body = {"results": [
             {"title": "LEGO history", "url": "https://www.lego.com/history", "content": "Jan 25, 2018 ... Founded in 1932 by Ole Kirk Christiansen.", "engines": ["duckduckgo"]},

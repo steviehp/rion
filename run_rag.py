@@ -822,6 +822,14 @@ def main():
                 _where, _why = lookup_gate.decide(question, [t + " " + f for t, f, _s in results])
                 if _where == "web":
                     web_ctx = web_lookup(search_query, _why, quiet_fail=True)
+                    if web_ctx is None:
+                        # the vault doesn't cover it AND search failed: the notes on hand are about something
+                        # else ("Who founded Rolex?" -> SpaceX), so answering from them would be a guess
+                        msg = ("My notes don't cover that, and web search isn't responding right now, "
+                               "so I don't know. Try again in a minute.")
+                        print(msg)
+                        mem.add_turn(question, msg, route=route)
+                        return
                     if web_ctx in (NO_CONSENSUS, NOT_FOUND):
                         msg = NO_CONSENSUS_MSG if web_ctx == NO_CONSENSUS else not_found_msg(question)
                         print(msg)
