@@ -6,14 +6,31 @@ Set RION_SEARX_URL to use another instance.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
+import threading
+import time
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
 SEARX_URL = os.environ.get("RION_SEARX_URL", "http://127.0.0.1:8892")
 TIMEOUT = 8.0
+MIN_GAP_S = float(os.environ.get("RION_SEARCH_GAP_S", "1.0"))   # at least this long between searches
+CACHE_TTL_S = 7 * 86400                     # a reference answer ("who founded IKEA") is good for a week
+CACHE_TTL_NEWS_S = 1800                     # "latest / today / price" questions: half an hour
+CACHE_DIR = os.environ.get("RION_WEB_CACHE", str(Path(__file__).resolve().parent.parent / "data" / "cache" / "web"))
+COOLDOWN_S = 300                            # leave SearXNG alone this long after its engines block us
+WIKI_API = "https://en.wikipedia.org/w/api.php"
+WIKI_AGENT = "rion/0.14 (local personal assistant; low volume)"   # Wikipedia asks for a descriptive agent
+# Why: search engines rate-limit one IP that searches fast (2026-12-10: DuckDuckGo CAPTCHAs and Google
+# "too many requests" after a few hundred test searches). Rion never tries to get around a block; it slows down.
+_lock = threading.Lock()
+_last = 0.0
+_cache: dict[str, tuple[float, list[dict]]] = {}
+_cool_until = 0.0
 # Sites whose search snippets are rarely text worth reading (video, pins, photos). Forums such as Reddit
 # are NOT skipped: they're often right, so they go through the same cross-check as everyone else.
 SKIP_DOMAINS = ("pinterest.com", "tiktok.com", "instagram.com", "youtube.com", "facebook.com")
@@ -28,21 +45,115 @@ def _on(url_or_host: str, domains) -> bool:
     return any(host == d or host.endswith("." + d) for d in domains)
 
 
+def _get_json(url: str, timeout: float, agent: str = "rion") -> dict:
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": agent}), timeout=timeout) as r:
+        return json.load(r)
+
+
+def _searxng(q: str, timeout: float) -> tuple[list[dict], list[str]]:
+    """Raw SearXNG results and the engines it says are down. Raises OSError/ValueError on failure."""
+    url = f"{SEARX_URL}/search?" + urllib.parse.urlencode({"q": q, "format": "json", "language": "en"})
+    data = _get_json(url, timeout)
+    return data.get("results", []), [u[0] for u in data.get("unresponsive_engines", [])]
+
+
+_WIKI_FILLER = set("""hey hi hello yo ok okay so please pls tell me about explain describe give show teach what whats
+what's who whos who's when where which why how is was are were did does do the a an can could would you your i
+my know want need like to of me us info information on in""".split())
+
+
+def wikipedia(q: str, n: int = 4, timeout: float = TIMEOUT) -> list[dict]:
+    """Wikipedia's own search API: no key, and it doesn't CAPTCHA a low-volume client. The fallback when
+    SearXNG's scraped engines are blocked. Returns the opening sentences of the top articles."""
+    # Wikipedia's search wants every word to match: "tell me about Bugatti" finds nothing, "Bugatti" does
+    words = [w for w in re.findall(r"[\w'\-]+", q) if w.lower() not in _WIKI_FILLER]
+    q = " ".join(words) or q
+    url = WIKI_API + "?" + urllib.parse.urlencode({
+        "action": "query", "generator": "search", "gsrsearch": q, "gsrlimit": n, "prop": "extracts",
+        "exintro": 1, "explaintext": 1, "exsentences": 4, "format": "json", "utf8": 1})
+    try:
+        pages = (_get_json(url, timeout, WIKI_AGENT).get("query") or {}).get("pages") or {}
+    except (OSError, ValueError, AttributeError):
+        return []
+    out = []
+    for pg in sorted(pages.values(), key=lambda p: p.get("index", 99)):
+        text = " ".join((pg.get("extract") or "").split())
+        if text:
+            title = pg.get("title", "")
+            out.append({"title": f"{title} - Wikipedia", "content": text[:600], "engines": ["wikipedia-api"],
+                        "url": "https://en.wikipedia.org/wiki/" + urllib.parse.quote(title.replace(" ", "_"))})
+    return out
+
+
+def _ttl(q: str) -> float:
+    from src import lookup_gate                    # local import: lookup_gate must not depend on this module
+    return CACHE_TTL_NEWS_S if lookup_gate.is_time_sensitive(q) else CACHE_TTL_S
+
+
+def _cache_file(key: str) -> Path | None:
+    return Path(CACHE_DIR) / (hashlib.sha1(key.encode()).hexdigest()[:20] + ".json") if CACHE_DIR else None
+
+
+def _cache_get(key: str, ttl: float) -> list[dict] | None:
+    hit = _cache.get(key)
+    if hit and time.time() - hit[0] < ttl:
+        return [dict(r) for r in hit[1]]
+    f = _cache_file(key)
+    try:
+        d = json.loads(f.read_text()) if f and f.exists() else None
+    except (OSError, ValueError):
+        d = None
+    if d and time.time() - d["t"] < ttl:
+        _cache[key] = (d["t"], d["results"])
+        return [dict(r) for r in d["results"]]
+    return None
+
+
+def _cache_put(key: str, results: list[dict]) -> None:
+    now = time.time()
+    _cache[key] = (now, [dict(r) for r in results])
+    if len(_cache) > 500:
+        _cache.pop(next(iter(_cache)))
+    f = _cache_file(key)
+    if f:
+        try:
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(json.dumps({"t": now, "q": key, "results": results}))
+        except OSError:
+            pass                                      # no disk cache is fine; the memory one still works
+
+
 def search(query: str, n: int = 5, timeout: float = TIMEOUT, pool: int = 12) -> list[dict]:
-    """-> [{"title", "url", "content", "engines", "support"}], best first, cross-checked (see
-    `cross_check`). Raises RuntimeError when SearXNG can't be reached (so the caller can say so
-    instead of silently answering from nothing)."""
+    """-> [{"title", "url", "content", "engines", "support"}], best first, cross-checked (see `cross_check`).
+
+    Order: cache (30 min for news-type questions, 7 days otherwise; survives restarts) -> SearXNG -> Wikipedia's
+    API when SearXNG gives fewer than 3 results. After SearXNG comes back nearly empty with engines blocked, it's
+    left alone for COOLDOWN_S (asking a blocked engine again only extends the block). Raises RuntimeError
+    when nothing can be reached, so the caller can say so instead of answering from nothing."""
+    global _last, _cool_until
     q = " ".join(query.split())[:300]
     if not q:
         return []
-    url = f"{SEARX_URL}/search?" + urllib.parse.urlencode({"q": q, "format": "json", "language": "en"})
-    try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "rion"}), timeout=timeout) as r:
-            data = json.load(r)
-    except (OSError, ValueError) as e:
-        raise RuntimeError(f"web search is unavailable ({e})") from None
+    key = q.lower()
+    hit = _cache_get(key, _ttl(q))
+    if hit is not None:
+        return hit[:n]
+    raw, failed = [], None
+    with _lock:                                   # one search at a time, MIN_GAP_S apart
+        if time.time() >= _cool_until:
+            wait = _last + MIN_GAP_S - time.time()
+            if wait > 0:
+                time.sleep(wait)
+            try:
+                raw, down = _searxng(q, timeout)
+                if len(raw) < 3 and down:
+                    _cool_until = time.time() + COOLDOWN_S
+            except (OSError, ValueError) as e:
+                failed = e
+            finally:
+                _last = time.time()
     out, seen = [], set()
-    for res in data.get("results", []):
+    for res in raw:
         content = _clean(res.get("content") or "")
         link = res.get("url") or ""
         if not content or link in seen or _on(link, SKIP_DOMAINS):
@@ -52,7 +163,26 @@ def search(query: str, n: int = 5, timeout: float = TIMEOUT, pool: int = 12) -> 
                     "engines": res.get("engines", [])})
         if len(out) >= pool:
             break
-    return cross_check(out, q)[:n]
+    if len(out) < 3:
+        out += [r for r in wikipedia(q, timeout=timeout) if r["url"] not in seen]
+    if not out and failed is not None:
+        raise RuntimeError(f"web search is unavailable ({failed})")
+    ranked = cross_check(out, q)
+    if ranked and agreement(ranked) >= MIN_AGREEMENT:      # never cache junk (a broken engine's results)
+        _cache_put(key, ranked)
+    return ranked[:n]
+
+
+def health(timeout: float = 15.0) -> dict:
+    """{"ok", "results", "down": [engine, ...]} from one test search (bypasses the cache)."""
+    url = f"{SEARX_URL}/search?" + urllib.parse.urlencode({"q": "wikipedia", "format": "json"})
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "rion"}), timeout=timeout) as r:
+            d = json.load(r)
+    except (OSError, ValueError) as e:
+        return {"ok": False, "results": 0, "down": [], "error": str(e)}
+    down = [u[0] for u in d.get("unresponsive_engines", [])]
+    return {"ok": len(d.get("results", [])) >= 5, "results": len(d.get("results", [])), "down": down}
 
 
 # Capitalised words that are not claims ("The", "In", month names, ...).
@@ -80,7 +210,9 @@ def cross_check(results: list[dict], query: str) -> list[dict]:
     nothing confirmed are dropped. Reference sites (Wikipedia, Britannica, .gov ...) win ties."""
     if not results:
         return []
-    doms = [domain(r["url"]) for r in results]
+    # who "said" it: the website, except that separate Wikipedia articles are written separately and count apart
+    # (when SearXNG is blocked, Wikipedia's API is the only source and could never confirm anything otherwise)
+    doms = [r["url"].split("#")[0] if _on(r["url"], ("wikipedia.org",)) else domain(r["url"]) for r in results]
     texts = [(r["title"] + " " + r["content"]).lower() for r in results]
     for i, r in enumerate(results):
         cs = claims(r["title"] + " " + r["content"], query)

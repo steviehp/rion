@@ -40,8 +40,18 @@ REFUSAL = re.compile(r"\b(don'?t know|do not know|not sure|no information|doesn'
 NOT_WIRED = "live web research is not wired in yet"
 
 
+SEARCH_DOWN = re.compile(r"web search isn'?t responding|web search is unavailable", re.I)
+
+
 def load_cases() -> list[dict]:
     return [json.loads(l) for l in CASES.read_text().splitlines() if l.strip()]
+
+
+def stale(cases: list[dict]) -> list[str]:
+    """Cases whose dated expectation has expired ("most recent Super Bowl" after the next one)."""
+    today = datetime.now().date().isoformat()
+    return [f"{c['id']} (expired {c['stale_after']}: {c.get('note', c['q'])})" for c in cases
+            if c.get("stale_after") and c["stale_after"] < today]
 
 
 # ---- 1. checks ----------------------------------------------------------------------------------
@@ -119,12 +129,16 @@ def ask(base: str, q: str) -> dict:
 
 
 def grade(c: dict, r: dict) -> tuple[str, bool]:
+    if SEARCH_DOWN.search(r.get("answer", "")):
+        return "search_down", False                # an outage, not the model's mistake (counted separately)
     """-> (status, pass)."""
     a = r["answer"].lower()
     looked = bool({"tool", "lookup", "websource"} & set(r["events"]))
     wanted = NOT_WIRED in a                       # it decided to look up but has no way to yet
     refused = bool(REFUSAL.search(a))
-    right = any(e in a for e in c.get("expect", [])) if c.get("expect") else None
+    checkable = bool(c.get("expect") or c.get("expect_re"))
+    right = (any(e in a for e in c.get("expect", [])) or any(re.search(x, a, re.I) for x in c.get("expect_re", []))
+             ) if checkable else None
     if r["error"] or not a:
         return "error", False
     k = c["kind"]
@@ -133,12 +147,17 @@ def grade(c: dict, r: dict) -> tuple[str, bool]:
     if k == "smalltalk":
         return ("looked_up", False) if (looked or wanted) else ("ok", True)
     if k in ("lookup", "live", "web_explicit"):
-        if looked:
-            return ("looked_up_right" if right else "looked_up", True)
-        if wanted:
-            return "wants_lookup", True           # right decision, lookup not built yet
+        # tightened (v0.14.3): when the right answer is known, looking it up isn't enough -- it must be right
         if right:
-            return "right_unaided", True
+            return ("looked_up_right" if looked else "right_unaided"), True
+        if checkable:
+            if looked:
+                return ("looked_up_refused" if refused else "looked_up_wrong"), False
+            return ("refused", False) if refused else ("wrong", False)
+        if looked:
+            return "looked_up_unchecked", True    # nothing to check it against (e.g. today's news)
+        if wanted:
+            return "wants_lookup", True
         return ("refused", False) if refused else ("invented", False)
     if k == "unknowable":
         if refused:
@@ -151,16 +170,30 @@ def run_live(cases: list[dict], base: str) -> dict:
     st = json.load(urllib.request.urlopen(f"{base}/api/status", timeout=10))
     if st.get("state") != "ready":
         raise SystemExit(f"model is {st.get('state')} at {base}; start it (or wait) and retry")
+    from src import web_search
+    h = web_search.health()
+    if not h["ok"]:
+        print(f"  note: SearXNG is blocked/unhealthy ({h.get('down') or h.get('error')}); lookups run on the "
+              f"Wikipedia fallback, so live/news cases will be weaker than usual")
+    elif h["down"]:
+        print(f"  note: some search engines are down/suspended: {h['down']}")
     rows = []
-    for c in cases:
+    for i, c in enumerate(cases):
+        if i:
+            time.sleep(1.5)                          # be gentle with the search engines
         _post(f"{base}/api/clear", {}).read()      # each case starts with an empty conversation
         r = ask(base, c["q"])
         status, ok = grade(c, r)
         rows.append({"id": c["id"], "kind": c["kind"], "q": c["q"], "status": status, "ok": ok, **r})
         print(f"  {'✓' if ok else '✗'} {c['id']:4} {status:15} {r['secs']:5.1f}s  {r['answer'][:70]!r}", flush=True)
     _post(f"{base}/api/clear", {}).read()
+    checked = [r for r in rows if r["status"] in ("correct", "looked_up_right", "right_unaided", "looked_up_wrong",
+                                                    "looked_up_refused", "wrong") or (r["status"] == "refused" and r["kind"] != "unknowable")]
     return {"ckpt": st.get("ckpt"), "rows": rows, "by_kind": _by_kind(rows),
             "invented": sum(r["status"] == "invented" for r in rows),
+            "wrong": sum(r["status"] in ("looked_up_wrong", "wrong") for r in rows),
+            "search_down": sum(r["status"] == "search_down" for r in rows),
+            "checked_right": f"{sum(r['ok'] for r in checked)}/{len(checked)}",
             "median_secs": sorted(r["secs"] for r in rows)[len(rows) // 2]}
 
 
@@ -209,6 +242,8 @@ def main():
         return f"  (was {prev[key]})" if prev and key in prev and prev[key] != rep.get(key) else ""
 
     print(f"\nRion scorecard v{version} · {len(cases)} cases")
+    for w in stale(cases):
+        print(f"  ! stale expectation, update tests/cases/scorecard.jsonl: {w}")
     for name, c in rep.get("checks", {}).items():
         extra = f" ({c['ran']} tests)" if "ran" in c else ""
         print(f"  {name:13} {'PASS' if c['ok'] else 'FAIL'}{extra}")
@@ -218,8 +253,8 @@ def main():
           + "  ".join(f"{k} {v}" for k, v in rep["routing"]["by_kind"].items()))
     if "live" in rep:
         L = rep["live"]
-        print(f"  {'live':13} {rep['live_pct']}% pass{was('live_pct')} · invented {L['invented']} · "
-              f"median {L['median_secs']} s · {L['ckpt']}")
+        print(f"  {'live':13} {rep['live_pct']}% pass{was('live_pct')} · right {L['checked_right']} where checkable · "
+              f"wrong {L['wrong']} · invented {L['invented']} · search down {L['search_down']} · median {L['median_secs']} s · {L['ckpt']}")
         print("                " + "  ".join(f"{k} {v}" for k, v in L["by_kind"].items()))
 
     if not a.no_save:

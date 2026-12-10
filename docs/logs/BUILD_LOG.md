@@ -14,6 +14,13 @@ Training and research results still go in [`TRAINING_LOG.md`](TRAINING_LOG.md). 
 
 <!-- entries below; newest first; keep the "## vX.Y.Z (YYYY-MM-DD): title" heading format (the web app parses it) -->
 
+## v0.15.0 (2026-12-10): Stricter scorecard; search cache, Wikipedia fallback, throttle
+- Scorecard now checks the answer, not just that Rion searched: the live/news cases have dated expected answers (`expect`/`expect_re`, `as_of`, `stale_after`; it warns when one expires). New grades: `looked_up_wrong`, `looked_up_refused`, `search_down` (a search outage, counted apart from model mistakes). Paced 1.5 s between cases, and a SearXNG health check up front.
+- Web search: one search at a time, at least 1 s apart; results cached on disk (`data/cache/web/`, 30 min for news-type questions, 7 days otherwise; only results the sources agreed on); after SearXNG comes back blocked, it's left alone for 5 min.
+- Wikipedia's own API is the fallback when SearXNG gives fewer than 3 results (conversational words stripped from the query). Separate Wikipedia articles count as separate sources in the cross-check.
+- Vault doesn't cover it + search fails → "My notes don't cover that, and web search isn't responding right now", instead of answering from unrelated notes.
+- SearXNG (`~/.config/rion/searxng/settings.yml`): Bing off (it returned one unrelated site for every query), Brave/Mojeek/Startpage/Wikipedia/Wikidata on.
+
 ## v0.14.2 (2026-12-10): Web coverage check, acknowledgements, live scorecard 95%
 - Web answers need the results to mention what was asked about, like vault answers do. If no result mentions it (a made-up company), Rion says "I couldn't find anything about … in your notes or on the web, so I don't know." instead of answering about something else.
 - Router: acknowledgements ("thanks, that was helpful!", "got it, makes sense", "perfect, thanks!") stay smalltalk even when a word matches a vault name; requests after filler words ("great, now tell me about lego", "ok so explain …") reach retrieval.
