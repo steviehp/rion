@@ -156,7 +156,7 @@ def search(query: str, n: int = 5, timeout: float = TIMEOUT, pool: int = 12) -> 
     for res in raw:
         content = _clean(res.get("content") or "")
         link = res.get("url") or ""
-        if not content or link in seen or _on(link, SKIP_DOMAINS) or not link.lower().startswith(("https://", "http://")):
+        if not content or link in seen or _on(link, SKIP_DOMAINS) or not link.lower().startswith(("https://", "http://")) or not domain(link):
             continue
         seen.add(link)
         out.append({"title": _clean(res.get("title") or link), "url": link, "content": content,

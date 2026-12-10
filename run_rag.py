@@ -711,6 +711,15 @@ def main():
                         "guess. The links are above if you want to look.")
 
     NOT_FOUND = "\x00not-found"            # web_lookup: no result mentions what was asked about
+    NOT_ANSWERED = "\x00not-answered"      # web_lookup: results mention it, but none says what was asked
+
+    def refusal(ctx: str, q: str) -> str:
+        if ctx == NO_CONSENSUS:
+            return NO_CONSENSUS_MSG
+        if ctx == NOT_ANSWERED:
+            return ("I searched the web, but nothing I found answers that, so I don't know. "
+                    "The links are above if you want to look.")
+        return not_found_msg(q)
     question_now = ""                        # set per turn: what the coverage check compares against
 
     def web_lookup(query: str, why: str, quiet_fail: bool = False) -> str | None:
@@ -737,6 +746,11 @@ def main():
             # nothing on the web mentions it (a made-up company): say so rather than answer about something else
             print(f"  [web-lookup] no result mentions {', '.join(not_found[:3])}")
             return NOT_FOUND
+        not_said = lookup_gate.unanswered(question_now, [r["title"] + " " + r["content"] for r in res])
+        if not_said:
+            # the results are about the thing, but none says what was asked ("capital of Mars")
+            print(f"  [web-lookup] no result says {', '.join(not_said[:3])}")
+            return NOT_ANSWERED
         agree = web_search.agreement(res)
         if agree < web_search.MIN_AGREEMENT:
             # one site's word isn't enough (a subreddit's "capital of Mars"): say so rather than guess
@@ -807,8 +821,8 @@ def main():
             web_ctx = web_lookup(ticket.get("query") or question, "asked to search")
             if web_ctx is None:
                 return
-            if web_ctx in (NO_CONSENSUS, NOT_FOUND):
-                print(NO_CONSENSUS_MSG if web_ctx == NO_CONSENSUS else not_found_msg(question))
+            if web_ctx in (NO_CONSENSUS, NOT_FOUND, NOT_ANSWERED):
+                print(refusal(web_ctx, question))
                 return
         if route == "shell":
             print("(file/vault commands are not wired in yet.)")
@@ -961,8 +975,8 @@ def main():
                         print(msg)
                         mem.add_turn(question, msg, route=route)
                         return
-                    if web_ctx in (NO_CONSENSUS, NOT_FOUND):
-                        msg = NO_CONSENSUS_MSG if web_ctx == NO_CONSENSUS else not_found_msg(question)
+                    if web_ctx in (NO_CONSENSUS, NOT_FOUND, NOT_ANSWERED):
+                        msg = refusal(web_ctx, question)
                         print(msg)
                         mem.add_turn(question, msg, route=route)
                         return
@@ -1073,7 +1087,7 @@ def main():
         if (clean and web_ctx is None and ground and not extra_context and not args.no_web_lookup
                 and lookup_gate.is_refusal(clean)):
             retry_ctx = web_lookup(question, "the vault answer was \"I don't know\"", quiet_fail=True)
-            if retry_ctx is not None and retry_ctx not in (NO_CONSENSUS, NOT_FOUND):     # no agreement: the refusal stands
+            if retry_ctx is not None and retry_ctx not in (NO_CONSENSUS, NOT_FOUND, NOT_ANSWERED):     # no agreement: the refusal stands
                 print("\n  [web-retry]")
                 prompt = build_prompt(question, context=retry_ctx, history=hot)
                 text, n, dt = generate_stream(model, sp, prompt, device, max_new=args.max_new, temp=args.temp,

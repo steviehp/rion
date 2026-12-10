@@ -36,6 +36,13 @@ class Gate(unittest.TestCase):
         self.assertEqual(lg.decide("What is Ford's stock price today?", [FORD])[0], "web")
         self.assertEqual(lg.decide("Who won the most recent Super Bowl?", [FORD])[0], "web")
 
+    def test_web_must_say_what_was_asked(self):
+        mars = ["Mars (mythology): the Roman god of war", "Moons of Mars: Phobos and Deimos orbit Earth's neighbour"]
+        self.assertEqual(lg.unanswered("What is the capital of Mars?", mars), ["capital"])
+        self.assertEqual(lg.unanswered("Who founded Siemens?", ["Werner von Siemens was the founder of Siemens"]), [])
+        self.assertEqual(lg.unanswered("Look up the latest news about OpenAI", ["OpenAI ships a model"]), [])
+        self.assertEqual(lg.unanswered("Where is Heineken headquartered?", ["Heineken's headquarters are in Amsterdam"]), [])
+
     def test_refusal(self):
         for a in ["I do not know. The context does not contain that information.",
                   "I don't know who founded it.", "The notes don't mention that.", "I couldn't find that."]:
