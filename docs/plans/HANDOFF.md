@@ -136,7 +136,7 @@ python scripts\scorecard.py              # routing + tests; add --live while the
 ```
 
 **8. When the new copy works:** delete the old folder. Its changes are safe on the `old-windows` branch on GitHub if
-you made one. Untested so far: nothing above has been run on Windows yet, so the first run may turn up something.
+you made one. Tested on Windows at v0.16.4 (2026-12-10): tests, scorecard and web app all work. On Windows install the `cupy-cuda13x` wheel rather than plain `cupy`.
 
 ## Round 3 idea candidates
 

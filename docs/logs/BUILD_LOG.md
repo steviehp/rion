@@ -15,6 +15,11 @@ Training and research results still go in [`TRAINING_LOG.md`](TRAINING_LOG.md). 
 
 <!-- entries below; newest first; keep the "## vX.Y.Z (YYYY-MM-DD): title" heading format (the web app parses it) -->
 
+## v0.16.4 (2026-12-10): Scorecard and a retrieval test run on Windows
+- `scripts/scorecard.py` runs on Windows: it finds the venv's Python in `.venv\Scripts\python.exe` as well as `.venv/bin/python`, and finds `npx` through PATH (it is `npx.cmd` on Windows). Linux behaviour is unchanged.
+- `tests/test_hybrid_retrieval.py`: the "question that names a note" test had an exact rank tie (Zorbalite's cosine 0.8 = the named note's 0.3 + 0.5 bonus), which `torch.topk` breaks differently per platform, so it failed on Windows. The fixture moves Zorbalite off the tie; retrieval code unchanged.
+- First Windows setup done from `docs/plans/HANDOFF.md`: 79 tests pass, scorecard routing 100%, web app serves on :8770.
+
 ## v0.16.3 (2026-12-10): Web app and git hook run on Windows
 - `rion_web.py` runs on Windows: it finds the venv's Python in `.venv\Scripts\python.exe` as well as `.venv/bin/python`, uses the `systemd-run` memory cap only where it exists (Linux), and runs the model child with `PYTHONUTF8=1` so the pipes are UTF-8 on Windows too. Linux behaviour is unchanged (checked: same memory-capped child, same answers).
 - The pre-commit hook finds the Windows venv too.

@@ -46,6 +46,9 @@ class Hybrid(unittest.TestCase):
         r = _retriever()
         r.metadata.append({"file": "notes/Decision-003-Tiny-Data.md", "text": "We picked a small dataset."})
         r.embeddings = torch.cat([r.embeddings, torch.tensor([[0.0, 1.0]])])   # cosine 0 with every query
+        # Zorbalite's cosine (0.8) would exactly tie this note's rank (0.3 + NAMED_BONUS); topk breaks ties
+        # differently per platform, so move Zorbalite off the tie
+        r.embeddings[1] = torch.nn.functional.normalize(torch.tensor([0.7, 0.7]), dim=0)
         r.enable_bm25(0.3, title_w=1.0)
         res = r.search("what was decision 003 about?", k=3)
         hit = [x for x in res if x[1] == "notes/Decision-003-Tiny-Data.md"]
