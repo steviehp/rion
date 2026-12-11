@@ -15,6 +15,10 @@ Training and research results still go in [`TRAINING_LOG.md`](TRAINING_LOG.md). 
 
 <!-- entries below; newest first; keep the "## vX.Y.Z (YYYY-MM-DD): title" heading format (the web app parses it) -->
 
+## v0.19.0 (2026-12-10): Hover help in Settings
+- Settings: hold the pointer on any setting (or tab to it) and a help bubble fades in after a moment. It says what the setting does, and for sliders and switches what each end does (◀ lower / off, ▶ higher / on), plus a tip where one helps.
+- Covers all 29 settings across Appearance, Model, Answers, Notes & facts, Research, Tools and Your data. The bubble sits under the row (above it near the bottom of the screen) and hides when you scroll.
+
 ## v0.18.0 (2026-12-10): Deep research: long cited report pages
 - The Research tab writes a long page per topic now, instead of one sentence per part (idea from Odysseus's
   deep research, AGPL, ideas only). New default style "Deep"; the old one is still there as "Short"
