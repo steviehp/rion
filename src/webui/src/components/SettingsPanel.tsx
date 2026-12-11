@@ -7,6 +7,7 @@ import {
   Sun, Telescope, Trash2, X,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { api, type LiveSettings, type ModelInfo, type ResearchSettings, type Settings, type Status, type SystemInfo } from '../lib/api'
 import type { Chat } from '../lib/chats'
 
@@ -39,14 +40,82 @@ function Toggle({ on, onChange, disabled }: { on: boolean; onChange: (v: boolean
   )
 }
 
-function Row({ title, desc, children }: { title: string; desc?: React.ReactNode; children: React.ReactNode }) {
+// Hover help: what a setting does and, for sliders and switches, what each end does.
+type Help = { what: string; low?: string; high?: string; tip?: string }
+const HELP: Record<string, Help> = {
+  theme: { what: 'Light or dark colours for the whole app.', tip: 'System switches by itself when your computer does.' },
+  ckpt: { what: 'Which trained copy of Rion answers you. Each checkpoint is a snapshot from a different training run.', tip: 'Bigger ones (4B) know more but need the PRO 2000 to run at a usable speed.' },
+  gpu: { what: 'Which chip runs the model.', low: 'CPU: always available, but slowest.', high: 'PRO 2000: fastest, but locked while it is busy training.', tip: 'The T2000 sits in between: no bf16, so it runs a little slower.' },
+  think: { what: 'Rion writes a short thought process before the answer.', low: 'Off: answers straight away.', high: 'On: slower, but can reason through harder questions. Only think-trained checkpoints do this well.' },
+  temp: { what: 'How much randomness goes into picking each word.', low: 'Lower: sticks to the likeliest words. Steadier and more accurate, but can sound repetitive.', high: 'Higher: more varied wording, but more likely to make things up.', tip: 'Rion is most accurate around 0.1–0.3.' },
+  max_new: { what: 'The longest an answer is allowed to get, in tokens (a token is about ¾ of a word).', low: 'Lower: short answers that come back faster, but may be cut off.', high: 'Higher: room for long answers. Rion still stops when it is done.' },
+  top_k: { what: 'At each step Rion only chooses among the k likeliest next tokens.', low: 'Lower: safer, more predictable wording. 1 always takes the single best word.', high: 'Higher: more word choices, so more variety and more risk of odd picks.' },
+  rep: { what: 'Makes words Rion already used less likely to be picked again.', low: 'Lower (1.00 = off): no push-back, so it can get stuck saying the same thing.', high: 'Higher: avoids repeats harder, but too high and it dodges words it really needs, like the topic name.' },
+  min_p: { what: 'Throws away words that are far less likely than the best choice.', low: '0 = off: every word in the top-k can be picked.', high: 'Higher: keeps only words close to the best one. Cleaner text, less variety.' },
+  dry: { what: 'Catches Rion repeating whole phrases and stops the loop.', low: '0 = off.', high: 'Higher: breaks phrase loops sooner and harder. Too high can stop it reusing names and terms it should.' },
+  k: { what: 'How many chunks of your notes Rion reads before it answers.', low: 'Lower: reads less, so it is faster and more focused, but may miss the right note.', high: 'Higher: reads more, so it is more likely to find the answer, but it can be distracted by notes that only half match.' },
+  min_score: { what: 'How closely a note has to match your question before Rion uses it.', low: 'Lower: lets in loosely related notes. More to go on, more noise.', high: 'Higher: only notes that clearly match. Fewer, surer sources; sometimes none.' },
+  facts: { what: 'Simple questions (when a company was founded, its CEO, its HQ…) are answered straight from Rion’s fact table instead of by the model.', low: 'Off: the model answers everything itself.', high: 'On: exact answers for those questions, instantly.' },
+  memory: { what: 'Things you asked Rion to remember (Notes → Remembered) can be used in answers.', low: 'Off: answers ignore your memories.', high: 'On: Rion can use them, for example about you or your projects.' },
+  r_style: { what: 'What kind of report the Research tab writes.', low: 'Short: a few lines per part, from your notes only. Quick.', high: 'Deep: a long page per topic from your notes, Wikipedia and web searches, with quotes, a timeline and every source. Takes a minute or two.' },
+  r_web: { what: 'Deep reports can read each topic’s Wikipedia article and search the web.', low: 'Off: your notes only. Private, but thinner reports.', high: 'On: fuller reports with news and controversies. Sends the topic names to Wikipedia and the search engine.' },
+  r_topics: { what: 'The most companies, people or notes that get their own section in one report.', low: 'Lower: fewer topics, faster.', high: 'Higher: covers more of what you asked about, but each extra topic adds about a minute in Deep mode.' },
+  r_depth: { what: 'How many parts each topic gets.', low: 'Lower: just the essentials (overview, history…). Faster.', high: 'Higher: adds parts like news, controversies, competition and legacy. Longer and slower.' },
+  r_k: { what: 'How many chunks of your notes Rion reads for each part.', low: 'Lower: faster and more focused.', high: 'Higher: more material per part, with more risk of drifting off topic.' },
+  r_len: { what: 'The most tokens Rion may write for each question in a part.', low: 'Lower: tight, short paragraphs.', high: 'Higher: room for longer paragraphs. Anything Rion can’t back up from the sources is still cut.' },
+  r_temp: { what: 'Randomness for research writing, like Temperature in Answers.', low: 'Lower: sticks closest to the sources. Best for facts.', high: 'Higher: livelier wording, but more lines get thrown out for not matching the sources.' },
+  r_summary: { what: 'Starts the report with a short Key findings box.', low: 'Off: goes straight into the parts.', high: 'On: a summary at the top, so you get the gist first.' },
+  r_traces: { what: 'Keeps research, file and tool answers on this machine so good ones can train Rion later.', low: 'Off: nothing is kept.', high: 'On: answers are saved locally. Only ones you rate 👍 ever go into training.' },
+  r_cite: { what: 'How sources are marked in the report text.', low: 'Numbers: short [1] marks that link to the Sources list.', high: 'Note names: the note’s name in the text. Easier to read off, but longer.' },
+  tools: { what: 'Rion can call tools (calculator, MCP servers…) when it decides it needs one.', low: 'Off: Rion only uses tools you attach yourself.', high: 'On: Rion can call them on its own.' },
+  mcp: { what: 'MCP servers give Rion extra tools, such as searching files or calling other apps. This is the config file they are listed in.' },
+  export: { what: 'Downloads every chat as a JSON file, as a backup or to move them to another browser.' },
+  reset: { what: 'Clears what the model is holding of the current conversation, so the next question starts fresh. Your saved chats are not touched.' },
+  wipe: { what: 'Deletes every chat in this browser. There is no undo, so export first if you might want them.' },
+}
+
+function HelpBubble({ help, anchor }: { help: Help; anchor: DOMRect }) {
+  const w = 320
+  const left = Math.max(12, Math.min(anchor.left, window.innerWidth - w - 12))
+  const below = anchor.bottom + 8 + 180 < window.innerHeight
+  return createPortal(
+    <motion.div role="tooltip" initial={{ opacity: 0, y: below ? -4 : 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+      transition={{ duration: 0.18, ease: 'easeOut' }}
+      style={{ position: 'fixed', left, width: w, ...(below ? { top: anchor.bottom + 6 } : { bottom: window.innerHeight - anchor.top + 6 }) }}
+      className="pointer-events-none z-[100] rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3.5 py-3 text-[12.5px] leading-snug text-[var(--fg)] shadow-xl shadow-black/25">
+      <div>{help.what}</div>
+      {(help.low || help.high) && (
+        <div className="mt-2 space-y-1.5 border-t border-[var(--line)] pt-2">
+          {help.low && <div className="flex gap-2"><span className="shrink-0 text-[10px] leading-[17px] text-violet-400">◀</span><span className="text-[var(--muted)]">{help.low}</span></div>}
+          {help.high && <div className="flex gap-2"><span className="shrink-0 text-[10px] leading-[17px] text-cyan-400">▶</span><span className="text-[var(--muted)]">{help.high}</span></div>}
+        </div>
+      )}
+      {help.tip && <div className="mt-2 text-[11.5px] italic text-[var(--muted)]">{help.tip}</div>}
+    </motion.div>,
+    document.body,
+  )
+}
+
+function Row({ title, desc, help, children }: { title: string; desc?: React.ReactNode; help?: Help; children: React.ReactNode }) {
+  const [anchor, setAnchor] = useState<DOMRect | null>(null)
+  const ref = useRef<HTMLDivElement>(null)
+  const wait = useRef<number | undefined>(undefined)
+  const show = () => {
+    if (!help) return
+    window.clearTimeout(wait.current)
+    wait.current = window.setTimeout(() => { if (ref.current) setAnchor(ref.current.getBoundingClientRect()) }, 400)
+  }
+  const hide = () => { window.clearTimeout(wait.current); setAnchor(null) }
+  useEffect(() => () => window.clearTimeout(wait.current), [])
   return (
-    <div className="flex items-center gap-4 border-b border-[var(--line)] py-3.5 last:border-0 max-sm:flex-col max-sm:items-start max-sm:gap-2">
+    <div ref={ref} onMouseEnter={show} onMouseLeave={hide} onFocus={show} onBlur={hide} onWheel={hide}
+      className="flex items-center gap-4 border-b border-[var(--line)] py-3.5 last:border-0 max-sm:flex-col max-sm:items-start max-sm:gap-2">
       <div className="min-w-0 flex-1">
         <div className="text-[14px] font-medium">{title}</div>
         {desc && <div className="mt-0.5 text-[12.5px] leading-snug text-[var(--muted)]">{desc}</div>}
       </div>
       <div className="shrink-0">{children}</div>
+      <AnimatePresence>{help && anchor && <HelpBubble help={help} anchor={anchor} />}</AnimatePresence>
     </div>
   )
 }
@@ -177,7 +246,7 @@ export function SettingsPanel({ initialSection = 'answers', onClose, theme, onTh
     switch (section) {
       case 'appearance':
         return (
-          <Row title="Theme" desc="System follows your computer's light/dark setting.">
+          <Row title="Theme" help={HELP.theme} desc="System follows your computer's light/dark setting.">
             <Seg value={theme} onChange={onTheme} options={[
               { v: 'light', label: <><Sun size={13} /> Light</> },
               { v: 'dark', label: <><Moon size={13} /> Dark</> },
@@ -188,21 +257,21 @@ export function SettingsPanel({ initialSection = 'answers', onClose, theme, onTh
       case 'model':
         return (
           <>
-            <Row title="Checkpoint" desc="Which trained Rion answers you.">
+            <Row title="Checkpoint" help={HELP.ckpt} desc="Which trained Rion answers you.">
               <select value={draft.ckpt} onChange={(e) => setDraft({ ...draft, ckpt: e.target.value })}
                 className="w-56 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-[13px] outline-none focus:border-violet-500/60">
                 {models.map((m) => <option key={m.id} value={m.id}>{m.name} · {m.size.toUpperCase()}</option>)}
                 {!models.some((m) => m.id === draft.ckpt) && <option value={draft.ckpt}>{draft.ckpt}</option>}
               </select>
             </Row>
-            <Row title="Run on" desc={s.heal_active ? 'The PRO 2000 is busy healing the 4B, so it’s locked until that finishes.' : 'The T2000 has no bf16, so it’s slower than the PRO 2000.'}>
+            <Row title="Run on" help={HELP.gpu} desc={s.heal_active ? 'The PRO 2000 is busy healing the 4B, so it’s locked until that finishes.' : 'The T2000 has no bf16, so it’s slower than the PRO 2000.'}>
               <Seg value={draft.gpu} onChange={(gpu) => setDraft({ ...draft, gpu })} options={[
                 { v: '', label: 'CPU' },
                 { v: '0', label: 'T2000' },
                 { v: '1', label: 'PRO 2000', disabled: s.heal_active, title: s.heal_active ? 'Busy training (rion-heal-c92)' : undefined },
               ]} />
             </Row>
-            <Row title="Think before answering" desc="Shows a thought process first. Only think-trained checkpoints do this well.">
+            <Row title="Think before answering" help={HELP.think} desc="Shows a thought process first. Only think-trained checkpoints do this well.">
               <Toggle on={draft.think} onChange={(think) => setDraft({ ...draft, think })} />
             </Row>
             {is4b && draft.gpu !== '1' && (
@@ -235,22 +304,22 @@ export function SettingsPanel({ initialSection = 'answers', onClose, theme, onTh
                 )
               })}
             </div>
-            <Row title="Temperature" desc="Higher = more varied wording. Rion is most accurate low.">
+            <Row title="Temperature" help={HELP.temp} desc="Higher = more varied wording. Rion is most accurate low.">
               <Slider value={live.temp} min={0} max={1.5} step={0.05} onChange={(temp) => change({ temp })} fmt={(v) => v.toFixed(2)} />
             </Row>
-            <Row title="Max answer length" desc="In tokens (about ¾ of a word each).">
+            <Row title="Max answer length" help={HELP.max_new} desc="In tokens (about ¾ of a word each).">
               <Slider value={live.max_new} min={32} max={1024} step={16} onChange={(max_new) => change({ max_new })} />
             </Row>
-            <Row title="Top-k" desc="Only pick from the k likeliest next tokens.">
+            <Row title="Top-k" help={HELP.top_k} desc="Only pick from the k likeliest next tokens.">
               <Slider value={live.top_k} min={1} max={200} step={1} onChange={(top_k) => change({ top_k })} />
             </Row>
-            <Row title="Repetition penalty" desc="Discourages repeating the same words.">
+            <Row title="Repetition penalty" help={HELP.rep} desc="Discourages repeating the same words.">
               <Slider value={live.repetition_penalty} min={1} max={1.6} step={0.01} onChange={(repetition_penalty) => change({ repetition_penalty })} fmt={(v) => v.toFixed(2)} />
             </Row>
-            <Row title="Min-p" desc="Drops tokens far less likely than the best one. 0 = off.">
+            <Row title="Min-p" help={HELP.min_p} desc="Drops tokens far less likely than the best one. 0 = off.">
               <Slider value={live.min_p} min={0} max={0.3} step={0.01} onChange={(min_p) => change({ min_p })} fmt={(v) => v.toFixed(2)} />
             </Row>
-            <Row title="Loop breaker (DRY)" desc="Stops the model repeating whole phrases. 0 = off.">
+            <Row title="Loop breaker (DRY)" help={HELP.dry} desc="Stops the model repeating whole phrases. 0 = off.">
               <Slider value={live.dry} min={0} max={2} step={0.05} onChange={(dry) => change({ dry })} fmt={(v) => v.toFixed(2)} />
             </Row>
           </>
@@ -258,16 +327,16 @@ export function SettingsPanel({ initialSection = 'answers', onClose, theme, onTh
       case 'retrieval':
         return (
           <>
-            <Row title="Notes per answer" desc="How many vault chunks Rion reads before answering.">
+            <Row title="Notes per answer" help={HELP.k} desc="How many vault chunks Rion reads before answering.">
               <Slider value={live.k} min={1} max={10} step={1} onChange={(k) => change({ k })} />
             </Row>
-            <Row title="Minimum relevance" desc="Ignore notes that match less than this. Higher = fewer, surer sources.">
+            <Row title="Minimum relevance" help={HELP.min_score} desc="Ignore notes that match less than this. Higher = fewer, surer sources.">
               <Slider value={live.min_score} min={0} max={0.8} step={0.01} onChange={(min_score) => change({ min_score })} fmt={(v) => v.toFixed(2)} />
             </Row>
-            <Row title="Fact lookup" desc="Answer simple questions (founded, CEO, HQ…) straight from the fact table.">
+            <Row title="Fact lookup" help={HELP.facts} desc="Answer simple questions (founded, CEO, HQ…) straight from the fact table.">
               <Toggle on={!live.no_facts} onChange={(v) => change({ no_facts: !v })} />
             </Row>
-            <Row title="Use my memories" desc="Let answers draw on what you asked Rion to remember (Notes → Remembered).">
+            <Row title="Use my memories" help={HELP.memory} desc="Let answers draw on what you asked Rion to remember (Notes → Remembered).">
               <Toggle on={!live.no_memory} onChange={(v) => change({ no_memory: !v })} />
             </Row>
           </>
@@ -279,43 +348,43 @@ export function SettingsPanel({ initialSection = 'answers', onClose, theme, onTh
             <p className="mb-1 text-[12.5px] leading-snug text-[var(--muted)]">
               Research splits your question into topics (the companies, people or notes it’s about), writes one part per topic and aspect, then sums up. These apply to the next run.
             </p>
-            <Row title="Report style" desc="Deep: a long page per topic, from your notes, the topic’s Wikipedia article and web searches, with quotes, a timeline and every source. Short: a few lines from your notes.">
+            <Row title="Report style" help={HELP.r_style} desc="Deep: a long page per topic, from your notes, the topic’s Wikipedia article and web searches, with quotes, a timeline and every source. Short: a few lines from your notes.">
               <Seg value={research.style} onChange={(style) => changeResearch({ style })} options={[
                 { v: 'deep', label: 'Deep' },
                 { v: 'short', label: 'Short' },
               ]} />
             </Row>
             {research.style === 'deep' && (
-              <Row title="Use the web" desc="Read each topic’s Wikipedia article and search the web for news and controversies. Off: your notes only.">
+              <Row title="Use the web" help={HELP.r_web} desc="Read each topic’s Wikipedia article and search the web for news and controversies. Off: your notes only.">
                 <Toggle on={research.web} onChange={(web) => changeResearch({ web })} />
               </Row>
             )}
-            <Row title="Topics" desc="At most this many companies or notes get their own section.">
+            <Row title="Topics" help={HELP.r_topics} desc="At most this many companies or notes get their own section.">
               <Slider value={research.max_topics} min={1} max={6} step={1} onChange={(max_topics) => changeResearch({ max_topics })} />
             </Row>
-            <Row title="Depth" desc={research.style === 'deep'
+            <Row title="Depth" help={HELP.r_depth} desc={research.style === 'deep'
               ? 'Parts per topic: 1 → 4 parts · 2 → 7 (adds news and controversies) · 3–4 → 9 (adds competition and legacy).'
               : 'Parts per topic: 1 overview · 2 + history · 3 + known for · 4 + today.'}>
               <Slider value={research.depth} min={1} max={4} step={1} onChange={(depth) => changeResearch({ depth })} />
             </Row>
-            <Row title="Notes per part" desc="How many note chunks Rion reads for each part.">
+            <Row title="Notes per part" help={HELP.r_k} desc="How many note chunks Rion reads for each part.">
               <Slider value={research.k} min={1} max={6} step={1} onChange={(k) => changeResearch({ k })} />
             </Row>
-            <Row title="Part length" desc={research.style === 'deep' ? 'Max tokens Rion writes per question (deep parts ask 1–3 questions each, up to 200 tokens).' : 'Max tokens Rion writes per part.'}>
+            <Row title="Part length" help={HELP.r_len} desc={research.style === 'deep' ? 'Max tokens Rion writes per question (deep parts ask 1–3 questions each, up to 200 tokens).' : 'Max tokens Rion writes per part.'}>
               <Slider value={research.section_len} min={48} max={400} step={8} onChange={(section_len) => changeResearch({ section_len })} />
             </Row>
-            <Row title="Creativity" desc="Temperature for research writing. Low sticks closest to your notes.">
+            <Row title="Creativity" help={HELP.r_temp} desc="Temperature for research writing. Low sticks closest to your notes.">
               <Slider value={research.temp} min={0} max={1} step={0.05} onChange={(temp) => changeResearch({ temp })} fmt={(v) => v.toFixed(2)} />
             </Row>
-            <Row title="Key findings" desc="Start the report with a short summary.">
+            <Row title="Key findings" help={HELP.r_summary} desc="Start the report with a short summary.">
               <Toggle on={research.summary} onChange={(summary) => changeResearch({ summary })} />
             </Row>
-            <Row title="Save answers for training" desc={traceStats
+            <Row title="Save answers for training" help={HELP.r_traces} desc={traceStats
               ? `Research, file and tool answers are kept on this machine. Only ones you rate 👍 get exported for fine-tuning (${traceStats.up} so far, of ${traceStats.total} saved).`
               : 'Research, file and tool answers are kept on this machine. Only ones you rate 👍 get exported for fine-tuning.'}>
               <Toggle on={research.save_traces} onChange={(save_traces) => changeResearch({ save_traces })} />
             </Row>
-            <Row title="Citations" desc="How sources appear in the text.">
+            <Row title="Citations" help={HELP.r_cite} desc="How sources appear in the text.">
               <Seg value={research.citations} onChange={(citations) => changeResearch({ citations })} options={[
                 { v: 'numbers', label: 'Numbers [1]' },
                 { v: 'names', label: 'Note names' },
@@ -326,10 +395,10 @@ export function SettingsPanel({ initialSection = 'answers', onClose, theme, onTh
       case 'tools':
         return (
           <>
-            <Row title="Let Rion call tools" desc="Calculator, MCP tools and the like, when the model asks for them. Tools you attach yourself always run.">
+            <Row title="Let Rion call tools" help={HELP.tools} desc="Calculator, MCP tools and the like, when the model asks for them. Tools you attach yourself always run.">
               <Toggle on={!live.no_tools} onChange={(v) => change({ no_tools: !v })} />
             </Row>
-            <Row title="MCP servers" desc={<span className="font-mono text-[11.5px]">{s.mcp_path}</span>}>
+            <Row title="MCP servers" help={HELP.mcp} desc={<span className="font-mono text-[11.5px]">{s.mcp_path}</span>}>
               <button onClick={() => { onClose(); onOpenMcp() }}
                 className="rounded-xl border border-[var(--line)] px-3 py-1.5 text-[13px] font-medium hover:border-violet-500/40">Manage…</button>
             </Row>
@@ -338,17 +407,17 @@ export function SettingsPanel({ initialSection = 'answers', onClose, theme, onTh
       case 'data':
         return (
           <>
-            <Row title="Export chats" desc={`Download all ${chats.length} chats as JSON.`}>
+            <Row title="Export chats" help={HELP.export} desc={`Download all ${chats.length} chats as JSON.`}>
               <button onClick={exportChats} disabled={!chats.length}
                 className="flex items-center gap-1.5 rounded-xl border border-[var(--line)] px-3 py-1.5 text-[13px] font-medium hover:border-violet-500/40 disabled:opacity-40">
                 <Download size={13} /> Export
               </button>
             </Row>
-            <Row title="Reset Rion's short-term memory" desc="Forgets the current conversation on the model side. Your chats stay.">
+            <Row title="Reset Rion's short-term memory" help={HELP.reset} desc="Forgets the current conversation on the model side. Your chats stay.">
               <button onClick={() => api.clear().catch(() => {})}
                 className="rounded-xl border border-[var(--line)] px-3 py-1.5 text-[13px] font-medium hover:border-violet-500/40">Reset</button>
             </Row>
-            <Row title="Delete all chats" desc="Chats are stored only in this browser. This can't be undone.">
+            <Row title="Delete all chats" help={HELP.wipe} desc="Chats are stored only in this browser. This can't be undone.">
               {confirmWipe ? (
                 <span className="flex items-center gap-2">
                   <button onClick={() => { onDeleteAllChats(); setConfirmWipe(false) }} className="rounded-xl bg-rose-500/90 px-3 py-1.5 text-[13px] font-medium text-white">Delete {chats.length}</button>
