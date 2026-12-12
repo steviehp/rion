@@ -104,3 +104,54 @@ class Store(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PastFacts(unittest.TestCase):
+    """Gem #27: a replaced card comes back, labelled, when the question asks about the past."""
+
+    def test_asks_past(self):
+        for q in ("Where did I use to live?", "What was my old address?", "Where did I work in 2024?",
+                  "What did I drive before?"):
+            self.assertTrue(mc.asks_past(q, today="2026-12-11"), q)
+        for q in ("Where do I live?", "What is my sister's birthday?", "What are my plans for 2027?",
+                  "What did I say about 2026?"):
+            self.assertFalse(mc.asks_past(q, today="2026-12-11"), q)
+
+    def test_past_label(self):
+        self.assertEqual(mc.past_label({"since": "2025-03-01", "until": "2026-12-10"}),
+                         "[No longer true: remembered 2025-03-01, replaced 2026-12-10] ")
+        self.assertEqual(mc.past_label({}), "[No longer true] ")
+
+    def test_retriever_shows_replaced_cards_only_for_past_questions(self):
+        import contextlib
+        import io
+        import numpy as np
+        import torch
+        with contextlib.redirect_stdout(io.StringIO()):
+            from run_rag import VaultRetriever
+
+        class Enc:
+            def encode(self, texts, convert_to_numpy=True):
+                return np.array([[1.0, 0.0]] * len(texts), dtype="float32")
+
+        r = VaultRetriever.__new__(VaultRetriever)
+        r.metadata = [
+            {"file": "Remembered/a.md", "text": "I live in Austin.", "type": "remembered", "status": "superseded",
+             "since": "2025-03-01", "until": "2026-12-10", "key": "i live"},
+            {"file": "Remembered/b.md", "text": "I live in Denver.", "type": "remembered", "status": "active",
+             "key": "i live"},
+            {"file": "Remembered/c.md", "text": "I live in Reno.", "type": "remembered", "status": "forgotten",
+             "key": "i live"},
+            {"file": "Remembered/d.md", "text": "I drive a Mazda.", "type": "remembered", "status": "active",
+             "key": "i drive"},
+        ]
+        r.embeddings = torch.nn.functional.normalize(
+            torch.tensor([[1.0, 0.0], [0.9, 0.4], [1.0, 0.05], [0.5, 0.9]]), dim=1)
+        r.device, r.exclude_types, r.encoder = torch.device("cpu"), set(), Enc()
+        now = r.search("Where do I live?", k=4)
+        self.assertEqual([f for _t, f, _s in now], ["Remembered/b.md", "Remembered/d.md"])
+        past = r.search("Where did I use to live?", k=4)
+        # the old card comes back, the card that replaced it steps aside, an unrelated active card stays,
+        # and a forgotten card never shows
+        self.assertEqual([f for _t, f, _s in past], ["Remembered/a.md", "Remembered/d.md"])
+        self.assertTrue(past[0][0].startswith("[No longer true: remembered 2025-03-01, replaced 2026-12-10] I live in Austin"))

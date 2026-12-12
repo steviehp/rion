@@ -427,6 +427,7 @@ class RagWorker:
                 raise RuntimeError(f"model is {self.state}")
             q = queue.Queue()
             self.listener, self.state = q, "busy"
+            DREAM["last_turn"] = time.time()
             self.proc.stdin.write((message + "\n").encode("utf-8"))
             self.proc.stdin.flush()
             return q
@@ -508,6 +509,33 @@ def memsync_soon():
                 return
             time.sleep(0.5)
     threading.Thread(target=run, daemon=True).start()
+
+
+DREAM = {"last_turn": time.time(), "stamp": "", "last": None}
+DREAM_IDLE = 10 * 60          # dream only after 10 quiet minutes
+DREAM_EVERY = 5 * 60          # how often the dreamer looks
+
+
+def dream_loop():
+    """Gem #20: while nobody is chatting, work out the many-note answers (src/dreams.py) whenever the company
+    notes changed, then have the model re-read them. CPU only and well under a second; never during a turn."""
+    from src import dreams
+    while True:
+        time.sleep(DREAM_EVERY)
+        try:
+            if time.time() - DREAM["last_turn"] < DREAM_IDLE or REINDEX["state"] == "running":
+                continue
+            stamp = dreams.vault_stamp(str(VAULT))
+            if stamp == DREAM["stamp"]:
+                continue
+            res = dreams.dream(str(VAULT), report=str(ROOT / dreams.REPORT), state=str(ROOT / dreams.STATE))
+            DREAM.update(stamp=stamp, last=res)
+            if res["written"] or res["removed"]:
+                print(f"dreamed: {len(res['written'])} cards written, {len(res['removed'])} removed, "
+                      f"{res['mismatches']} things that don't add up", flush=True)
+                memsync_soon()
+        except Exception as e:            # noqa: BLE001 -- dreaming must never take the server down
+            print(f"dream pass failed: {e}", flush=True)
 
 
 def remember_reply(card, action):
@@ -1149,6 +1177,8 @@ def main():
         print(f"MCP config problem: {e}", flush=True)
     if "--no-model" not in sys.argv:
         WORKER.start()
+    if "--no-dreams" not in sys.argv:
+        threading.Thread(target=dream_loop, daemon=True).start()
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     srv.daemon_threads = True
     print(f"Rion web: http://127.0.0.1:{PORT}  (model on {WORKER.device()}, "

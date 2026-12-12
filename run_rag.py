@@ -93,6 +93,10 @@ class VaultRetriever:
         """Cosine retrieval, optionally filtered by frontmatter `type`.
         types: allowlist (only these types); exclude_types: denylist (overrides the default).
         Chunks from an older index without a `type` field are always kept (backward compatible)."""
+        asked = query
+        gl = getattr(self, "glossary", None)
+        if gl is not None:                   # gem #30: "What is SFT?" also searches "Supervised Fine-Tuning"
+            query = gl.expand(query)
         q = self.encoder.encode([query], convert_to_numpy=True)
         q = torch.from_numpy(q).float().to(self.device)
         q = q / q.norm(dim=1, keepdim=True).clamp_min(1e-12)
@@ -102,11 +106,24 @@ class VaultRetriever:
         exc = set(t.lower() for t in exclude_types) if exclude_types is not None else self.exclude_types
         if getattr(self, "no_memory", False):
             exc = exc | {"remembered"}
+        from src.dreams import asks_many
+        if not asks_many(asked):             # gem #20: dream cards answer rankings and rosters, nothing else
+            exc = exc | {"dreamed"}
         hidden = ("superseded", "forgotten")             # memory cards you replaced or forgot
+        # gem #27: "where did I use to live?" brings replaced cards back, labelled as past (forgotten stay hidden)
+        from src.memory_cards import asks_past, past_label
+        past = self._has_hidden and asks_past(asked)
+        # ...and the active card that replaced it steps aside: a 500M shown both "I live in Austin" and "I live
+        # in Denver" picked either one for "where did I use to live?" (live check, v0.21.0)
+        replaced = {m.get("key") for m in self.metadata if past and m.get("type") == "remembered"
+                    and m.get("status") == "superseded" and m.get("key")}
         if inc is not None or exc or self._has_hidden:
             mask = torch.tensor(
                 [((inc is None) or (m.get("type", "") in inc)) and (m.get("type", "") not in exc)
-                 and not (m.get("type") == "remembered" and m.get("status") in hidden)
+                 and not (m.get("type") == "remembered" and m.get("status") in hidden
+                          and not (past and m.get("status") == "superseded"))
+                 and not (m.get("type") == "remembered" and m.get("status", "active") == "active"
+                          and m.get("key") in replaced)
                  for m in self.metadata],
                 dtype=torch.bool, device=scores.device)
             scores = scores.masked_fill(~mask, float("-inf"))
@@ -120,12 +137,16 @@ class VaultRetriever:
             # 384-d encoder blurs still win. Ranking only -- the reported score stays raw cosine.
             kw = self._kw(query).to(scores.device)
             if float(kw.max()) > 0:
-                rank = scores + self.bm25_w * kw + NAMED_BONUS * self.named(query).float().to(scores.device)
+                rank = scores + self.bm25_w * kw + NAMED_BONUS * self.named(asked).float().to(scores.device)
         graph = getattr(self, "graph", None)
         rank = graph.boost(rank, **self.ppr_kw) if graph is not None else rank
         top = torch.topk(rank, k)
         # rank by the PPR-boosted score, but report raw cosine so --min-score keeps its meaning
-        return [(self.metadata[i]["text"], self.metadata[i]["file"], s)
+        def shown(m):
+            if m.get("type") == "remembered" and m.get("status") == "superseded":
+                return past_label(m) + m["text"]
+            return m["text"]
+        return [(shown(self.metadata[i]), self.metadata[i]["file"], s)
                 for i, s in zip(top.indices.tolist(), scores[top.indices].tolist())]
 
     def _kw(self, query: str) -> torch.Tensor:
@@ -221,7 +242,14 @@ class VaultRetriever:
         """Bring the index in line with rion_memory/Remembered/ (src/memory_cards.py): embed new cards, update
         changed statuses, drop deleted ones, then save the index so a restart keeps them. Returns a summary."""
         from src import memory_cards as mc
+        from src import dreams
         add, changes, remove = mc.sync_plan(vault, self.metadata)
+        d_add, d_stale = dreams.sync_plan(vault, self.metadata)   # gem #20: cards the idle dream pass wrote
+        add, remove = add + d_add, set(remove) | d_stale
+        dates = mc.card_dates(vault)                 # keep since/until current: past_label() shows them
+        for m in self.metadata:
+            if m["file"] in dates:
+                m["since"], m["until"], m["key"] = dates[m["file"]]
         if not (add or changes or remove):
             return "memory: up to date"
         for m in self.metadata:
@@ -238,17 +266,28 @@ class VaultRetriever:
             e = e / e.norm(dim=1, keepdim=True).clamp_min(1e-12)
             self.embeddings = torch.cat([self.embeddings, e])
             self.metadata += [{"file": a["file"], "chunk_index": 0, "text": a["text"], "type": a["type"],
-                               "status": a["status"]} for a in add]
+                               "status": a.get("status", "active"), "since": a.get("since", ""), "until": a.get("until", ""),
+                               "key": a.get("key", "")}
+                              for a in add]
         if getattr(self, "graph", None) is not None:
             self.enable_ppr(**self.ppr_kw, vault_root=vault)   # new notes change the link graph
-        if getattr(self, "bm25_w", 0) > 0:
-            self.enable_bm25(self.bm25_w)                      # and new words
+        if getattr(self, "bm25_w", 0) > 0:                     # and new words (keep the note-name weight: it was
+            self.enable_bm25(self.bm25_w, title_w=getattr(self, "title_w", 0.0))   # reset to 0 here before v0.23.0)
+        if getattr(self, "glossary", None) is not None:
+            self.enable_glossary(vault)
         if save:
             tmp = self.index_path + ".tmp"
             torch.save({"embeddings": self.embeddings.cpu(), "metadata": self.metadata,
                         "encoder": self.encoder_name}, tmp)
             os.replace(tmp, self.index_path)
-        return f"memory: +{len(add)} cards, {len(changes)} changed, -{len(remove)}"
+        return (f"memory: +{len(add) - len(d_add)} cards, {len(changes)} changed, -{len(remove - d_stale)}"
+                + (f"; dreams: +{len(d_add)} -{len(d_stale)}" if d_add or d_stale else ""))
+
+    def enable_glossary(self, vault_root="rion_memory"):
+        """Other names for notes (src/glossary.py, gem #30), used to widen the search query."""
+        from src.glossary import Glossary
+        self.glossary = Glossary(vault_root)
+        return self
 
     def enable_ppr(self, weight=0.1, seeds=5, damping=0.5, vault_root="rion_memory"):
         """Personalized PageRank over [[wikilinks]] (src/vault_graph.py). weight 0 disables."""
@@ -484,6 +523,8 @@ def main():
                         help="bf16 halves resident weights; required for 4b on a 16 GB card")
     parser.add_argument("--tokenizer", default="data/tokenizer_v2/tokenizer.model")
     parser.add_argument("--index", default="data/vault_index.pt")
+    parser.add_argument("--no-glossary", action="store_true",
+                        help="don't widen vault queries with other names for notes (src/glossary.py, gem #30)")
     parser.add_argument("--title-weight", type=float, default=TITLE_WEIGHT,
                         help="share of keyword strength from words in the note's NAME (Cycle 103b); 0 = body only")
     parser.add_argument("--bm25-weight", type=float, default=BM25_WEIGHT,
@@ -584,6 +625,9 @@ def main():
             retriever = VaultRetriever(args.index, device)
             if args.bm25_weight > 0:
                 retriever.enable_bm25(args.bm25_weight, title_w=args.title_weight)
+            if not args.no_glossary:
+                retriever.enable_glossary()
+                print(retriever.glossary.stats())
             retriever.no_memory = args.no_memory
             try:                                  # cards saved while the model was down
                 print(retriever.sync_cards())

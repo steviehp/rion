@@ -15,6 +15,61 @@ Training and research results still go in [`TRAINING_LOG.md`](TRAINING_LOG.md). 
 
 <!-- entries below; newest first; keep the "## vX.Y.Z (YYYY-MM-DD): title" heading format (the web app parses it) -->
 
+## v0.25.0 (2026-12-11): Morning summary to the phone at 08:30 (gem #33)
+- New `scripts/morning_digest.py`: one short ntfy message each morning, built from files only (no note text or questions in it):
+  - the 4B heal: step, val, best, and an ETA from the step rate since the last digest; "NOT RUNNING" if the unit stopped;
+  - the post-heal autopilot's last line, once healing is over;
+  - Cycle 105/106 runs and the current phase, plus any code verdicts so far;
+  - yesterday's new memory cards and logged or rated answers;
+  - the dream pass's card count and the first thing that doesn't add up.
+  `--send` pushes it; without it the summary only prints.
+- New user units `~/.config/systemd/user/rion-morning.{service,timer}`: daily at 08:30, `Persistent=true` (a missed one goes out at the next boot). To turn it off: `systemctl --user disable --now rion-morning.timer`. The first summary was sent on Dec 11 at 22:47 as a test.
+- Not built: the "ask a cloud model when stuck" half of #33. It would send questions off the machine and needs a provider and your OK.
+- Tests: `tests/test_morning_digest.py` (2).
+
+## v0.24.0 (2026-12-11): Rion dreams while idle: many-note answers as cards (gem #20)
+- New `src/dreams.py`: a dream pass that works out answers spread over many notes and writes each as a short card in `rion_memory/Dreams/` (`type: dreamed`). Cards: oldest/newest by group (all companies, car makers, AI, chips, finance, tech), companies by country and US state (3–30 companies), people who founded more than one company, and companies by owner. No model is used: every card comes from company frontmatter, with the answer line first so the context budget can't cut it. Cards are rewritten only when they change, and removed when their answer no longer exists. Run it by hand with `python -m src.dreams`.
+- It also reports things that don't add up in `data/dreams_report.md`: a note that gives a company a different founding year than the company's own note. First finding: `11-References/plans/context_contamination_mitigation.md` says Porsche was founded in 1947, while Porsche.md says 1931. Reported only, never edited.
+- `rion_web.py`: a background dreamer runs after 10 quiet minutes whenever a company note changed, then has the model re-read memory. `--no-dreams` turns it off.
+- `run_rag.py`: `sync_cards` indexes dream cards (a changed card is dropped and re-added). Search only uses dream cards for ranking, list, place and count questions (`dreams.asks_many`). Without that rule, "Who founded the maker of the PCs?" lost HP's note to the founders card.
+- `src/fact_lookup.py`: "Which car company is the oldest?" was answered as "Porsche was founded in 1931". "car" is a Porsche alias (Porsche.md links [[Car]]) and "oldest" read as a founding question. A group ranking that names one company now goes to search. 796 fact-table answers are unchanged.
+- Measured: 10 many-note questions 6/10 → 10/10 with the answer in the top 3 (the earlier hits were partial, e.g. 3 of the 6 German companies). Cycle 103 checks unchanged with dreams on: company 99.4%, gate 32/32, Decision/Lesson 10/10. All 17 dream cards are found by their own title. Live: "Which car company is the oldest?" → "The oldest car company is Renault." Limit: for "Who founded more than one company?" the right card came first, but the 500M answered "The Coca-Cola Company".
+- `.gitignore`: generated files stay local (`rion_memory/Dreams/`, `data/dreams_*`, `data/mix_domains/`).
+- Tests: `tests/test_dreams.py` (7).
+
+## v0.23.0 (2026-12-11): Vault glossary: other names find the note (gem #30)
+- New `src/glossary.py`: a list of other names for vault notes. Sources: a hand-written `rion_memory/00-Core/Glossary.md` (`- **Note title**: alias, alias`; optional, not created), `aliases:` frontmatter, short forms in headings ("Concept: Supervised Fine-Tuning (SFT)"), `[[Note|shown]]` links used at least twice, and initials of 3–5 word titles that the vault itself writes. Names shared by two notes are dropped. Short forms (SFT, RAG, LoRA, RoPE, CoT, MoE) match only as written, so "rag doll", "jump rope" and "a cot" don't count. Subtitles like "(Phase 1)" and phrase-like link text don't count either.
+- Vault search widens the question with the real name: "What is SFT?" also searches "Supervised Fine-Tuning". On by default; `--no-glossary` turns it off. The note-name cutoff and past-tense check still use the question as asked. `define()` gives a note's description or first sentence.
+- Fix: a memory-card sync rebuilt the keyword index without the note-name weight, so `--title-weight` silently fell to 0 until restart. It's kept now, and the glossary refreshes on sync.
+- Measured on the current vault: 14 other names over 14 notes (11 short forms like SFT, RLHF, LoRA, plus Google, Facebook, Hewlett Packard). Alias questions "What is <alias>?" ×3 phrasings: 40/42 → 41/42 at top 3. The Cycle 103 checks are unchanged (company 99.4%, note@1 98.2%, gate 32/32, Decision/Lesson 10/10). Small, because most notes already put the short form in their heading.
+- Tests: `tests/test_glossary.py` (6).
+
+## v0.22.0 (2026-12-11): Strict code-ablation test (Cycle 106)
+- `cycles/cycle105_mix_sweep.py`: new `--mixes` (another mix file), `--rag-n` and `--dom-n` (bigger eval sets). Defaults unchanged, so Cycle 105 runs as before.
+- New `cycles/cycle106_code.py`: builds 10 mixes where only code moves (0/5/10/20/30% added to two no-code bases). The analysis gives mean ± sd over seeds and a paired difference against 0% code. A difference only counts if it passes a 95% t-test over seeds and is at least 0.01.
+- New `cycles/cycle106_run.sh`: waits for Cycle 105 phase C, pauses it before phase D, runs Cycle 106 (25M × 3 seeds, 100M × 2 seeds, 12M tokens each), then resumes phase D.
+
+## v0.21.1 (2026-12-11): Company names in brackets resolve (gem #30, first part)
+- Gem #30, first part (a different name for the same company still finds it): notes titled like "Alphabet (Google)", "Meta Platforms (Facebook)" or "HP (Hewlett-Packard)" were only known by the whole title, so "Who founded Google?", "When was Alphabet founded?" and "Where is Hewlett-Packard headquartered?" got no fact answer. Each part of a bracketed heading is now a name of its own (`src/fact_lookup.py`, tier 2b).
+- The longest name in a question wins, so "Google" inside "Google DeepMind" doesn't also count as Alphabet (which would have made it look like two companies and abstain).
+- Same 680 of 767 known questions answered with identical answers; no new alias conflicts (30 before and after). 1 new test.
+
+## v0.21.0 (2026-12-11): Facts that change over time (gem #27)
+- Gem #27 (idea from getzep/graphiti's validity windows, no code taken): facts that change over time.
+  - Fact table (`src/fact_lookup.py`): a note's frontmatter value can carry its history, e.g. `ceo: Alan Mulally (2006-2014); Jim Farley (2020-)` or `headquarters: Highland Park (1903-1917); Dearborn (1917-present)`. "Who is the CEO?" gets the current one, "Who was the CEO in 2010?" the one in office then, plus "first" and "previous". New `ceo` and `parent` fields.
+  - It abstains (hands the question to the model) on a gap, a handover year, a year before anything known, and on any question about the past where the note only holds today's value, so "Where was Ford headquartered in 1910?" no longer gets today's HQ as history. Years inside names ("Bronco SEL 2023") don't count as dates.
+  - No vault note has dated values yet, so today's answers are unchanged: 767 known questions, 680 answered, identical before and after.
+  - Memory cards (`src/memory_cards.py`, `run_rag.py`): a question about the past ("where did I use to live?", "my old…", an earlier year) brings back replaced cards, labelled "[No longer true: …]", and the card that replaced it steps aside so the 500M sees only the old fact. Forgotten cards stay hidden.
+  - Live check with two throwaway cards (deleted after): "Where do I live?" → Denver, "Where did I use to live?" → Austin.
+  - 6 new tests (`tests/test_fact_timeline.py`, `tests/test_memory_cards.py`).
+
+## v0.20.0 (2026-12-11): Data-mix sweep (Cycle 105)
+- New data-mix sweep tooling (Cycle 105), RegMix-style: which pretraining mix makes the best Rion?
+  - `cycles/cycle105_build_domains.py` streams and tokenizes 8 domains into `data/mix_domains/` (FineWeb-Edu, DCLM, Wikipedia, Cosmopedia, FineMath, Python code, reading-comprehension QA, TinyStories).
+  - `cycles/cycle105_mix_sweep.py` trains small Rion models from scratch at 25M and 100M, one per mix (8 designed + 40 random), and scores each on every domain plus Rion's RAG answer set (held out).
+  - `cycles/cycle105_analyze.py` ranks the mixes, checks whether the 25M ranking holds at 100M, fits a regression and suggests a mix (`data/mix_domains/report.md`).
+  - `cycles/cycle105_run.sh` runs it all in phases on the T2000 only, with a phone ping after each phase.
+
 ## v0.19.0 (2026-12-10): Hover help in Settings
 - Settings: hold the pointer on any setting (or tab to it) and a help bubble fades in after a moment. It says what the setting does, and for sliders and switches what each end does (◀ lower / off, ▶ higher / on), plus a tip where one helps.
 - Covers all 29 settings across Appearance, Model, Answers, Notes & facts, Research, Tools and Your data. The bubble sits under the row (above it near the bottom of the screen) and hides when you scroll.

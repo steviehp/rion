@@ -33,9 +33,13 @@ User Question
    ├─ Math expression?       ──► AST-safe Python calculator (skips LLM guesswork)
    ├─ Smalltalk / comparison? ──► Skip search (avoids retrieval distraction)
    ├─ About Rion itself?     ──► Live "About Rion" facts: version, model size (src/self_knowledge.py)
+   ├─ Simple company fact?   ──► Fact table from note frontmatter (src/fact_lookup.py): founded, HQ, CEO…;
+   │                              dated values answer "now" and "in 2010" questions, else it hands off
    └─ Factual / follow-up?    ──► Resolve pronouns ("when was IT founded?" -> active topic)
                                   and pull top-k chunks from the markdown vault: meaning + keywords +
-                                  note names (hybrid retrieval, Cycle 103)
+                                  note names (hybrid retrieval, Cycle 103); other names widen the
+                                  search ("SFT" -> Supervised Fine-Tuning), and rankings/rosters
+                                  ("oldest car maker?") come from cards the idle dream pass wrote
      │
      ▼
 2. Vault first, then the web (src/lookup_gate.py, src/web_search.py)
@@ -84,6 +88,10 @@ src/
   deep_report.py        # Research tab's long reports: outline, evidence, grounding checks, the page
   self_knowledge.py     # What Rion knows about itself (live version, model, features)
   context_pack.py       # Packs the most relevant sentences into the model's context
+  fact_lookup.py        # Fact table from note frontmatter, with dated values (who was CEO in 2010?)
+  memory_cards.py       # "Remember that…" cards; replaced ones come back for "used to" questions
+  glossary.py           # Other names for notes (SFT, LoRA, Google…) that widen vault searches
+  dreams.py             # Idle-time cards for many-note answers (oldest, by country…) + "doesn't add up" report
   speech.py             # Offline dictation (Moonshine via sherpa-onnx)
   pdf_import.py         # PDF -> Markdown note import
   webui/                # The web app's front end (React + TypeScript)
@@ -92,13 +100,16 @@ src/
   tool_dispatch.py      # AST-safe calculator + runtime result override
   tool_shell.py         # Read-only shell tool allowlist
   optim/                # Block-coordinate BAdam + SOAP optimizers for 16 GB VRAM 4B runs
-cycles/                 # 80+ standalone ablation scripts, trace generators, and pretrain loop
+cycles/                 # 100+ standalone ablation scripts, trace generators, and pretrain loop
+                        # (cycle105_*: the pretraining data-mix sweep, 25M and 100M proxies;
+                        #  cycle106_*: the strict "does code help?" test)
 rion_memory/            # Local markdown knowledge vault (~220 linked notes)
 docs/                   # Architecture specs, vault audits, and full training/ablation log
 run_vault_indexer.py    # Embeds rion_memory/ into data/vault_index.pt
 run_rag.py              # Interactive multi-turn RAG chat CLI (also the web app's engine)
 rion_web.py             # The Rion web app (chat, docs, research, dictation), port 8770
-scripts/                # scorecard.py (automated tests), bump_version.py, git hooks
+scripts/                # scorecard.py (automated tests), bump_version.py, git hooks,
+                        # heal_notify.sh + morning_digest.py (phone pings and the 08:30 summary, ntfy)
 tests/                  # Unit tests + scorecard cases (run on every commit)
 run_serving.py          # Local HTTP serving endpoint
 ```

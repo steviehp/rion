@@ -50,6 +50,8 @@ def main():
     ap.add_argument("--title-w", type=float, default=0.0, help="103b: weight of the note-name match in keyword strength")
     ap.add_argument("--min-score", type=float, default=0.30)
     ap.add_argument("--json", default=None)
+    ap.add_argument("--glossary", action="store_true", help="v0.23.0 / gem #30: widen queries with other names for notes")
+    ap.add_argument("--dreams", action="store_true", help="v0.24.0 / gem #20: add rion_memory/Dreams/ cards (not saved)")
     ap.add_argument("--show", type=int, default=0, help="print N note-bank questions hybrid fixes/breaks")
     args = ap.parse_args()
 
@@ -66,6 +68,11 @@ def main():
     fs = FactStore(args.companies)
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
         r = VaultRetriever(args.index, torch.device("cpu"))
+    if args.dreams:
+        print(r.sync_cards(save=False))
+    if args.glossary:
+        r.enable_glossary()
+        print(r.glossary.stats())
     bank = c77.build_qbank(args.companies, 95) + c77.build_hard_qbank(args.companies, 95, seed=0)
     notes = note_bank(r, args.companies)
     cases = [json.loads(l) for l in (ROOT / "tests/cases/scorecard.jsonl").read_text().splitlines() if l.strip()]
