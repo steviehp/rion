@@ -6,7 +6,7 @@ import unittest
 import torch
 
 with contextlib.redirect_stdout(io.StringIO()):
-    from run_rag import VaultRetriever
+    from backend.run_rag import VaultRetriever
 
 
 class _Enc:

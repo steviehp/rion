@@ -128,7 +128,7 @@ class PastFacts(unittest.TestCase):
         import numpy as np
         import torch
         with contextlib.redirect_stdout(io.StringIO()):
-            from run_rag import VaultRetriever
+            from backend.run_rag import VaultRetriever
 
         class Enc:
             def encode(self, texts, convert_to_numpy=True):

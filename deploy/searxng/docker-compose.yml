@@ -3,9 +3,9 @@ services:
     image: searxng/searxng:latest
     container_name: rion-searxng
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8892:8080"   # this machine only: the limiter is off, so never publish it to the network
     volumes:
       - ./settings.yml:/etc/searxng/settings.yml:ro
     environment:
-      - SEARXNG_BASE_URL=http://localhost:8080/
+      - SEARXNG_BASE_URL=http://localhost:8892/
     restart: unless-stopped

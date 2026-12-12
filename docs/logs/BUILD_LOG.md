@@ -15,6 +15,37 @@ Training and research results still go in [`TRAINING_LOG.md`](TRAINING_LOG.md). 
 
 <!-- entries below; newest first; keep the "## vX.Y.Z (YYYY-MM-DD): title" heading format (the web app parses it) -->
 
+## v0.26.2 (2026-12-12): Personal info out of the repo
+- Removed an email address from `rion_memory/01-People/Steve.md` and from the old FAISS index metadata (`data/rion_index_meta.json`).
+- `cycles/cycle37_asymmetric_ddp.py`: the LAN IP is gone; the DDP host now comes from `RION_DDP_HOST` (default 127.0.0.1).
+- A Windows username in a plan doc and a home path in `HANDOFF.md` are replaced with placeholders.
+- `.gitignore`: `rion_memory/Remembered/` (memory cards hold personal facts) is now ignored. None were tracked.
+- Checked: no ntfy topic, keys or tokens in the repo or its history.
+
+## v0.26.1 (2026-12-12): Security pass: model tool calls, checkpoint choice, framing, SearXNG port
+- Audit of the web server, the model's tools, file handling, outbound requests, the front end and the repo. Fixed:
+- **Model MCP calls (most serious):** the model could call any connected MCP tool mid-answer, and its context holds untrusted text (web results, PDFs, imported notes) that could talk it into a write or delete. Now it may only call tools the server marks read-only (MCP `readOnlyHint`). A server can opt in with `"model_tools": "all"` or out with `"none"` in `~/.config/rion/mcp.json`. The web server enforces this itself, not just the bridge. Calls you make from the MCP panel are unchanged. No MCP servers are configured right now, so nothing changes today.
+- **Checkpoint choice:** `/api/model` and the saved settings accepted any existing file as the checkpoint, including paths outside the repo, and a `.pt` is a pickle, so loading one runs code. Only the default or a model listed from `checkpoints/` is accepted now. The GPU choice must be CPU, 0 or 1.
+- **Framing:** every response now says `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `nosniff` and `no-referrer`, so another site can't load the app in a hidden frame and trick clicks in the MCP panel.
+- **SearXNG compose file** published port 8080 on every network interface with the bot limiter off, and Docker's published ports skip the firewall. It now binds `127.0.0.1:8892`, matching what Rion expects. Your running container was already local-only. The README's port and variable name are corrected too.
+- **Small ones:** the internal token is compared in constant time; a wrongly typed request field (e.g. `"rate": [1]`) gets a clean error instead of a dropped connection.
+- Checked and fine: Host/Origin/JSON-only guard, static files, doc/note/memory paths, the shell tool's jail, the calculator's power guard, web links (http/https only), markdown rendering (no raw HTML, `javascript:` links stripped), outbound requests (SearXNG and Wikipedia only), no secrets in git, `mcp.json` saved as 0600.
+- Left as is, by design: anyone on your tailnet can use the whole app, MCP panel included, when Tailscale serve is on.
+- 8 new tests in `tests/test_security.py`, including a live-server test that a write tool is refused for the model.
+
+## v0.26.0 (2026-12-12): Folders: frontend/ and backend/ at the top level
+- The web app's front end moved from `src/webui/` to a top-level `frontend/` folder.
+- The programs you run moved from the repo root to `backend/`: `rion_web.py` (web server), `run_rag.py` (chat engine), `run_vault_indexer.py`, `search_vault.py` and `run_serving.py`. Start them from the repo root, e.g. `python backend/rion_web.py`. Both servers now switch to the repo root on start, so data paths work from anywhere.
+- `src/` stays where it is: it's the shared model and retrieval library, and the running mix-sweep jobs import it.
+- `run.py`, `get_best.py` and the two Cycle 60 pause/resume PowerShell scripts moved into `scripts/`.
+- Paths updated in: the cycles and tests that import `run_rag` (now `backend.run_rag`), `bump_version.py`, `scorecard.py`, the pre-commit hook, `README.md`, `CLAUDE.md` and the Windows setup guide (`docs/plans/HANDOFF.md`).
+- **Windows side:** `git pull` moves only tracked files, so `src\webui\node_modules` and `src\webui\dist` stay behind. Run `cd frontend; npm install; npm run build` once (then delete the leftover `src\webui` folder), and start the app with `python backend\rion_web.py`.
+
+## v0.25.1 (2026-12-12): Dreams no longer flags a year that belongs to another company
+- Dreams' "things that don't add up" report wrongly flagged a plan note for saying Porsche was founded in 1947. The sentence names several companies, and 1947 was Ferrari's year.
+- The checker now skips a year when another company is named between the company and the year, or right after the year in brackets ("founded in 1947 (Ferrari)"). It then checks the nearer company instead.
+- New test in `tests/test_dreams.py`. On the real vault the report now says "Nothing found"; the 17 dream cards are unchanged.
+
 ## v0.25.0 (2026-12-11): Morning summary to the phone at 08:30 (gem #33)
 - New `scripts/morning_digest.py`: one short ntfy message each morning, built from files only (no note text or questions in it):
   - the 4B heal: step, val, best, and an ETA from the step rate since the last digest; "NOT RUNNING" if the unit stopped;

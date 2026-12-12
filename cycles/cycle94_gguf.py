@@ -57,7 +57,7 @@ def run(cmd, env=CPU_ENV, timeout=1800):
 val = np.memmap("data/pretrain_v2/val.bin", dtype=np.uint16, mode="r")
 val_text = sp.Decode(val[: (args.chunks + 4) * 512 + 2000].astype(int).tolist())
 
-import run_rag as rr
+from backend import run_rag as rr
 import cycle77_tst_ablation as c77
 from src.rag_prompt import build_prompt
 retr = rr.VaultRetriever("data/vault_index.pt", dev)

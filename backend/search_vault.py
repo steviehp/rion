@@ -7,6 +7,7 @@ calculates similarity matrix scores on the GPU using cupy GEMM, and displays the
 
 import os
 import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # repo root, for src/
 import time
 import argparse
 import torch

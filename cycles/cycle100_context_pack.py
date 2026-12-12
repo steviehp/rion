@@ -49,7 +49,7 @@ def main():
     import sentencepiece as spm
     import torch
     import cycle77_tst_ablation as c77
-    from run_rag import VaultRetriever, fit_context
+    from backend.run_rag import VaultRetriever, fit_context
     from src.fact_lookup import FactStore, per_entity_search, route_types
 
     sp = spm.SentencePieceProcessor()
@@ -118,7 +118,7 @@ class Repl:
     def __init__(self, flags, gpu="0"):
         import subprocess
         env = dict(os.environ, CUDA_DEVICE_ORDER="PCI_BUS_ID", CUDA_VISIBLE_DEVICES=gpu)
-        self.p = subprocess.Popen([sys.executable, "-u", "run_rag.py", *flags], cwd=PROJECT_DIR, text=True, env=env,
+        self.p = subprocess.Popen([sys.executable, "-u", "backend/run_rag.py", *flags], cwd=PROJECT_DIR, text=True, env=env,
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
         self.read()
 

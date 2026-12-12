@@ -19,7 +19,7 @@ import sys
 import time
 import subprocess
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo root
 TRAIN = os.path.join(HERE, "cycles", "train_1b.py")
 
 STEP_RE = re.compile(

@@ -7,6 +7,7 @@ generates dense vector embeddings using sentence-transformers, and saves the ind
 
 import os
 import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # repo root, for src/
 import argparse
 import re
 import torch

@@ -86,6 +86,17 @@ def test_mismatch_report():
     assert json.loads((v / "state.json").read_text())["mismatches"] == 1
 
 
+def test_mismatch_skips_years_that_belong_to_another_company():
+    v = make_vault()
+    (v / "02-Projects/Mixup.md").write_text(
+        "# Mixups\n\nThe model said Alpha Motors is in Munich (Beta Cars) or was founded in 1950 (Beta Cars).\n"
+        "Then Gamma Auto, unlike Echo Bank, was founded in 1880.\n")
+    run(v)
+    rep = (v / "report.md").read_text()
+    assert "Mixup.md" not in rep
+    assert "Plan.md: says Beta Cars was founded in 1949" in rep
+
+
 def test_sync_plan_adds_new_and_replaces_changed_cards():
     v = make_vault()
     run(v)

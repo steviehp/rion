@@ -78,40 +78,47 @@ Every major design choice was benchmarked before shipping — and ideas that los
 
 ## Project Layout
 
+Run everything from the repo root (`python backend/rion_web.py`, not `cd backend`).
+
 ```text
-src/
-  rion_transformer.py   # Custom PyTorch Transformer (125M / 350M / 500M / 1B / 4B presets)
-  lora.py               # Per-role LoRA adapters
-  mouth.py              # Intent parser, pronoun resolver, and retrieval gate
-  lookup_gate.py        # Vault-or-web decision (does the vault mention what was asked?)
-  web_search.py         # SearXNG + Wikipedia search, cross-checking, cache and throttle
-  deep_report.py        # Research tab's long reports: outline, evidence, grounding checks, the page
-  self_knowledge.py     # What Rion knows about itself (live version, model, features)
-  context_pack.py       # Packs the most relevant sentences into the model's context
-  fact_lookup.py        # Fact table from note frontmatter, with dated values (who was CEO in 2010?)
-  memory_cards.py       # "Remember that…" cards; replaced ones come back for "used to" questions
-  glossary.py           # Other names for notes (SFT, LoRA, Google…) that widen vault searches
-  dreams.py             # Idle-time cards for many-note answers (oldest, by country…) + "doesn't add up" report
-  speech.py             # Offline dictation (Moonshine via sherpa-onnx)
-  pdf_import.py         # PDF -> Markdown note import
-  webui/                # The web app's front end (React + TypeScript)
-  memory.py             # Hot / Warm / Cold conversation memory (compress-not-clear)
-  mesh_ops.py           # Retrieval-grounded markdown knowledge-graph edits + undo journal
-  tool_dispatch.py      # AST-safe calculator + runtime result override
-  tool_shell.py         # Read-only shell tool allowlist
-  optim/                # Block-coordinate BAdam + SOAP optimizers for 16 GB VRAM 4B runs
+frontend/               # THE WEB APP'S FRONT END (React + TypeScript + Vite)
+  src/App.tsx           #   main screen; components/ for the panels, lib/api.ts talks to the backend
+  dist/                 #   built output that rion_web.py serves (npm run build)
+backend/                # THE BACKEND: the programs you run
+  rion_web.py           #   web server, port 8770: API + serves frontend/dist
+  run_rag.py            #   the chat engine (rion_web runs it as a child; also a terminal chat)
+  run_vault_indexer.py  #   embeds rion_memory/ into data/vault_index.pt
+  search_vault.py       #   search the vault index from the terminal
+  run_serving.py        #   older local serving CLI
+src/                    # The library the backend and experiments share
+  rion_transformer.py   #   custom PyTorch Transformer (125M / 350M / 500M / 1B / 4B presets)
+  lora.py               #   per-role LoRA adapters
+  mouth.py              #   intent parser, pronoun resolver, and retrieval gate
+  lookup_gate.py        #   vault-or-web decision (does the vault mention what was asked?)
+  web_search.py         #   SearXNG + Wikipedia search, cross-checking, cache and throttle
+  deep_report.py        #   Research tab's long reports: outline, evidence, grounding checks, the page
+  self_knowledge.py     #   what Rion knows about itself (live version, model, features)
+  context_pack.py       #   packs the most relevant sentences into the model's context
+  fact_lookup.py        #   fact table from note frontmatter, with dated values (who was CEO in 2010?)
+  memory_cards.py       #   "Remember that…" cards; replaced ones come back for "used to" questions
+  glossary.py           #   other names for notes (SFT, LoRA, Google…) that widen vault searches
+  dreams.py             #   idle-time cards for many-note answers + "doesn't add up" report
+  web_docs.py           #   documents, notes and report helpers for the web app
+  speech.py             #   offline dictation (Moonshine via sherpa-onnx)
+  pdf_import.py         #   PDF -> Markdown note import
+  memory.py             #   Hot / Warm / Cold conversation memory (compress-not-clear)
+  mesh_ops.py           #   retrieval-grounded markdown knowledge-graph edits + undo journal
+  tool_dispatch.py      #   AST-safe calculator + runtime result override
+  tool_shell.py         #   read-only shell tool allowlist
+  optim/                #   block-coordinate BAdam + SOAP optimizers for 16 GB VRAM 4B runs
 cycles/                 # 100+ standalone ablation scripts, trace generators, and pretrain loop
                         # (cycle105_*: the pretraining data-mix sweep, 25M and 100M proxies;
                         #  cycle106_*: the strict "does code help?" test)
-rion_memory/            # Local markdown knowledge vault (~220 linked notes)
-docs/                   # Architecture specs, vault audits, and full training/ablation log
-run_vault_indexer.py    # Embeds rion_memory/ into data/vault_index.pt
-run_rag.py              # Interactive multi-turn RAG chat CLI (also the web app's engine)
-rion_web.py             # The Rion web app (chat, docs, research, dictation), port 8770
-scripts/                # scorecard.py (automated tests), bump_version.py, git hooks,
+scripts/                # scorecard.py (automated tests), bump_version.py, git hooks, run.py (train launcher),
                         # heal_notify.sh + morning_digest.py (phone pings and the 08:30 summary, ntfy)
-tests/                  # Unit tests + scorecard cases (run on every commit)
-run_serving.py          # Local HTTP serving endpoint
+tests/                  # unit tests + scorecard cases (run on every commit)
+rion_memory/            # local markdown knowledge vault (~220 linked notes)
+docs/                   # architecture specs, vault audits, build log and training log
 ```
 
 ---
@@ -147,9 +154,10 @@ Checkpoints (`*.pt`) and tokenized binary shards (`*.bin`) are gitignored due to
 ### 3. Build the Vault Index & Chat (`rion-500m`)
 
 ```bash
-python run_vault_indexer.py --vault rion_memory --output data/vault_index.pt
-python run_rag.py            # chat in the terminal
-python rion_web.py           # or the web app: http://127.0.0.1:8770
+python backend/run_vault_indexer.py --vault rion_memory --output data/vault_index.pt
+python backend/run_rag.py    # chat in the terminal
+python backend/rion_web.py   # or the web app: http://127.0.0.1:8770
+cd frontend && npm install && npm run build   # first time, or after front-end changes
 ```
 
 Web lookups use a local SearXNG container (optional; without it Rion falls back to Wikipedia's API):

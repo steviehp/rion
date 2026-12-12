@@ -1,7 +1,7 @@
-"""rion_web.py -- backend for the Rion web app (src/webui, React + Vite).
+"""rion_web.py -- backend for the Rion web app (frontend/, React + Vite). Run from the repo root.
 
-    python rion_web.py                    # http://127.0.0.1:8770  (serves src/webui/dist)
-    RION_WEB_GPU=0 python rion_web.py     # run the model on GPU 0 (default: CPU)
+    python backend/rion_web.py            # http://127.0.0.1:8770  (serves frontend/dist)
+    RION_WEB_GPU=0 python backend/rion_web.py     # run the model on GPU 0 (default: CPU)
 
 Design: the RAG pipeline (run_rag.py) is a CLI whose answer path prints. Rather than fork that
 pipeline, this server runs it as a child process (`run_rag.py --show-sources`, interactive mode),
@@ -26,6 +26,7 @@ import mimetypes
 import os
 import queue
 import re
+import hmac
 import secrets
 import shutil
 import subprocess
@@ -37,7 +38,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from src import deep_report as dr
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # repo root, for src/
+from src import deep_report as dr  # noqa: E402
 from src import memory_cards as mc
 from src import pdf_import
 from src import speech
@@ -47,8 +49,8 @@ from src import web_search
 from src.mcp_client import MCPManager
 from src.tool_dispatch import sanitize_external
 
-ROOT = Path(__file__).resolve().parent
-DIST = ROOT / "src" / "webui" / "dist"
+ROOT = Path(__file__).resolve().parent.parent  # the repo root; every data path is relative to it
+DIST = ROOT / "frontend" / "dist"
 def _venv_python() -> str:
     """The project's venv Python on Linux (.venv/bin/python) or Windows (.venv\\Scripts\\python.exe)."""
     for p in (ROOT / ".venv" / "bin" / "python", ROOT / ".venv" / "Scripts" / "python.exe"):
@@ -203,6 +205,15 @@ def list_models():
     return out
 
 
+GPU_CHOICES = ("", "0", "1")
+
+
+def ckpt_ok(ckpt) -> bool:
+    """Only the default or a model from list_models(). A .pt file is a pickle: loading it runs code,
+    so an API caller must not be able to point the model at any file on disk."""
+    return isinstance(ckpt, str) and (ckpt == DEFAULT_CKPT or any(m["id"] == ckpt for m in list_models()))
+
+
 class RagWorker:
     """Owns the run_rag child process; one turn at a time."""
 
@@ -215,10 +226,10 @@ class RagWorker:
         self.gpu = os.environ.get("RION_WEB_GPU", "")
         saved = load_settings()                          # last choices from the Settings panel
         self.live = clean_live(saved.get("live", {}))
-        if saved.get("ckpt") and (ROOT / saved["ckpt"]).exists():
+        if saved.get("ckpt") and ckpt_ok(saved["ckpt"]):
             self.ckpt = saved["ckpt"]
         self.think = bool(saved.get("think", False))
-        if "gpu" in saved and "RION_WEB_GPU" not in os.environ:
+        if "gpu" in saved and "RION_WEB_GPU" not in os.environ and str(saved["gpu"]) in GPU_CHOICES:
             self.gpu = str(saved["gpu"])
         self.log = collections.deque(maxlen=200)
         self.listener = None         # queue.Queue for the active turn (None = drain silently)
@@ -237,18 +248,20 @@ class RagWorker:
     def start(self, ckpt=None, think=None, gpu=None):
         with self._mu:
             if gpu is not None:
+                if str(gpu) not in GPU_CHOICES:
+                    raise ValueError("gpu must be CPU (\"\"), 0 or 1")
                 if str(gpu) == "1" and unit_active(HEAL_UNIT):
                     raise ValueError("GPU 1 is training (rion-heal-c92); pick CPU or GPU 0")
                 self.gpu = str(gpu)
             if ckpt:
-                if not (ROOT / ckpt).exists():
-                    raise ValueError(f"checkpoint not found: {ckpt}")
+                if not ckpt_ok(ckpt):
+                    raise ValueError(f"not a model in checkpoints/: {ckpt}")
                 self.ckpt = ckpt
             if think is not None:
                 self.think = bool(think)
             self.stop()
             size = "4b" if "4b" in self.ckpt else "500m"
-            cmd = capped([PY, "-u", "run_rag.py", "--show-sources", "--ckpt", self.ckpt, "--model", size], MEM_MAX)
+            cmd = capped([PY, "-u", "backend/run_rag.py", "--show-sources", "--ckpt", self.ckpt, "--model", size], MEM_MAX)
             if self.gpu not in ("", "0"):
                 cmd += ["--dtype", "bf16"]          # T2000 (GPU 0) has no bf16
             if self.think:
@@ -564,7 +577,7 @@ def start_reindex():
 def _reindex_job():
     """Rebuild data/vault_index.pt (same default command as the README), then reload the model so it
     sees new notes. CPU only and memory-capped, so it never touches the healing GPU."""
-    cmd = capped([PY, "run_vault_indexer.py"], "4G")
+    cmd = capped([PY, "backend/run_vault_indexer.py"], "4G")
     try:
         r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=1800,
                            env=dict(os.environ, CUDA_VISIBLE_DEVICES=""))
@@ -714,6 +727,19 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):  # quiet
         pass
 
+    def _internal(self) -> bool:
+        """The run_rag child, by its per-launch token (constant-time compare)."""
+        return hmac.compare_digest((self.headers.get("X-Rion-Internal") or "").encode("utf-8", "replace"),
+                                   INTERNAL_TOKEN.encode())
+
+    def end_headers(self):
+        # no other site may frame this app (clickjacking the MCP panel), and no MIME sniffing
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Content-Security-Policy", "frame-ancestors 'none'")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        super().end_headers()
+
     def _json(self, obj, code=200):
         b = json.dumps(obj).encode()
         self.send_response(code)
@@ -737,7 +763,7 @@ class Handler(BaseHTTPRequestHandler):
     # and any POST that isn't application/json (a cross-site JSON POST needs a CORS preflight, which
     # this server never answers). The run_rag child authenticates with a per-launch token instead.
     def _allowed(self, post: bool) -> bool:
-        if self.headers.get("X-Rion-Internal") == INTERNAL_TOKEN:
+        if self._internal():
             return True
         host = (self.headers.get("Host") or "").lower()
         if host not in ALLOWED_HOSTS:
@@ -884,7 +910,7 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("sample rate must be 8000 to 48000 Hz")
                 pcm = _b64(body.get("pcm"), 2 * rate * speech.MAX_SECONDS + 2)
                 return self._json({"text": speech.transcribe_pcm16(pcm, rate)})
-        except (ValueError, RuntimeError) as e:
+        except (ValueError, RuntimeError, TypeError) as e:
             return self._json({"error": str(e)}, 409)
         self._json({"error": "not found"}, 404)
 
@@ -919,7 +945,12 @@ class Handler(BaseHTTPRequestHandler):
             args = body.get("args") or {}
             if not isinstance(args, dict):
                 raise ValueError("args must be a JSON object")
-            model_turn = self.headers.get("X-Rion-Internal") == INTERNAL_TOKEN and WORKER.state == "busy"
+            by_model = self._internal()
+            if by_model and not any(t["server"] == server and t["name"] == tool and t["model_ok"]
+                                    for t in MCP.all_tools()):
+                raise ValueError(f"the model may not call {server}.{tool} on its own "
+                                 "(not marked read-only; set model_tools to \"all\" for that server to allow it)")
+            model_turn = by_model and WORKER.state == "busy"
             if model_turn:                      # the model called it mid-answer: show it in the chat
                 WORKER._emit({"type": "tool", "phase": "start", "server": server, "tool": tool, "args": args,
                               "by": "model"})
@@ -1156,7 +1187,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _static(self, path):
         if not DIST.exists():
-            return self._json({"error": "UI not built: cd src/webui && npm run build"}, 503)
+            return self._json({"error": "UI not built: cd frontend && npm run build"}, 503)
         f = (DIST / path.lstrip("/")).resolve()
         if not f.is_relative_to(DIST.resolve()) or not f.is_file():   # not a prefix test: dist-old/ would pass
             f = DIST / "index.html"             # SPA fallback
@@ -1193,4 +1224,5 @@ def main():
 
 
 if __name__ == "__main__":
+    os.chdir(ROOT)  # data/, checkpoints/ and the vault are relative to the repo root
     main()

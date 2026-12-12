@@ -179,6 +179,7 @@ def mismatches(store, vault: str) -> list[str]:
         return []
     pat = re.compile(r"\b(" + "|".join(sorted(map(re.escape, names), key=len, reverse=True)) + r")\b[^.\n]{0,60}?"
                      r"\bfounded\b[^.\n]{0,25}?\b(1[6-9]\d\d|20\d\d)\b")
+    name_res = {n: re.compile(r"\b" + re.escape(n) + r"\b") for n in names}
     out = []
     for root, dirs, files in os.walk(vault):
         dirs[:] = [d for d in dirs if d not in ("_thinking", "Templates", "_fixtures", FOLDER, ".obsidian")]
@@ -189,8 +190,18 @@ def mismatches(store, vault: str) -> list[str]:
                 continue
             path = os.path.join(root, fn)
             text = open(path, encoding="utf-8", errors="ignore").read()
-            for m in pat.finditer(text):
+            pos = 0
+            while (m := pat.search(text, pos)):
+                pos = m.end()
                 canon = names[m.group(1)]
+                # the year belongs to someone else when another company sits between the name and the year,
+                # or right after it in brackets: "... founded in 1947 (Ferrari)"
+                between = text[m.end(1):m.start(2)]
+                after = re.match(r"\s*\(([^)\n]{1,40})\)", text[m.end():])
+                if any(other.search(between) or (after and other.search(after.group(1)))
+                       for n, other in name_res.items() if names[n] != canon):
+                    pos = m.end(1)  # retry from here: the nearer company gets its own look
+                    continue
                 want = _year(store.facts[canon].get("founded"))
                 if want and int(m.group(2)) != want:
                     rel = os.path.relpath(path, vault)

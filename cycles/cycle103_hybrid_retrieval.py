@@ -59,7 +59,7 @@ def main():
     import torch
     import cycle77_tst_ablation as c77
     with contextlib.redirect_stdout(io.StringIO()):
-        from run_rag import VaultRetriever, fit_context
+        from backend.run_rag import VaultRetriever, fit_context
     from src import lookup_gate
     from src.fact_lookup import FactStore, per_entity_search, route_types
 

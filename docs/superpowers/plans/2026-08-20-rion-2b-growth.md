@@ -134,14 +134,14 @@ git commit -m "feat: add rion_4b preset (66L x 2048 x 32H, 3.4B params)"
 - Create: `src/optim/block_optim.py` (Ledzy/BAdam `block_optim.py` with a 2-line import patch)
 
 Both repos are already cloned at
-`C:\Users\YEEZYS~1\AppData\Local\Temp\claude\C--Programs-rion\d5d0faaf-aa4c-4820-b6fa-90e84be3494c\scratchpad\` (`SOAP\soap.py`, `BAdam\src\badam\block_optim.py`). If that scratchpad is gone, re-clone: `git clone --depth 1 https://github.com/nikhilvyas/SOAP.git` and `git clone --depth 1 https://github.com/Ledzy/BAdam.git`.
+a temporary scratchpad folder (`SOAP\soap.py`, `BAdam\src\badam\block_optim.py`). If that scratchpad is gone, re-clone: `git clone --depth 1 https://github.com/nikhilvyas/SOAP.git` and `git clone --depth 1 https://github.com/Ledzy/BAdam.git`.
 
 - [ ] **Step 2.1: Create the package and copy the files**
 
 ```bash
 mkdir -p src/optim
-cp "C:/Users/YEEZYS~1/AppData/Local/Temp/claude/C--Programs-rion/d5d0faaf-aa4c-4820-b6fa-90e84be3494c/scratchpad/SOAP/soap.py" src/optim/soap.py
-cp "C:/Users/YEEZYS~1/AppData/Local/Temp/claude/C--Programs-rion/d5d0faaf-aa4c-4820-b6fa-90e84be3494c/scratchpad/BAdam/src/badam/block_optim.py" src/optim/block_optim.py
+cp "<scratchpad>/SOAP/soap.py" src/optim/soap.py
+cp "<scratchpad>/BAdam/src/badam/block_optim.py" src/optim/block_optim.py
 ```
 
 Create `src/optim/__init__.py` with exactly:

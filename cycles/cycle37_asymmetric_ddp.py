@@ -47,7 +47,7 @@ def ddp_worker(rank, world_size, model_config, accum_ratio, steps, result_queue,
     os.environ["TP_SOCKET_IFNAME"] = "Ethernet"
     
     # Initialize process group using Gloo backend over physical Ethernet IP
-    dist.init_process_group("gloo", init_method="tcp://192.168.68.52:29505", rank=rank, world_size=world_size)
+    dist.init_process_group("gloo", init_method=f"tcp://{os.environ.get('RION_DDP_HOST', '127.0.0.1')}:29505", rank=rank, world_size=world_size)
     
     device = torch.device(f"cuda:{rank}")
     torch.cuda.set_device(device)

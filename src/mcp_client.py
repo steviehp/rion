@@ -138,7 +138,23 @@ def validate_cfg(name: str, cfg: dict) -> dict:
         raise ValueError("give either a command (stdio server) or a url (remote server)")
     if cfg.get("disabled"):
         out["disabled"] = True
+    mt = cfg.get("model_tools")
+    if mt not in (None, "read_only"):
+        if mt not in MODEL_TOOLS:
+            raise ValueError(f"model_tools must be one of {', '.join(MODEL_TOOLS)}")
+        out["model_tools"] = mt
     return out
+
+
+# What the MODEL may call by itself mid-answer (you can always call any tool from the MCP panel).
+# Its context holds untrusted text -- web results, PDFs, imported notes -- that could talk it into a
+# call, so by default it only gets tools the server marks read-only (MCP's readOnlyHint).
+MODEL_TOOLS = ("read_only", "all", "none")
+
+
+def model_may_call(cfg: dict, tool: dict) -> bool:
+    mode = cfg.get("model_tools", "read_only")
+    return mode == "all" or (mode == "read_only" and bool(tool.get("read_only")))
 
 
 class MCPManager:
@@ -206,7 +222,7 @@ class MCPManager:
                 if mn in seen:
                     continue
                 seen.add(mn)
-                out.append({"server": s.name, **t})
+                out.append({"server": s.name, **t, "model_ok": model_may_call(s.cfg, t)})
         return out
 
     def add(self, name: str, raw_cfg: dict, replace: bool = False):
@@ -378,8 +394,10 @@ class MCPManager:
                     while True:
                         page = await client.list_tools(cursor=cursor)
                         for t in page.tools:
+                            ann = getattr(t, "annotations", None)
                             tools.append({"name": t.name, "title": t.title, "description": (t.description or "").strip(),
-                                          "input_schema": t.input_schema, "model_name": model_name(st.name, t.name)})
+                                          "input_schema": t.input_schema, "model_name": model_name(st.name, t.name),
+                                          "read_only": bool(getattr(ann, "read_only_hint", False))})
                         cursor = page.next_cursor
                         if not cursor:
                             break

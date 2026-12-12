@@ -63,7 +63,7 @@ def run_checks() -> dict:
     m = re.search(r"Ran (\d+) tests", t.stderr)
     out["unit_tests"] = {"ok": t.returncode == 0, "ran": int(m.group(1)) if m else 0,
                          "tail": "" if t.returncode == 0 else t.stderr[-1500:]}
-    webui = ROOT / "src" / "webui"
+    webui = ROOT / "frontend"
     if (webui / "node_modules").is_dir():
         t = subprocess.run([shutil.which("npx") or "npx", "--no-install", "tsc", "-p", "tsconfig.app.json", "--noEmit"], cwd=webui,
                            capture_output=True, text=True)
@@ -89,7 +89,7 @@ def would_look_up(q: str) -> bool:
     if _RETRIEVER is None:
         import contextlib, io, torch
         sys.argv = sys.argv[:1]
-        from run_rag import BM25_WEIGHT, TITLE_WEIGHT, VaultRetriever
+        from backend.run_rag import BM25_WEIGHT, TITLE_WEIGHT, VaultRetriever
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             _RETRIEVER = VaultRetriever(str(ROOT / "data" / "vault_index.pt"), torch.device("cpu"))
             _RETRIEVER.enable_bm25(BM25_WEIGHT, title_w=TITLE_WEIGHT)          # rank chunks exactly as the app does

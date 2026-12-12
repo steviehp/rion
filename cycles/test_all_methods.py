@@ -179,7 +179,7 @@ def main():
                    "--max-lr", "1e-9"], 3600,
          lambda o: "[badam]" in o and "[eval]" in o and "nan" not in o.lower()),
 
-        ("serve", ["run_rag.py", "--model", "4b", "--dtype", "bf16",
+        ("serve", ["backend/run_rag.py", "--model", "4b", "--dtype", "bf16",
                    "--ckpt", CKPT_4B_SFT, "--query", "When was Ford founded?"], 1800,
          lambda o: "1903" in o),
     ]

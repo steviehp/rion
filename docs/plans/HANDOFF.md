@@ -31,7 +31,7 @@ The watchdog that did this ran inside the old chat and **stops with it**. Restar
 background task (it only reads; it exits, waking Claude, if the unit stops, the log goes silent for 25 min, or the loss turns NaN/inf):
 
 ```bash
-/home/_homeos/Projects/rion/scratch/heal_watchdog.sh
+~/Projects/rion/scratch/heal_watchdog.sh
 ```
 
 Before starting it, check no other copy is running: `pgrep -af heal_watchdog`.
@@ -111,22 +111,22 @@ pip install -r requirements.txt
 |---|---|---|
 | `checkpoints/rion-500m-rag-mt2/best.pt` | 2.0 GB | chatting (the 500M) |
 | `models/asr/` (whole folder) | 120 MB | dictation (optional) |
-| `data/vault_index.pt` | 3 MB | optional: or rebuild it with `python run_vault_indexer.py` |
+| `data/vault_index.pt` | 3 MB | optional: or rebuild it with `python backend\run_vault_indexer.py` |
 
 The 4B checkpoints and the 13 GB pretraining data stay on Linux.
 
 **5. Web app UI** (built files aren't in git). Needs Node.js 20 or newer:
 ```powershell
-cd src\webui
+cd frontend
 npm install
 npm run build
-cd ..\..
+cd ..
 ```
 
 **6. Run it:**
 ```powershell
-python run_rag.py      # chat in the terminal
-python rion_web.py     # or the web app: http://127.0.0.1:8770
+python backend\run_rag.py      # chat in the terminal
+python backend\rion_web.py     # or the web app: http://127.0.0.1:8770
 ```
 - On Windows the web app runs the model without the Linux memory cap (`systemd-run` doesn't exist there); since
   v0.16.3 it falls back by itself. If the desktop has one GPU, choose GPU 0 under Settings.

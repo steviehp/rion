@@ -6,7 +6,7 @@
     python scripts/bump_version.py major --release "First release"   # 1.0, only when Steve says so
     python scripts/bump_version.py --show            # print the current version
 
-Updates VERSION and src/webui/package.json, and inserts
+Updates VERSION and frontend/package.json, and inserts
 "## vX.Y.Z (YYYY-MM-DD): title" + a placeholder bullet at the top of docs/logs/BUILD_LOG.md.
 Fill in the bullets afterwards. See BUILD_LOG.md for when to use patch / minor / major.
 """
@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 VERSION = ROOT / "VERSION"
-PKG = ROOT / "src" / "webui" / "package.json"
+PKG = ROOT / "frontend" / "package.json"
 LOG = ROOT / "docs" / "logs" / "BUILD_LOG.md"
 MARKER = "<!-- entries below;"
 

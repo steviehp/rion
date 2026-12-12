@@ -76,6 +76,8 @@ def _generic(arg: str) -> str:
     tools = _req("/api/mcp/tools")["tools"]
     match = None
     for t in tools:
+        if not t.get("model_ok"):
+            continue
         if head in (f"{t['server']}.{t['name']}", f"{t['server']}/{t['name']}", t["model_name"]):
             match = t
             break
@@ -85,7 +87,7 @@ def _generic(arg: str) -> str:
 
 
 def register_all() -> int:
-    tools = _req("/api/mcp/tools")["tools"]
+    tools = [t for t in _req("/api/mcp/tools")["tools"] if t.get("model_ok")]
     for t in tools:
         register(ToolSpec(t["model_name"], _make_handler(t["server"], t["name"], t.get("input_schema")),
                           trust="verify", timeout_s=CALL_TIMEOUT_S + 10, max_arg_chars=4000, max_out_chars=4000))

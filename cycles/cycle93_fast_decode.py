@@ -13,7 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT); sys.path.insert(0, os.path.join(ROOT, "cycles"))
 os.chdir(ROOT)
 import sentencepiece as spm
-import run_rag as rr
+from backend import run_rag as rr
 import cycle77_tst_ablation as c77
 from src.rion_transformer import RionConfig, load_for_inference
 from src.fast_decode import FastDecoder

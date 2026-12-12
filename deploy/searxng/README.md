@@ -25,7 +25,7 @@ many engines, with no API key, no tracking, and no rate limits.
 3. Verify the JSON API works:
 
    ```bash
-   curl "http://localhost:8080/search?q=test&format=json" | head
+   curl "http://localhost:8892/search?q=test&format=json" | head
    ```
 
    You should get JSON with a `results` array. If you get HTML or a 403,
@@ -33,16 +33,19 @@ many engines, with no API key, no tracking, and no rate limits.
 
 ## Point RION at it
 
-The research server reads the `SEARXNG_URL` env var (default
-`http://localhost:8080`). To use a different host/port:
+Rion reads the `RION_SEARX_URL` env var (default `http://127.0.0.1:8892`, which is what the
+compose file publishes, on this machine only). To use a different host/port:
 
 ```bash
 # Windows (PowerShell)
-$env:SEARXNG_URL = "http://localhost:8080"
+$env:RION_SEARX_URL = "http://127.0.0.1:8892"
 
 # macOS / Linux
-export SEARXNG_URL="http://localhost:8080"
+export RION_SEARX_URL="http://127.0.0.1:8892"
 ```
+
+Keep it bound to `127.0.0.1`: `limiter: false` means anyone who can reach the port can use it
+as a free search proxy, and Docker's published ports skip the host firewall.
 
 Then launch the GUI server as usual. In the Deep Research tab, pick **Web** or
 **Both** from the source dropdown.

@@ -16,7 +16,7 @@ import torch
 import torch.nn.functional as F
 
 # Ensure repo directory is in path
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # repo root, for src/
 from src.rion_transformer import RionTransformer, RionConfig
 from cycles.train_1b import Tokenizer
 

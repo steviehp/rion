@@ -33,7 +33,7 @@ import re
 import torch
 import torch.nn.functional as F
 
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # repo root, for src/
 from src.rion_transformer import RionTransformer, RionConfig
 from src.rag_prompt import build_prompt, STOP_STRINGS, SYSTEM_PROMPT, THINK_HINT
 from src.rion_text import sanitize
@@ -1319,4 +1319,5 @@ def main():
 
 
 if __name__ == "__main__":
+    os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # paths are repo-root relative
     main()

@@ -40,8 +40,8 @@ def main():
     import cycle77_tst_ablation as c77
     from cycle103_hybrid_retrieval import note_bank
     with contextlib.redirect_stdout(io.StringIO()):
-        import run_rag
-        from run_rag import VaultRetriever, fit_context
+        from backend import run_rag
+        from backend.run_rag import VaultRetriever, fit_context
     from src import lookup_gate, mouth
     from src.fact_lookup import FactStore, per_entity_search, route_types
 

@@ -11,9 +11,9 @@ if ! out=$("$PY" -m unittest discover -s tests 2>&1); then
   echo "pre-commit: unit tests FAILED; commit stopped."
   exit 1
 fi
-if git diff --cached --name-only | grep -q '^src/webui/src/'; then
+if git diff --cached --name-only | grep -q '^frontend/src/'; then
   echo "pre-commit: UI type check..."
-  if ! (cd src/webui && npx --no-install tsc -p tsconfig.app.json --noEmit); then
+  if ! (cd frontend && npx --no-install tsc -p tsconfig.app.json --noEmit); then
     echo "pre-commit: UI type check FAILED; commit stopped."
     exit 1
   fi
