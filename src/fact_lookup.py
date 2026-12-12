@@ -33,7 +33,105 @@ import os
 import re
 import glob
 
-FIELDS = ("founded", "founders", "headquarters", "industry", "known_for")
+FIELDS = ("founded", "founders", "headquarters", "industry", "known_for", "ceo", "parent")
+
+# Facts that are true once and stay true. Every other field can change, so a
+# question about the past ("Where was Ford headquartered in 1910?") must not be
+# answered from today's value -- see _when() and answer().
+IMMUTABLE = {"founded", "founders"}
+
+# ---------------------------------------------------------------------------
+# Facts that change over time (gem #27, idea from getzep/graphiti's validity
+# windows; no code taken). A frontmatter value can carry its history as dated
+# segments, in any order:
+#
+#     ceo: Alan Mulally (2006-2014); Mark Fields (2014-2017); Jim Farley (2020-)
+#     headquarters: Highland Park, Michigan (1903-1917); Dearborn, Michigan, USA (1917-present)
+#
+# A segment is "value (FROM-TO)", "value (FROM-)", "value (FROM-present)" or
+# "value (since FROM)". The open-ended one is the current fact. A value only
+# counts as a timeline when EVERY segment is dated with a range, so an ordinary
+# "the iPhone (2007)" stays a plain value.
+# ---------------------------------------------------------------------------
+_SEG_RE = re.compile(
+    r"^(?P<v>.+?)\s*\(\s*(?:since\s+(?P<s0>\d{4})|(?P<s>\d{4})\s*[-–—]\s*"
+    r"(?P<e>\d{4}|present|now|today)?)\s*\)\s*$", re.I)
+
+
+_GROUP_RANK = re.compile(r"\b(which|what)\b.*\b(oldest|newest|youngest|earliest|latest|most recent)\b|"
+                         r"\b(oldest|newest|youngest|earliest|latest)\s+(?:\w+\s+){0,2}(companies|company|makers?|"
+                         r"brands?|firms?|labs?|automakers?)\b", re.I)
+
+
+def _timeline(value):
+    """'A (2006-2014); B (2020-)' -> [(value, start, end_or_None), ...] sorted by
+    start, or None when the value is not (entirely) a dated history."""
+    segs = [s.strip() for s in str(value or "").split(";") if s.strip()]
+    if not segs:
+        return None
+    out = []
+    for s in segs:
+        m = _SEG_RE.match(s)
+        if not m:
+            return None
+        start = int(m.group("s0") or m.group("s"))
+        e = m.group("e")
+        end = int(e) if e and e.isdigit() else None
+        if end is not None and end < start:
+            return None
+        out.append((m.group("v").strip(), start, end))
+    return sorted(out, key=lambda t: t[1])
+
+
+# When a question asks about: a year ("in 2015", "as of 2015", "before 2015"),
+# the earliest value ("first CEO", "originally"), the one before the current
+# ("former", "previous", "used to"), or, with none of these, now.
+_BEFORE_RE = re.compile(r"\bbefore\s+(1[5-9]\d\d|20\d\d)\b", re.I)
+_FIRST_RE = re.compile(r"\b(first|original|originally|initially)\b", re.I)
+_PREV_RE = re.compile(r"\b(former|previous|previously|prior|used to)\b", re.I)
+_YEAR_Q_RE = re.compile(r"\b(1[5-9]\d\d|20\d\d)\b")
+
+
+def _when(question, field):
+    """('year', y) | ('first', None) | ('prev', None) | ('now', None).
+    Time words only count for fields that change: "Was BMW founded before
+    1920?" is still a plain `founded` question."""
+    q = question or ""
+    if field in IMMUTABLE:
+        return ("now", None)
+    m = _BEFORE_RE.search(q)
+    if m:
+        return ("year", int(m.group(1)) - 1)
+    m = _YEAR_Q_RE.search(q)
+    if m:
+        return ("year", int(m.group(1)))
+    if _FIRST_RE.search(q):
+        return ("first", None)
+    if _PREV_RE.search(q):
+        return ("prev", None)
+    return ("now", None)
+
+
+def _span(start, end):
+    return f"{start}–{end}" if end is not None else f"since {start}"
+
+
+def pick(timeline, when):
+    """The (value, start, end) segment a question asks for, or None (abstain)."""
+    kind, year = when
+    if not timeline:
+        return None
+    if kind == "year":
+        hits = [t for t in timeline if t[1] <= year and (t[2] is None or year <= t[2])]
+        # a handover year (one term's last, the next's first) has two answers
+        return hits[0] if len(hits) == 1 else None
+    if kind == "first":
+        return timeline[0]
+    if kind == "prev":
+        closed = [t for t in timeline if t[2] is not None]
+        return closed[-1] if closed else None
+    current = [t for t in timeline if t[2] is None]
+    return current[0] if len(current) == 1 else None
 
 # Question shapes we deliberately REFUSE even though a later pattern would match.
 # "Where was BMW founded?" asks for a founding location; the vault stores
@@ -50,6 +148,8 @@ _INTENT = [
     ("founded",     re.compile(r"\b(when|what year|which year)\b.*\bfound", re.I)),
     ("founded",     re.compile(r"\bfounded\s+(first|earlier|before|sooner)\b", re.I)),
     ("founded",     re.compile(r"\b(older|oldest|earliest|came first|come first)\b", re.I)),
+    ("ceo",         re.compile(r"\b(ceo|chief executive|who (runs|ran|leads|led|heads|headed))\b", re.I)),
+    ("parent",      re.compile(r"\b(who owns|who owned|owned by|parent company|owner of)\b", re.I)),
     ("founders",    re.compile(r"\bwho\b.*\b(found|start|create|establish)", re.I)),
     ("headquarters", re.compile(r"\b(where|which city|what city|located|based|"
                                 r"headquarter)", re.I)),
@@ -149,6 +249,7 @@ class FactStore:
         self.display = {}     # canonical -> H1 display name ("Johnson & Johnson")
         self.tier = {}        # alias -> tier that claimed it
         self.conflicts = []   # (alias, kept, dropped, tier) -- reported by cycle90
+        self.timelines = {}   # canonical -> {field: [(value, start, end_or_None), ...]}
 
         notes = []
         for path in sorted(glob.glob(os.path.join(companies_dir, "*.md"))):
@@ -159,7 +260,19 @@ class FactStore:
                 continue
             canon = stem.lower()
             self.stem[canon] = stem
-            self.facts[canon] = {k: _unlink(v) for k, v in fm.items() if k in FIELDS}
+            self.facts[canon] = {}
+            for k, v in fm.items():
+                if k not in FIELDS:
+                    continue
+                v = _unlink(v)
+                tl = None if k in IMMUTABLE else _timeline(v)
+                if tl:
+                    self.timelines.setdefault(canon, {})[k] = tl
+                    now = pick(tl, ("now", None))
+                    if now:                 # no open-ended segment -> no current fact
+                        self.facts[canon][k] = now[0]
+                else:
+                    self.facts[canon][k] = v
             notes.append((canon, stem, text, body))
 
         for canon, stem, _text, _body in notes:                      # tier 1
@@ -170,6 +283,15 @@ class FactStore:
             if m:
                 self.display[canon] = m.group(1).strip()
                 self._claim(m.group(1).strip().lower(), canon, 2)
+        for canon, _stem, _text, body in notes:                      # tier 2b
+            # gem #30: "# Alphabet (Google)" answers to "Alphabet" and to "Google", not only to
+            # "Alphabet Google"; "Twitter (formerly X)" style brackets too. Claimed after every
+            # full heading, so a part never takes a name another note's heading owns.
+            m = re.search(r"^#\s+(.+?)\s*\((?:formerly\s+|also\s+)?([^)]+)\)\s*$", body, re.M)
+            if m:
+                for part in (m.group(1), *re.split(r"\s*/\s*|\s*,\s*", m.group(2))):
+                    if len(_norm(part)) >= 3:
+                        self._claim(part.lower(), canon, 2)
         for canon, _stem, text, _body in notes:                      # tier 3
             for link in re.findall(r"\[\[([^\]|#]+)", text):
                 self._claim(link.replace("-", " ").lower(), canon, 3)
@@ -288,19 +410,27 @@ class FactStore:
         "Anthropic or OpenAI" and "OpenAI or Anthropic" resolved identically.
         """
         q = " " + _norm(question) + " "
-        hits = {}                              # canonical -> [first pos, longest alias]
+        found = []                             # (start, end, canon)
         for alias, canon in self.alias.items():
             if len(alias) < 3:
                 continue
             pos = q.find(f" {alias} ")
             if pos == -1:
                 continue
+            found.append((pos, pos + len(alias) + 1, canon))
+        # The longest name wins: "Google" must not also count inside "Google DeepMind" (gem #30
+        # gave Alphabet the name "Google"), or a one-company question looks like two and abstains.
+        found = [f for f in found if not any(o[2] != f[2] and o[0] <= f[0] and f[1] <= o[1]
+                                             and (o[1] - o[0]) > (f[1] - f[0]) for o in found)]
+        hits = {}                              # canonical -> [first pos, longest alias]
+        for pos, end, canon in found:
+            alias_len = end - pos - 1
             prev = hits.get(canon)
             if prev is None:
-                hits[canon] = [pos, len(alias)]
+                hits[canon] = [pos, alias_len]
             else:
                 prev[0] = min(prev[0], pos)
-                prev[1] = max(prev[1], len(alias))
+                prev[1] = max(prev[1], alias_len)
         return [c for c, _ in sorted(hits.items(), key=lambda kv: kv[1][0])]
 
     def get(self, entity, field):
@@ -335,7 +465,7 @@ class FactStore:
         if not ents:
             return None
 
-        if self.is_comparison(question) and len(ents) >= 2:
+        if self.is_comparison(question) and len(ents) >= 2 and field not in ("ceo", "parent"):
             dated = []
             for e in ents:
                 y = self.get(e, "founded")
@@ -349,6 +479,12 @@ class FactStore:
                         "field": "founded", "entities": [e for _y, e in dated],
                         "kind": "compare"}
 
+        # A ranking over a group: "Which car company is the oldest?" names at most one company (here "car" is a
+        # Porsche alias, from Porsche.md linking [[Car]]) but asks about all of them. Answering for that one
+        # company is wrong; search has the group's dream card (gem #20, v0.24.0).
+        if field == "founded" and len(ents) == 1 and _GROUP_RANK.search(question):
+            return None
+
         # Ambiguity guard. Two or more companies are named and this is not a
         # comparison we can order, so there is no single right slot: "Who founded
         # Anthropic and OpenAI?" has two answers and the path below emits exactly
@@ -358,11 +494,26 @@ class FactStore:
             return None
 
         e = ents[0]
+        name = self._display(e)
+        when = _when(self._strip_names(question), field)
+        tl = self.timelines.get(e, {}).get(field)
+        if tl:
+            seg = pick(tl, when)
+            if seg is None:
+                return None
+            return {"answer": _phrase_timed(name, field, seg, when), "field": field,
+                    "entities": [e], "kind": field, "when": when[0],
+                    "since": seg[1], "until": seg[2]}
+        if when[0] != "now":
+            # A question about the past, and all we hold is today's value of a
+            # fact that can change: answering would state the present as history.
+            return None
         val = self.get(e, field)
         if not val:
             return None
-        name = self._display(e)
         phrasing = {
+            "ceo": f"{name}'s CEO is {val}.",
+            "parent": f"{name} is owned by {val}.",
             "founded": f"{name} was founded in {val}.",
             "founders": f"{name} was founded by {val}.",
             "headquarters": f"{name} is headquartered in {val}.",
@@ -371,6 +522,15 @@ class FactStore:
         }
         return {"answer": phrasing[field], "field": field,
                 "entities": [e], "kind": field}
+
+    def _strip_names(self, question):
+        """The question with every known name blanked out, so a year inside a
+        name ("Ford-Bronco-SEL-2023") is not read as "in 2023"."""
+        q = " " + _norm(question) + " "
+        for alias in sorted(self.alias, key=len, reverse=True):
+            if len(alias) >= 3 and f" {alias} " in q:
+                q = q.replace(f" {alias} ", " _ ")
+        return q
 
     def _display(self, canon):
         """The note's H1, which is the only place the real display name exists.
@@ -394,6 +554,28 @@ class FactStore:
         if stem:
             return stem.replace("-", " ")
         return canon.replace("-", " ").title()
+
+
+_TIMED = {
+    # field: (now, in-year, first, previous); {n}=name {v}=value {y}=year
+    "ceo": ("{n}'s CEO is {v}", "In {y}, {n}'s CEO was {v}", "{n}'s first CEO was {v}",
+            "{n}'s previous CEO was {v}"),
+    "parent": ("{n} is owned by {v}", "In {y}, {n} was owned by {v}", "{n} was first owned by {v}",
+               "{n} was previously owned by {v}"),
+    "headquarters": ("{n} is headquartered in {v}", "In {y}, {n} was headquartered in {v}",
+                     "{n} was first headquartered in {v}", "{n} was previously headquartered in {v}"),
+    "industry": ("{n} operates in {v}", "In {y}, {n} operated in {v}", "{n} first operated in {v}",
+                 "{n} previously operated in {v}"),
+    "known_for": ("{n} is known for {v}", "In {y}, {n} was known for {v}", "{n} was first known for {v}",
+                  "{n} was previously known for {v}"),
+}
+
+
+def _phrase_timed(name, field, seg, when):
+    v, start, end = seg
+    i = {"now": 0, "year": 1, "first": 2, "prev": 3}[when[0]]
+    s = _TIMED[field][i].format(n=name, v=v, y=when[1])
+    return f"{s} ({_span(start, end)})."
 
 
 # ---------------------------------------------------------------------------

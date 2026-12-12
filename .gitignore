@@ -38,3 +38,9 @@ models/
 data/traces/
 autoresearch/*.out
 data/cache/
+
+# --- Generated on each machine (gem #20 dream pass, Cycle 105/106 data) ---
+rion_memory/Dreams/
+data/dreams_report.md
+data/dreams_state.json
+data/mix_domains/

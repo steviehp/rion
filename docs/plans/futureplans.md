@@ -461,7 +461,7 @@ Curated from current GitHub repos and papers — filtered strictly for **single-
     - **Plain English:** Takes `Section 7 (KV-Cache RAG)` to its logical extreme. Instead of retrieving 3 separate markdown chunks per question, Stanford's Hazy Research freezes the LLM weights, runs offline **"self-study"** (generating synthetic multi-hop Q&A over a folder of notes/code), and trains a tiny **~512-token KV-cache prefix file (`vault.cartridge`, just a few MB)** that holds the compressed knowledge of the *entire* folder.
     - **Why this is wild for Rion:** Snap `companies.cartridge` or `codebase.cartridge` straight into Rion's KV cache at startup like an N64 cartridge — `0` retrieval latency, **26× higher throughput**, and multi-hop facts across notes are already baked together inside the cartridge without touching Rion's base weights.
 
-20. **Let Rion "Dream" Over Your Notes While Your PC Is Idle (`5×` Less Live Compute, `+13–18%` Accuracy) — [`letta-ai/sleep-time-compute`](https://github.com/letta-ai/sleep-time-compute)**
+20. **(DONE v0.24.0: many-note answers worked out from company facts while idle; model-written dreams wait for a free GPU) Let Rion "Dream" Over Your Notes While Your PC Is Idle (`5×` Less Live Compute, `+13–18%` Accuracy) — [`letta-ai/sleep-time-compute`](https://github.com/letta-ai/sleep-time-compute)**
     - **Plain English:** Instead of forcing a small 500M model to figure out hard comparisons and multi-note connections on the clock in `180 ms`, **Sleep-Time Compute** runs in the background whenever the machine is idle (or whenever a note in `rion_memory/` changes). It anticipates follow-up/comparison questions, pre-computes verified answers and graph links (guarded by `src/mesh_ops.py`!), and indexes them so live chat turns a hard multi-step reasoning problem into an instant lookup.
 
 ---
@@ -495,7 +495,7 @@ Spotted in Threads/Instagram screenshots. Ideas only, no copied code: check each
 26. **(DONE v0.16.7) Security Pass on the Web App ("15 Ways Your Vibe-Coded App Will Get Hacked" video)**
     - **Plain English:** `rion_web.py` is reachable over Tailscale. Check prompt injection via web results and notes, upload type checks, path traversal on every file route, a rate limit on `/api/chat`, no secrets (`.env`) in git, and escaping of note and chat text in the UI.
 
-27. **Facts That Change Over Time (Temporal Knowledge Graph) — [`getzep/graphiti`](https://github.com/getzep/graphiti)**
+27. **(DONE v0.21.0) Facts That Change Over Time (Temporal Knowledge Graph) — [`getzep/graphiti`](https://github.com/getzep/graphiti)**
     - **Plain English:** Memory cards already close old facts with `since`/`until`. Extend the same validity windows to facts pulled from vault notes, so "where does X work" returns the newest fact and "where did X work in 2024" still works.
 
 28. **(DONE v0.17.0, ntfy) Phone Ping When Healing Crashes or Finishes — `termchat.app` idea**
@@ -504,7 +504,7 @@ Spotted in Threads/Instagram screenshots. Ideas only, no copied code: check each
 29. **Small Model First, Big Model When Needed (model-routing post)**
     - **Plain English:** Answer easy questions with the 500M and hand off to the 4B when retrieval confidence is low or the answer looks unsure, the same way Claude Code setups route cheap work to small models.
 
-30. **Concept Map for the Vault — NVIDIA Auto Ontology**
+30. **(DONE v0.21.1 + v0.23.0: bracketed company names resolve; vault glossary widens searches with other names) Concept Map for the Vault — NVIDIA Auto Ontology**
     - **Plain English:** A glossary of aliases and definitions per entity, so questions that use a different word for the same thing still find it. Overlaps with the fact store and Cycle 88; maybe later.
 
 31. **Learn From Past Sessions — [`microsoft/TokenEconomizer`](https://github.com/microsoft/TokenEconomizer)**
@@ -513,7 +513,7 @@ Spotted in Threads/Instagram screenshots. Ideas only, no copied code: check each
 32. **Knowledge Triples Inside Attention — AtlasKV paper (HKUST + Huawei)**
     - **Plain English:** Plugs knowledge-graph triples straight into attention instead of the prompt (KBLaM line). Research only: needs adapter training on the 4B. The "RAG is cooked" framing is hype.
 
-33. **Morning Digest + "Ask the Cloud Only When Stuck" (local Qwen MoE post)**
+33. **(DIGEST DONE v0.25.0, 08:30 ntfy; cloud escalation not built, needs a provider and your OK) Morning Digest + "Ask the Cloud Only When Stuck" (local Qwen MoE post)**
     - **Plain English:** A daily 08:30 summary pushed to the phone, and an optional, visible escalation to a cloud model when the local one fails. Maybe later.
 
 Skipped from the same batch: code-graph and diagram-design (coding-agent tools, not Rion), the nginx post, and the hermes-agent / langflow / ragflow list (already covered by memory cards and citations).

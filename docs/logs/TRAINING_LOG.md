@@ -2917,3 +2917,58 @@ with the served hybrid retriever (PageRank off, as in run_rag; a first run had i
   only 97.4 → 97.7%, so it was dropped; the question wins outright.
 - Live: C-Suite now gets the Concept + Decision notes and explains the roles (the 500M still rambles at the end).
   Decision 003, Ford, "maker of the Model T" (→ Henry Ford) and the version answer are right.
+
+## Cycle 105: which pretraining data mix? (2026-12-11, T2000, running)
+`data/pretrain_v2` (the 7B tokens behind the 500M and the 4B heal) is 90% FineWeb-Edu and 10% TinyStories: no code,
+maths, Wikipedia or question-answer text. Llama 3's mix is roughly 50% general, 25% maths/reasoning, 17% code and 8%
+multilingual. Cycle 105 measures the mix instead of guessing, RegMix-style: many small models, one per mix, then
+a regression from mix weights to loss.
+
+- **Domains** (`cycles/cycle105_build_domains.py`, streamed, v2 tokenizer, ~60M train + 0.6M val tokens each):
+  fineweb_edu, dclm (DCLM baseline), wiki (Wikipedia 2023-11 en), cosmopedia (Cosmopedia v2, synthetic textbooks),
+  math (FineMath 4+), code (codeparrot-clean: Python only, as The Stack is gated), qa (SQuAD grouped by passage + SciQ
+  + BoolQ: passage, then questions and answers; 7.3M tokens, all there is) and tinystories.
+- **Mixes** (48): 8 designed (current 90/10, my proposal, uniform, web only, Llama-like, SmolLM-like, knowledge-heavy,
+  QA-heavy) plus 40 random Dirichlet draws (alpha 0.2–2, so some are spiky and some even). QA is capped at 15%.
+- **Models:** RionTransformer from scratch, ctx 512. 25M = 8L × 384, 100M = 16L × 640 (99.8M). 6M tokens per run
+  at both sizes, AdamW, cosine, 16k tokens per step.
+- **Scores:** loss on each domain's val split, plus **rag**: Rion's real job, the `rag_sft_v2_mt16` val set (answer from
+  retrieved passages), loss on the answer tokens only, never trained on. rag is the main target; the average over
+  domains is the all-round check.
+- **Hardware limit:** the PRO 2000 is healing the 4B, so this runs on the T2000 only. It has no tensor cores: fp16
+  measured 3× slower than fp32 (2.0k vs 6.0k tok/s), so it runs in fp32. That's ~7k tok/s at 25M (~15 min per run) and
+  ~1.4k tok/s at 100M (~70 min per run). Hence 6M tokens per run: short, but enough to rank mixes; the 100M runs
+  test whether the ranking holds.
+- **Phases** (`cycles/cycle105_run.sh`, unit `rion-c105-sweep`): A 25M × (8 designed + 16 random) ~6 h, B 100M ×
+  8 designed ~9 h, C 25M × the other 24 random ~6 h, D 100M × 40 random ~2 days. Results go to
+  `data/mix_domains/results.jsonl` and `report.md`, with a phone ping after each phase.
+- Phase A, 25M, first look (23 of 24 runs, Dec 11 09:05; full table in `data/mix_domains/report.md`):
+  - Rion's current mix (90% FineWeb-Edu, 10% TinyStories) came 21st of 23 on the rag loss (6.565). The best was the designed qa_heavy mix (6.011): FineWeb-Edu 40, Wiki 20, Cosmopedia 15, QA 15, DCLM 10.
+  - Web-only (FineWeb-Edu + DCLM) came 18th. Mixes heavy on one source (74% code, 83% math, 50% TinyStories) came last.
+  - The RegMix fit is trustworthy: leave-one-out rank correlation 0.76 on rag and 0.86 on the average over domains.
+  - Predicted best for rag: DCLM 28, Wiki 27, FineWeb-Edu 20, QA 13, Math 7, the rest under 2 each.
+  - Per 10 points added (negative helps rag): QA -0.11, Wiki -0.07, DCLM -0.05, FineWeb-Edu -0.05; Code, Cosmopedia and TinyStories +0.02 each.
+  - Caveat: 6M tokens per run is very short, so these losses rank the mixes but don't say how good any model is. Phase B (100M on the designed mixes) checks whether the order holds at larger size.
+- Phase A done at 09:11. The 24th run, r015 (FineWeb-Edu 63, DCLM 21, Wiki 14), placed 17th. With all 24 runs, the fit's rank correlation is 0.74 on rag and 0.88 on the average.
+  - Predicted best for rag is now DCLM 40, Wiki 22, FineWeb-Edu 14, QA 13, Math 5, the rest about 2 each.
+  - The conclusion hasn't changed: more DCLM, Wiki and QA; less of everything else.
+- Phase B done at 18:21: 100M models (99.8M params, 6M tokens each) on the 8 designed mixes.
+  - RAG ranking: knowledge 6.009, qa_heavy 6.043, uniform 6.151, llama_like 6.201, proposal 6.217, smol_like 6.248, web_only 6.473, current 6.620 (last).
+  - **The ranking holds at the larger size.** Spearman rank correlation between 25M and 100M is 0.95 on rag and 0.98 on the average over domains. The current mix is last at both sizes.
+  - The two Wiki-plus-QA mixes swap places for first (25M: qa_heavy; 100M: knowledge). Uniform climbs from 13th of 23 to 3rd of 8.
+  - The 100M losses are barely lower than the 25M ones, because 6M tokens is far too few for a 100M model. That makes it a test of ranking, not of quality.
+- Phase C (the other 24 random mixes at 25M) started at 18:21. After the first 2 of them, the rag fit's leave-one-out correlation is 0.71. Its predicted best leans further to Wiki: Wiki 43, DCLM 28, QA 12, FineWeb-Edu 7, Math 6.
+- Results still to follow: phase C, then phase D, which is paused for Cycle 106 and resumes after it.
+
+## Cycle 106: does code in the mix help or hurt? (strict test, running)
+- Why: in Cycle 105 code looked mildly bad for rag (+0.025 per 10 points in the fit). But every mix there moved many weights at once, each ran once, and runs were only 6M tokens. Code is often said to help reasoning, so it gets a test of its own.
+- Setup: two no-code bases, "knowledge" (the 100M winner) and "wiki_lean" (the Cycle 105 fit's pick: Wiki 43, DCLM 28, QA 12, FineWeb-Edu 7, Math 6). Code goes in at 0, 5, 10, 20 and 30%, with everything else scaled down. Only code moves.
+- Stricter than Cycle 105:
+  - 3 seeds per mix at 25M and 2 at 100M (knowledge base at 0, 10 and 20% code);
+  - 12M tokens per run instead of 6M;
+  - 1200 RAG examples instead of 400, and 160 windows per domain instead of 48;
+  - a difference only counts if it beats the seed noise (paired t-test, 95%) and is at least 0.01;
+  - "avg_no_code" is reported because more code always lowers code loss.
+- Runs on the T2000 after Cycle 105 phase C (about 4 am Dec 12): about 17 h at 25M, then about 15 h at 100M. Report: `data/mix_domains/report_c106.md`.
+- Results to follow.
+

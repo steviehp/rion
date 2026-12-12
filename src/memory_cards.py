@@ -169,6 +169,35 @@ def forget(vault, file: str, today: str | None = None) -> dict:
     return card
 
 
+_PAST = re.compile(r"\b(used to|use to|previously|formerly|former|my old|our old|before|back then|originally|"
+                   r"at first|anymore|any more|no longer)\b", re.I)
+_YEAR = re.compile(r"\b(19\d\d|20\d\d)\b")
+
+
+def asks_past(question: str, today: str | None = None) -> bool:
+    """Does the question ask what USED to be true ("where did I use to live", "my old address", "in 2024")?
+    Then replaced (superseded) cards are fair game again -- labelled as past by past_label(). Gem #27.
+    A card's `since` is the day you told Rion, not the day the fact became true, so a year in the
+    question only switches past mode on; it does not pick a card by date."""
+    q = question or ""
+    if _PAST.search(q):
+        return True
+    this_year = int((today or date.today().isoformat())[:4])
+    return any(int(y) < this_year for y in _YEAR.findall(q))
+
+
+def past_label(meta: dict) -> str:
+    """Prefix for a replaced card's text when it is shown, so the model and the reader see it is history."""
+    since, until = meta.get("since", ""), meta.get("until", "")
+    span = ", ".join(x for x in (f"remembered {since}" if since else "", f"replaced {until}" if until else "") if x)
+    return f"[No longer true{': ' + span if span else ''}] "
+
+
+def card_dates(vault) -> dict:
+    """{file: (since, until, key)} for every card on disk."""
+    return {c["file"]: (c.get("since", ""), c.get("until", ""), c.get("key", "")) for c in list_cards(vault)}
+
+
 def sync_plan(vault, metadata: list[dict]) -> tuple[list[dict], dict, set]:
     """Compare the cards on disk with a search index's chunk metadata.
     Returns (to_add: [{file, text, type, status}], status_changes: {file: status}, to_remove: {file})."""
@@ -178,7 +207,8 @@ def sync_plan(vault, metadata: list[dict]) -> tuple[list[dict], dict, set]:
         f = m["file"].replace("\\", "/")
         if f.startswith(FOLDER + "/"):
             indexed[f] = m.get("status", "")
-    add = [{"file": f, "text": c["body"], "type": TYPE, "status": c.get("status", "active")}
+    add = [{"file": f, "text": c["body"], "type": TYPE, "status": c.get("status", "active"),
+            "since": c.get("since", ""), "until": c.get("until", ""), "key": c.get("key", "")}
            for f, c in on_disk.items() if f not in indexed]
     changes = {f: c.get("status", "active") for f, c in on_disk.items()
                if f in indexed and indexed[f] != c.get("status", "active")}
