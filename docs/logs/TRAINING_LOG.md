@@ -3057,3 +3057,5 @@ Six arms added to `autoresearch/queue_pro2000.json` (the post-heal autopilot's s
 same baseline): canon+gated plus differential attention, plus mHC (4 lanes), plus Engram (hashed 2/3-gram
 tables), plus Titans-style memory; nGPT alone; a BLT-style byte model alone, scored in bits per byte on exactly
 the same 151,181 bytes of validation text as the token models. All passed a CPU smoke test. Results go here.
+Note for reading the BLT arm: runs before v0.29.2 reported bytes as `tokens`/`tok_s`; from v0.29.2 they are
+token-equivalents (÷ ~4.6 bytes per token), with the raw count under `bytes`. The BLT arm runs after this fix.

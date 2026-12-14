@@ -15,6 +15,15 @@ Training and research results still go in [`TRAINING_LOG.md`](TRAINING_LOG.md). 
 
 <!-- entries below; newest first; keep the "## vX.Y.Z (YYYY-MM-DD): title" heading format (the web app parses it) -->
 
+## v0.29.2 (2026-12-13): Review fixes; Cycle 108 harness switches
+- Cycle 108 tooling (shipped in v0.29.1's commit without its own entry): `autoresearch/train.py` gained six architecture switches (`--diff-attn`, `--ngpt`, `--hc N`, `--engram`, `--titans`, `--blt`) and `--device cpu` for smoke tests; all off = the old baseline. New scripts `cycles/cycle108_kvtc.py`, `cycle108_search_headroom.py`, `cycle108_kv_knowledge.py`.
+- The byte-level arm (`--blt`) now reports `bytes` separately, and `tokens` / `tok_s` as token-equivalents (bytes ÷ the validation text's bytes per token), so its speed compares with the token arms. It used to report bytes as tokens, about 4.6× too high.
+- "How old is X?" gives a company's age only when X is the company's own name. "How old is ChatGPT?", "the CEO of Ford?" and "the Ford Mustang?" used to get the maker's founding age; now they go to the notes.
+- `grep` stops walking folders once it has counted 10,000 matches. Before, only the current folder stopped.
+- The repeat-call check trims only the ends of a tool's input. `grep a  b` and `grep a b` are different calls again.
+- Lessons no longer fails on a usage line whose prompt `ctx` isn't a positive number.
+- 4 new tests (written first). 215 tests pass.
+
 ## v0.29.1 (2026-12-13): Fact store: 'when did X start' wording
 - The fact store answers founding years asked with other verbs: "In what year did X start?", "When did X begin?", "When was X established / incorporated?", "When did X get started?". Cycle 108 found it declined all 20 such questions (it was right on every one it did answer). Now 60/60 on that set.
 - Only when the whole subject is one company's name, so "When did the Ford strike start?" and "When did Ford start making the Model T?" still go to the notes.

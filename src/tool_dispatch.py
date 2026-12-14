@@ -254,7 +254,7 @@ def dispatch(name: str, arg: str, budget: TurnBudget) -> str:
         return _err("UNKNOWN_TOOL", name)
     if len(arg) > spec.max_arg_chars:
         return _err("BAD_ARGS", "arg too long")
-    key = (name, " ".join(arg.split()))
+    key = (name, arg.strip())             # ends only: inner spaces can change the answer (grep "a  b")
     budget.streak = budget.streak + 1 if key == budget.last_key else 1
     budget.last_key = key
     if spec.pure and key in budget.cache:

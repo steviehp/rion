@@ -206,9 +206,17 @@ def answer(question: str, now: datetime | None = None, founded=None) -> str | No
 def founded_from(store):
     """`founded` for answer(), over a FactStore: the one company a "how old is X" question names, and
     the year from its note. None when it names none, several, or the note has no founding year."""
+    from src.fact_lookup import _norm
+
     def founded(question):
         ents = store.entities_in(question)
         if len(ents) != 1:
+            return None
+        m = _HOW_OLD.match(_clean(question))
+        subj = re.sub(r"^the ", "", _norm(m.group(1))) if m else ""
+        # the company's own name only (tiers 1, 2, 6: file name, heading, short name). Not "the CEO of Ford",
+        # and not a product the note links to ("ChatGPT", "Mustang" are tier 3-5 aliases of their maker).
+        if store.alias.get(subj) != ents[0] or store.tier.get(subj) not in (1, 2, 6):
             return None
         m = re.search(r"\b(1[5-9]\d\d|20\d\d)\b", str(store.get(ents[0], "founded") or ""))
         if not m:

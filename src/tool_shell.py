@@ -142,6 +142,8 @@ def _grep(arg: str) -> str:
                 continue
             if total >= MAX_COUNT:
                 break
+        if total >= MAX_COUNT:
+            break                                 # and stop walking further folders
     if not hits:
         return "(no matches)"
     if total > len(hits):

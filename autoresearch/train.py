@@ -531,6 +531,13 @@ def logits_fn(x):
         return fwd(x)
 
 ev = evaluate_bytes(model) if args.blt else harness.evaluate(logits_fn, args.ctx, dev)
+if args.blt:
+    # the counter above counted BYTES (~4.6 per token): report them as such, and tokens/tok_s as
+    # token-equivalents so the arm's throughput compares with the token models
+    _w = harness.eval_windows()
+    _bpt = float(harness._token_bytes()[_w[:, 1:]].sum()) / _w[:, 1:].size
+    ev["bytes"] = tokens
+    tokens = round(tokens / _bpt)
 print("RESULT_JSON:" + json.dumps({
     **ev, "tokens": tokens, "steps": step, "train_s": round(train_s, 1),
     "tok_s": round(tokens / train_s), "params_m": round(n_params / 1e6, 2),

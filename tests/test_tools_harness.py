@@ -288,3 +288,51 @@ class FoundedWording(unittest.TestCase):
 
     def test_who_started_still_means_founders(self):
         self.assertEqual(self.ans("Who started Nvidia?")[0], "founders")
+
+
+# ---------------------------------------------------------------------------------------------------
+# v0.29.2: code-review fixes.
+
+class ReviewFixes(unittest.TestCase):
+    def test_how_old_only_for_the_company_itself(self):
+        from src.fact_lookup import FactStore
+        f = date_tool.founded_from(FactStore())
+        self.assertIn("1903", ans("how old is Ford?", founded=f))
+        self.assertIn("1903", ans("how old is the Ford Motor Company?", founded=f))
+        for q in ("how old is ChatGPT?", "how old is the CEO of Ford?", "how old is the Ford Mustang?"):
+            self.assertIsNone(ans(q, founded=f), q)
+
+    def test_grep_cap_stops_the_whole_walk(self):
+        from src import tool_shell
+        d = tempfile.mkdtemp()
+        for sub in ("a", "b", "c"):
+            os.makedirs(os.path.join(d, sub))
+            Path(d, sub, "x.md").write_text("ford\n" * 20)
+        seen = []
+        real_walk = os.walk
+
+        def walk(root):
+            for item in real_walk(root):
+                seen.append(item[0])
+                yield item
+        with mock.patch.dict(os.environ, {"RION_SHELL_ROOT": d}), \
+                mock.patch.object(tool_shell, "MAX_COUNT", 10), mock.patch.object(tool_shell, "MAX_HITS", 3), \
+                mock.patch.object(tool_shell.os, "walk", walk):
+            out = tool_shell._grep("ford")
+        self.assertIn("of 10+ matches", out)
+        self.assertLessEqual(len(seen), 2, seen)          # the root, then the first folder: stop there
+
+    def test_repeat_key_keeps_inner_spaces(self):
+        from src import tool_dispatch as td
+        td.register(td.ToolSpec("echo_test", lambda a: f"[{a}]", trust="trusted", timeout_s=1,
+                                max_arg_chars=20, max_out_chars=50))
+        b = td.TurnBudget()
+        self.assertEqual(td.dispatch("echo_test", "a  b", b), "<result>[a  b]</result>")
+        self.assertEqual(td.dispatch("echo_test", "a b", b), "<result>[a b]</result>")       # not a repeat
+        self.assertIn("REPEAT", td.dispatch("echo_test", " a b ", b))                        # ends only
+
+    def test_lessons_skip_odd_ctx(self):
+        from src import lessons
+        turns = [{"route": "vault", "outcome": "answered", "secs": 1.0,
+                  "prompt": {"tokens": 400, "prefill_ms": 100, "ctx": ctx}} for ctx in ("1024", None, 0, 1024)]
+        self.assertEqual(lessons.build(turns)["prompt"]["max_fill"], 0.39)

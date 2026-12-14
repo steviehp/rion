@@ -129,7 +129,8 @@ def _prompt_summary(turns: list[dict]) -> dict:
     return {"turns": len(ps),
             "median_tokens": round(statistics.median(p["tokens"] for p in ps)),
             "median_prefill_ms": round(statistics.median(p["prefill_ms"] for p in ps)),
-            "max_fill": round(max(p["tokens"] / p["ctx"] if p.get("ctx") else 0.0 for p in ps), 2),
+            "max_fill": round(max(p["tokens"] / p["ctx"] if isinstance(p.get("ctx"), (int, float)) and p["ctx"] > 0
+                                  else 0.0 for p in ps), 2),
             "trimmed": sum(1 for p in ps if p.get("dropped"))}
 
 
