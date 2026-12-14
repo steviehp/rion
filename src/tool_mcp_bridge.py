@@ -90,7 +90,8 @@ def register_all() -> int:
     tools = [t for t in _req("/api/mcp/tools")["tools"] if t.get("model_ok")]
     for t in tools:
         register(ToolSpec(t["model_name"], _make_handler(t["server"], t["name"], t.get("input_schema")),
-                          trust="verify", timeout_s=CALL_TIMEOUT_S + 10, max_arg_chars=4000, max_out_chars=4000))
+                          trust="verify", timeout_s=CALL_TIMEOUT_S + 10, max_arg_chars=4000, max_out_chars=4000,
+                          pure=bool(t.get("read_only"))))     # the server's own read-only flag
     register(ToolSpec("mcp", _generic, trust="verify", timeout_s=CALL_TIMEOUT_S + 10,
-                      max_arg_chars=4000, max_out_chars=4000))
+                      max_arg_chars=4000, max_out_chars=4000, pure=False))   # can reach any tool
     return len(tools)

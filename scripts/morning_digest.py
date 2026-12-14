@@ -152,28 +152,54 @@ def dreams() -> str | None:
         return None
     line = f"Dreams: {st['cards']} many-note answer cards"
     if st.get("mismatches"):
-        rep = (R / "data/dreams_report.md").read_text(encoding="utf-8", errors="ignore")
-        first = re.search(r"^- .*?: says (.+?)\.?$", rep, re.M)
+        # counts only, like lessons(): the push goes through ntfy, so no note text leaves the machine
         n = st["mismatches"]
-        line += f"; {n} thing{'s' if n != 1 else ''} in your notes {'don' if n != 1 else 'doesn'}'t add up"
-        if first:
-            line += f" (e.g. a note says {first.group(1)})"
+        line += (f"; {n} thing{'s' if n != 1 else ''} in your notes {'don' if n != 1 else 'doesn'}'t add up "
+                 f"(see data/dreams_report.md)")
     return line + "."
+
+
+def lessons() -> str | None:
+    """How many tips Settings -> Data -> Lessons has (gem #31). Counts only: the push goes through
+    ntfy, so no question text or topic names leave the machine."""
+    try:
+        if str(R) not in sys.path:
+            sys.path.insert(0, str(R))
+        from src import lessons as ls
+        r = ls.load(30)
+    except Exception:                       # noqa: BLE001  the digest must still go out
+        return None
+    if r["turns"] < ls.MIN_TURNS or not r["tips"]:
+        return None
+    n, gaps = len(r["tips"]), len(r["gaps"])
+    line = f"Lessons: {n} tip{'s' if n != 1 else ''} from your last {r['turns']} chats"
+    if gaps:
+        line += f", {gaps} topic{'s' if gaps != 1 else ''} your notes keep missing"
+    return line + " (Settings → Data)."
 
 
 def build(day: date | None = None, now: float | None = None, state: dict | None = None) -> str:
     day, now = day or date.today(), now or time.time()
     state = {} if state is None else state
-    parts = [p for p in (heal(state, now), post_heal(), mix_tests(), yesterday(day), dreams()) if p]
+    parts = [p for p in (heal(state, now), post_heal(), mix_tests(), yesterday(day), dreams(), lessons()) if p]
     return f"{day:%a %b %-d}\n" + ("\n".join(f"• {p}" for p in parts) if parts else "• Nothing to report.")
 
 
 def send(text: str) -> bool:
-    topic = os.environ.get("RION_NTFY_TOPIC") or (Path.home() / ".config/rion/ntfy_topic").read_text().strip()
+    try:
+        topic = (os.environ.get("RION_NTFY_TOPIC")
+                 or (Path.home() / ".config/rion/ntfy_topic").read_text().strip())
+    except OSError:
+        print("no ntfy topic: write one to ~/.config/rion/ntfy_topic", file=sys.stderr)
+        return False
     req = urllib.request.Request(f"{SERVER}/{topic}", data=text[:3900].encode("utf-8"),
                                  headers={"Title": "Rion morning", "Tags": "rion,sunrise", "Priority": "low"})
-    with urllib.request.urlopen(req, timeout=20) as r:
-        return 200 <= r.status < 300
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return 200 <= r.status < 300
+    except OSError as e:                      # offline at 08:30: say so, and keep the last state for the ETA
+        print(f"couldn't reach {SERVER}: {getattr(e, 'reason', e)}", file=sys.stderr)
+        return False
 
 
 def main() -> int:
@@ -186,8 +212,9 @@ def main() -> int:
     if "--send" in sys.argv:
         ok = send(text)
         print("sent" if ok else "send failed")
-        STATE.parent.mkdir(parents=True, exist_ok=True)
-        STATE.write_text(json.dumps(state))       # the ETA compares against the last SENT digest
+        if ok:                                    # the ETA compares against the last SENT digest
+            STATE.parent.mkdir(parents=True, exist_ok=True)
+            STATE.write_text(json.dumps(state))
         return 0 if ok else 1
     return 0
 

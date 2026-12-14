@@ -2960,7 +2960,7 @@ a regression from mix weights to loss.
 - Phase C (the other 24 random mixes at 25M) started at 18:21. After the first 2 of them, the rag fit's leave-one-out correlation is 0.71. Its predicted best leans further to Wiki: Wiki 43, DCLM 28, QA 12, FineWeb-Edu 7, Math 6.
 - Results still to follow: phase C, then phase D, which is paused for Cycle 106 and resumes after it.
 
-## Cycle 106: does code in the mix help or hurt? (strict test, running)
+## Cycle 106: does code in the mix help or hurt? (strict test, done 2026-12-13): it hurts, no code for now
 - Why: in Cycle 105 code looked mildly bad for rag (+0.025 per 10 points in the fit). But every mix there moved many weights at once, each ran once, and runs were only 6M tokens. Code is often said to help reasoning, so it gets a test of its own.
 - Setup: two no-code bases, "knowledge" (the 100M winner) and "wiki_lean" (the Cycle 105 fit's pick: Wiki 43, DCLM 28, QA 12, FineWeb-Edu 7, Math 6). Code goes in at 0, 5, 10, 20 and 30%, with everything else scaled down. Only code moves.
 - Stricter than Cycle 105:
@@ -2970,5 +2970,90 @@ a regression from mix weights to loss.
   - a difference only counts if it beats the seed noise (paired t-test, 95%) and is at least 0.01;
   - "avg_no_code" is reported because more code always lowers code loss.
 - Runs on the T2000 after Cycle 105 phase C (about 4 am Dec 12): about 17 h at 25M, then about 15 h at 100M. Report: `data/mix_domains/report_c106.md`.
-- Results to follow.
+- Finished 2026-12-13 08:03 (36 runs: 30 at 25M, 6 at 100M). Full tables: `data/mix_domains/report_c106.md`.
 
+**Result: code never helped. Every mix with code had a higher (worse) rag loss than the same base without it, and the gap grows with the share of code.**
+
+| model | base | 5% | 10% | 20% | 30% |
+|---|---|---|---|---|---|
+| 25M | knowledge | +0.066 (noise) | +0.167 (noise) | **+0.307 worse** | **+0.397 worse** |
+| 25M | wiki_lean | +0.059 (noise) | +0.122 (noise) | +0.201 (noise) | +0.295 (noise) |
+| 100M | knowledge | | **+0.126 worse** | **+0.170 worse** | |
+
+(rag loss against the same base at 0% code, paired over seeds; "worse" = beats the seed noise at 95% and is at least 0.01.)
+
+- It isn't only rag. avg_no_code, wiki, qa and math all get worse with code too; only code loss improves (6.0 → 3.9–4.5), which is expected and not what Rion needs.
+- "Noise" here means the seeds disagreed too much to call it. The direction is the same in all 10 code mixes, and none is better than its no-code base.
+- Small at 5% (+0.06), so a little code isn't a disaster, but there is no gain to pay for.
+- Matches Cycle 105's fit (+0.025 rag per 10 points of code) with a stricter test.
+
+**Decision: no code in the 500M pretraining mix.** Steve: "we need more research before we teach how to code."
+
+**Open before trying code again** (not tested here: all of this was from-scratch pretraining, 12M tokens, judged by loss). Queued as **Cycle 107**, `docs/plans/futureplans.md` 9E:
+1. **Scale and length.** "Code helps reasoning" results come from much larger models and runs. 25M/100M on 12M tokens may be too small to see any benefit. Check at 500M with a longer run before ruling it out for good.
+2. **When, not whether.** Code added only in a late stage (annealing / mid-training) instead of from step 0, so it can't take room from knowledge early on.
+3. **Measure tasks, not loss.** Loss can't show a reasoning gain. Add a small task eval (multi-step math, following a procedure, tool-call format) and compare 0% vs 5% code on it.
+4. **Fine-tune instead.** Teach code (and tool use) to the healed 4B through SFT/LoRA, where it doesn't compete with pretraining knowledge.
+5. **Which code.** Plain code vs code with explanations (comments, notebooks, textbook-style), which the papers that report gains tend to use.
+
+
+## Cycle 108: every "cut" gem tested against what Rion has now (2026-12-13, partly running)
+The nine gems the plan was about to cut without a test, each measured against what Rion does today.
+Scripts: `cycles/cycle108_kvtc.py`, `cycles/cycle108_search_headroom.py`, `cycles/cycle108_kv_knowledge.py`,
+new switches in `autoresearch/train.py`. Results in `data/cycle108/`.
+
+### #39 KV-cache compression (KVTC idea), 500M, CPU, 48 held-out windows
+Prefill 448 tokens, compress the cache (first 4 and last 32 tokens kept exact), score the next 64 tokens.
+
+| method | bits/value | smaller by | perplexity change | cache at 1,024 tokens |
+|---|---|---|---|---|
+| exact (now) | 16 | 1× | 0 | 126 MB |
+| q8 blocks (llama.cpp-style) | 8.5 | 1.9× | +0.00% | 67 MB |
+| **q4 blocks (llama.cpp-style)** | 4.5 | 3.6× | **+0.12%** (±0.2) | 35 MB |
+| KVTC, half the components, 8-bit | 4.0 | 4× | +0.61% (±0.4) | 32 MB |
+| KVTC, quarter, 8-bit | 2.0 | 8× | +5.1% | 16 MB |
+| KVTC, quarter, 4-bit | 1.0 | 16× | +6.1% | 8 MB |
+| KVTC, eighth, 4-bit | 0.5 | 32× | +17.4% | 4 MB |
+
+- At the same size, plain 4-bit blocks cost about a fifth of what KVTC does. KVTC only wins on size past 4×, and
+  there the quality cost is 5–17%. This KVTC is simplified (no entropy coding, no per-component bit allocation),
+  which would shrink it further but not close a fivefold quality gap.
+- The 500M's whole cache is 126 MB at 1,024 tokens: nothing needs shrinking today.
+- **Verdict: cut KVTC.** If the 4B's long chats ever need a smaller cache, use plain q8/q4 (llama.cpp has both).
+
+### #14/#38 teaching search through RL (Search-R1, ZeroSearch, Tina): how much is left to win?
+40 fresh questions the gate was never tuned on (`data/cycle108/fresh_routing.jsonl`: 16 vault, 12 real but not
+in the vault, 5 live, 5 made up, 2 smalltalk).
+- Routing (vault or web): **40/40** right. The tuned scorecard: 48/48.
+- Retrieval: **15/16** fresh vault questions find the right note in the top 3 (tuned set: 99.4%). The one miss
+  is two-step: "Who founded the company behind Claude?" needs Claude → Anthropic (the same miss as Cycle 91).
+- **Verdict: cut.** RL would cost GPU-days to win at most 1 question in 56. A link rule (model note → maker) fixes
+  the two-step case for free.
+
+### #19 Cartridges and #32 knowledge triples inside attention (KBLaM/AtlasKV), 500M frozen, CPU
+30 questions per set (10 companies × founded / founders / HQ), asked in a wording never used in training.
+Set A = 10 well-known companies (the cartridge's corpus), set B = 10 others. The triple adapters were trained on
+the other 75 companies, so A and B test facts they never trained on.
+
+| arm | set A | set B | notes |
+|---|---|---|---|
+| closed book (no notes) | 3/30 | 3/30 | the floor |
+| **note in the prompt (today's path, perfect retrieval)** | **29/30** | **29/30** | misses: Anthropic "former members of OpenAI", BMW "founded in Munich" |
+| fact store (today, answers first) | 20/30, 10 declined | 20/30, 10 declined | right every time it answered; declined all "In what year did X start?" |
+| cartridge (#19), 256 positions for a 3,232-token corpus | 26/30 | not trained | mixes companies up: "Nvidia was founded by Jared Nvidia and Edson Amodei", "Boeing is based in Dearborn" |
+| triples in attention (#32), 285 KB tokens | 3/30 | 5/30 | no better than closed book; only 7/30 even on companies it trained on |
+
+- **Cartridge: cut.** It does compress about 13× and keeps 87% of the answers, but it loses to simply putting the
+  note in the prompt (97%), invents mixed-up facts (Rion's worst failure), took 14 minutes to train for 10
+  companies, and has to be retrained every time a note changes (memory cards and dreams change the vault daily).
+- **Triples in attention: cut.** 600 adapter steps on the CPU didn't learn to read the injected facts at all. The
+  paper trains far longer; even so, the fact store already answers these exactly with no training.
+- **Found along the way:** the fact store declines "In what year did X start?" because its pattern only knows
+  "found". Declining is safe (the question falls through to the notes), but it's a cheap rule fix: add
+  "start/started/began/established" to the founded pattern in `src/fact_lookup.py` (line 152).
+
+### #7, #16, #17, #18 design gems: queued, results pending
+Six arms added to `autoresearch/queue_pro2000.json` (the post-heal autopilot's step 5, PRO 2000, 900 s × 3 seeds,
+same baseline): canon+gated plus differential attention, plus mHC (4 lanes), plus Engram (hashed 2/3-gram
+tables), plus Titans-style memory; nGPT alone; a BLT-style byte model alone, scored in bits per byte on exactly
+the same 151,181 bytes of validation text as the token models. All passed a CPU smoke test. Results go here.

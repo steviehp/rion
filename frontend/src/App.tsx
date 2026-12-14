@@ -17,6 +17,10 @@ import { uid, useChats, type Msg } from './lib/chats'
 
 export type View = 'chat' | 'docs' | 'research'
 
+// Rion couldn't answer: same wording src/usage_log.py treats as a refusal
+const STUCK = /\b(i (do not|don't|couldn't|could not) (know|find)|nothing i found answers|the context does not contain)\b/i
+const looksStuck = (m: Msg) => !m.error && !m.stopped && !(m.tools?.length) && (!m.text.trim() || STUCK.test(m.text))
+
 export default function App() {
   const { chats, create, update, remove, removeAll } = useChats()
   const [activeId, setActiveId] = useState<string | null>(() => localStorage.getItem('rion.active'))
@@ -38,7 +42,10 @@ export default function App() {
   const [researchSeed, setResearchSeed] = useState<string | null>(null)
   const [shortcuts, setShortcuts] = useState(false)
   const [about, setAbout] = useState<Pick<AppSettings, 'version' | 'changelog'> | null>(null)
+  const [cloudOn, setCloudOn] = useState(false)
   useEffect(() => { api.settings().then((s) => setAbout({ version: s.version, changelog: s.changelog })).catch(() => {}) }, [])
+  // re-read when Settings closes, so turning the cloud fallback on shows its button straight away
+  useEffect(() => { if (!settingsOpen) api.settings().then((s) => setCloudOn(s.cloud.enabled && s.cloud.ready)).catch(() => {}) }, [settingsOpen])
   const abortRef = useRef<AbortController | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const stickRef = useRef(true)
@@ -198,11 +205,31 @@ export default function App() {
 
   const stop = () => abortRef.current?.abort()
 
+  // gem #33: put the question to the cloud model; its answer goes right under Rion's, marked as cloud
+  const askCloud = async (index: number) => {
+    const c = active
+    const prev = c?.messages[index - 1]
+    // only a plain question goes out: never Rion's own text, never a file's question without the file
+    const q = prev?.role === 'user' && !prev.attached && !prev.file ? prev.text : ''
+    if (!c || !q.trim()) return
+    const cid = c.id
+    const aid = uid()
+    const bot: Msg = { id: aid, role: 'assistant', text: '', streaming: true, cloud: { model: 'cloud' } }
+    update(cid, (x) => ({ ...x, messages: [...x.messages.slice(0, index + 1), bot, ...x.messages.slice(index + 1)] }))
+    const patch = (f: (m: Msg) => Msg) => update(cid, (x) => ({ ...x, messages: x.messages.map((m) => (m.id === aid ? f(m) : m)) }))
+    try {
+      const r = await api.askCloud(q)
+      patch((m) => ({ ...m, text: r.text, streaming: false, cloud: { model: r.model, ms: r.ms } }))
+    } catch (e) {
+      patch((m) => ({ ...m, streaming: false, error: (e as Error).message }))
+    }
+  }
+
   const msgs = active?.messages ?? []
   const lastUser = [...msgs].reverse().find((m) => m.role === 'user')
   const last = msgs[msgs.length - 1]
   // a tool turn can't be replayed (its arguments aren't stored), so only plain questions regenerate
-  const canRegen = !busy && last?.role === 'assistant' && !!lastUser?.text && !lastUser.attached
+  const canRegen = !busy && last?.role === 'assistant' && !last.cloud && !!lastUser?.text && !lastUser.attached
   const regenerate = () => { if (canRegen && lastUser) send(lastUser.text, undefined, undefined, true) }
   const edit = (text: string) => setSeed({ text, n: Date.now() })
 
@@ -292,6 +319,7 @@ export default function App() {
                 {active.messages.map((m, i) => m.role === 'user'
                   ? <UserMessage key={m.id} m={m} onEdit={busy ? undefined : edit} />
                   : <AssistantMessage key={m.id} m={m} onRegenerate={i === active.messages.length - 1 && canRegen ? regenerate : undefined}
+                    onAskCloud={cloudOn && !m.streaming && !m.cloud && !active.messages[i + 1]?.cloud && active.messages[i - 1]?.role === 'user' && !active.messages[i - 1]?.attached && !active.messages[i - 1]?.file && looksStuck(m) ? () => askCloud(i) : undefined}
                     onOpenNote={openNote} onSaveDoc={(text) => newDoc(active.messages[i - 1]?.text?.slice(0, 80) || active.title, text)}
                     question={active.messages[i - 1]?.text} chatId={active.id} />)}
               </div>

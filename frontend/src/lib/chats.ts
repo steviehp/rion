@@ -28,6 +28,7 @@ export interface Msg {
   stats?: { tokens: number; tps: number; secs?: number }
   traceId?: string        // saved as a rateable training example (file/tool answers)
   memory?: string         // this reply saved a memory card (rion_memory/Remembered/...)
+  cloud?: { model: string; ms?: number }   // answered by the cloud model you set up (gem #33)
   error?: string
   streaming?: boolean
   stopped?: boolean

@@ -68,17 +68,31 @@ US_STATES = {"Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado
              "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"}
 
 
+# "Tbilisi, Georgia" is the country; "Atlanta, Georgia" the US state. A US state's card is titled
+# "Georgia, USA" so the two never share one.
+GEORGIA_COUNTRY_CITIES = {"Tbilisi", "Batumi", "Kutaisi", "Rustavi", "Zugdidi", "Gori", "Poti"}
+STATE_ALSO_COUNTRY = {"Georgia"}
+
+
 def _places(hq: str) -> list[tuple[str, str, str]]:
     """[(country, US state or "", city)] for each location: "Toronto, Canada & San Francisco, USA" is two;
     "San Francisco, California" is in the USA."""
     out = []
-    for loc in re.split(r"\s*(?:&|;|\band\b)\s*", re.sub(r"\(.*?\)", "", hq or "")):
+    locs = []
+    for loc in re.split(r"\s*[&;]\s*", re.sub(r"\(.*?\)", "", hq or "")):
+        # "and" joins two places only when both halves are places ("Austin, Texas and Berlin, Germany"),
+        # not inside a name ("Port of Spain, Trinidad and Tobago")
+        halves = re.split(r"\s+and\s+", loc)
+        locs += halves if len(halves) > 1 and all("," in h for h in halves) else [loc]
+    for loc in locs:
         parts = [p.strip() for p in loc.split(",") if p.strip()]
         if not parts:
             continue
         last = {"United States": "USA", "US": "USA", "U.S.": "USA", "United Kingdom": "UK",
                 "England": "UK"}.get(parts[-1], parts[-1])
-        if last in US_STATES:
+        if last == "Georgia" and parts[0] in GEORGIA_COUNTRY_CITIES:
+            out.append(("Georgia", "", parts[0]))
+        elif last in US_STATES:
             out.append(("USA", last, parts[0]))
         elif last == "USA":
             out.append(("USA", parts[-2] if len(parts) >= 3 and parts[-2] in US_STATES else "", parts[0]))
@@ -135,14 +149,16 @@ def build(store) -> list[dict]:
         for country, state, city in _places(r["hq"]):
             by_place[country].setdefault(r["canon"], (r, city))
             if state:
-                by_place[state].setdefault(r["canon"], (r, city))
+                key = f"{state}, USA" if state in STATE_ALSO_COUNTRY else state
+                by_place[key].setdefault(r["canon"], (r, city))
     for place, hits in by_place.items():
         if not MIN_GROUP <= len(hits) <= MAX_PLACE:
             continue
         pairs = sorted(hits.values(), key=lambda x: x[0]["name"])
         rs = [r for r, _ in pairs]
         where = ", ".join(f"{r['name']} ({city})" for r, city in pairs)
-        card(f"headquartered-in-{_slug(place)}", f"Companies headquartered in {place}",
+        slug = _slug(place) or hashlib.sha1(place.encode()).hexdigest()[:8]   # "東京" has no latin letters
+        card(f"headquartered-in-{slug}", f"Companies headquartered in {place}",
              [f"Companies in your notes headquartered in {place} ({len(rs)}): {where}."], rs)
 
     founders = defaultdict(list)
@@ -217,6 +233,12 @@ def render(c: dict, today: str) -> str:
             f"delete it and the next pass makes it again._\n")
 
 
+def is_card(text: str) -> bool:
+    """Written by a dream pass (frontmatter type: dreamed)."""
+    m = re.match(r"---\n(.*?)\n---", text.replace("\r\n", "\n"), re.S)
+    return bool(m and re.search(rf"^type:\s*{TYPE}\s*$", m.group(1), re.M))
+
+
 def body_of(text: str) -> str:
     """What gets indexed: the card without frontmatter or the footer line."""
     if text.startswith("---"):
@@ -245,7 +267,9 @@ def dream(vault: str = "rion_memory", today: str | None = None, store=None, repo
         tmp.replace(path)
         written.append(path.name)
     keep = {f"{c['slug']}.md" for c in cards}
-    removed = [p.name for p in folder.glob("*.md") if p.name not in keep]
+    # only cards this pass wrote: a note you saved in Dreams/ yourself is never deleted
+    removed = [p.name for p in folder.glob("*.md") if p.name not in keep
+               and is_card(p.read_text(encoding="utf-8", errors="ignore"))]
     for name in removed:
         (folder / name).unlink()
     odd = mismatches(store, vault)
@@ -272,7 +296,9 @@ def sync_plan(vault, metadata: list[dict]) -> tuple[list[dict], set]:
     """Dream cards to (re)index and indexed ones to drop. A changed card is dropped and added again."""
     on_disk = {}
     for p in sorted(Path(vault, FOLDER).glob("*.md")):
-        on_disk[f"{FOLDER}/{p.name}"] = body_of(p.read_text(encoding="utf-8"))
+        text = p.read_text(encoding="utf-8", errors="ignore")
+        if is_card(text):                            # a note of your own in Dreams/ is not a dream card
+            on_disk[f"{FOLDER}/{p.name}"] = body_of(text)
     indexed = {m["file"].replace("\\", "/"): m["text"] for m in metadata
                if m["file"].replace("\\", "/").startswith(FOLDER + "/")}
     stale = {f for f, t in indexed.items() if f not in on_disk or on_disk[f] != t}

@@ -1,0 +1,76 @@
+{
+ "windows": 48,
+ "calib": 12,
+ "rows": [
+  {
+   "method": "exact (now)",
+   "bits_per_value": 16,
+   "ratio_vs_bf16": 1.0,
+   "nll": 3.0244,
+   "delta_nll": 0.0,
+   "delta_ci95": 0.0,
+   "ppl_change_pct": 0.0,
+   "kv_mb_at_1024": 125.8
+  },
+  {
+   "method": "q8 blocks (llama.cpp-style)",
+   "bits_per_value": 8.5,
+   "ratio_vs_bf16": 1.9,
+   "nll": 3.0244,
+   "delta_nll": 0.0,
+   "delta_ci95": 0.0001,
+   "ppl_change_pct": 0.0,
+   "kv_mb_at_1024": 66.8
+  },
+  {
+   "method": "q4 blocks (llama.cpp-style)",
+   "bits_per_value": 4.5,
+   "ratio_vs_bf16": 3.6,
+   "nll": 3.0256,
+   "delta_nll": 0.0012,
+   "delta_ci95": 0.0022,
+   "ppl_change_pct": 0.12,
+   "kv_mb_at_1024": 35.4
+  },
+  {
+   "method": "KVTC r=640 8-bit",
+   "bits_per_value": 4.0,
+   "ratio_vs_bf16": 4.0,
+   "nll": 3.0305,
+   "delta_nll": 0.0061,
+   "delta_ci95": 0.0038,
+   "ppl_change_pct": 0.61,
+   "kv_mb_at_1024": 31.5
+  },
+  {
+   "method": "KVTC r=320 8-bit",
+   "bits_per_value": 2.0,
+   "ratio_vs_bf16": 8.0,
+   "nll": 3.0742,
+   "delta_nll": 0.0498,
+   "delta_ci95": 0.0149,
+   "ppl_change_pct": 5.11,
+   "kv_mb_at_1024": 15.7
+  },
+  {
+   "method": "KVTC r=320 4-bit",
+   "bits_per_value": 1.0,
+   "ratio_vs_bf16": 16.0,
+   "nll": 3.0832,
+   "delta_nll": 0.0588,
+   "delta_ci95": 0.0162,
+   "ppl_change_pct": 6.06,
+   "kv_mb_at_1024": 7.9
+  },
+  {
+   "method": "KVTC r=160 4-bit",
+   "bits_per_value": 0.5,
+   "ratio_vs_bf16": 32.0,
+   "nll": 3.1851,
+   "delta_nll": 0.1607,
+   "delta_ci95": 0.0348,
+   "ppl_change_pct": 17.44,
+   "kv_mb_at_1024": 3.9
+  }
+ ]
+}

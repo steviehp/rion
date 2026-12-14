@@ -103,6 +103,10 @@ src/                    # The library the backend and experiments share
   memory_cards.py       #   "Remember that…" cards; replaced ones come back for "used to" questions
   glossary.py           #   other names for notes (SFT, LoRA, Google…) that widen vault searches
   dreams.py             #   idle-time cards for many-note answers + "doesn't add up" report
+  usage_log.py          #   how each chat turn went (local only, data/usage/)
+  lessons.py            #   tips from that log: topics your notes miss, unused tools, slow routes
+  cloud_llm.py          #   "Ask the cloud" button when Rion is stuck (off until you set a provider)
+  date_tool.py          #   date and time questions answered from the clock ("days until Christmas")
   web_docs.py           #   documents, notes and report helpers for the web app
   speech.py             #   offline dictation (Moonshine via sherpa-onnx)
   pdf_import.py         #   PDF -> Markdown note import

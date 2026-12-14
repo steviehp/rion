@@ -87,6 +87,7 @@ def _timeline(value):
 # the earliest value ("first CEO", "originally"), the one before the current
 # ("former", "previous", "used to"), or, with none of these, now.
 _BEFORE_RE = re.compile(r"\bbefore\s+(1[5-9]\d\d|20\d\d)\b", re.I)
+_AFTER_RE = re.compile(r"\bafter\s+(1[5-9]\d\d|20\d\d)\b", re.I)
 _FIRST_RE = re.compile(r"\b(first|original|originally|initially)\b", re.I)
 _PREV_RE = re.compile(r"\b(former|previous|previously|prior|used to)\b", re.I)
 _YEAR_Q_RE = re.compile(r"\b(1[5-9]\d\d|20\d\d)\b")
@@ -102,6 +103,9 @@ def _when(question, field):
     m = _BEFORE_RE.search(q)
     if m:
         return ("year", int(m.group(1)) - 1)
+    m = _AFTER_RE.search(q)               # "after 2015": whoever held it in 2016
+    if m:
+        return ("year", int(m.group(1)) + 1)
     m = _YEAR_Q_RE.search(q)
     if m:
         return ("year", int(m.group(1)))
@@ -140,7 +144,16 @@ def pick(timeline, when):
 # relocate the slot-substitution bug from the model into the tool.
 _ABSTAIN = [
     re.compile(r"\bwhere\b.*\bfound(ed|ing)\b", re.I),
+    re.compile(r"\bwhere\b.*\b(start|started|began|begin)\b", re.I),     # same: a place, not the HQ
 ]
+
+# "In what year did X start?", "When was X established?" (v0.29.1; Cycle 108 found all of these declined).
+# Only when the whole subject is a company's name: "When did the Ford strike start?" and "When did Ford start
+# making the Model T?" are not founding questions, so the subject is checked against the aliases in answer().
+_START_RE = re.compile(
+    r"^\W*(?:in\s+)?(?:when|what year|which year)\s+(?:did|was|were|has|had|does)\s+(?P<subj>.+?)\s+"
+    r"(?:(?:get|got)\s+)?(?:start(?:ed)?|begin|began|establish(?:ed)?|incorporated|formed)(?:\s+(?:out|up))?\W*$",
+    re.I)
 
 # question intent -> frontmatter field. Order matters: the first match wins, so
 # the more specific patterns are listed first.
@@ -443,6 +456,8 @@ class FactStore:
         for rx in _ABSTAIN:
             if rx.search(q):
                 return None
+        if _START_RE.search(q):
+            return "founded"
         for field, rx in _INTENT:
             if rx.search(q):
                 return field
@@ -464,6 +479,11 @@ class FactStore:
         ents = self.entities_in(question)
         if not ents:
             return None
+        m = _START_RE.search(question or "")
+        if m:                                   # the subject must be exactly one company's name
+            subj = re.sub(r"^the ", "", _norm(m.group("subj")))
+            if self.alias.get(subj) != ents[0] or len(ents) != 1:
+                return None
 
         if self.is_comparison(question) and len(ents) >= 2 and field not in ("ceo", "parent"):
             dated = []

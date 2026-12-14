@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { AlertTriangle, Brain, Check, ChevronRight, Copy, Database, FilePlus2, FileText, Globe, Pencil, Plug, RotateCcw, Workflow } from 'lucide-react'
+import { AlertTriangle, Brain, Check, ChevronRight, Cloud, Copy, Database, FilePlus2, FileText, Globe, Pencil, Plug, RotateCcw, Workflow } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -104,9 +104,9 @@ export function UserMessage({ m, onEdit }: { m: Msg; onEdit?: (text: string) => 
   )
 }
 
-export function AssistantMessage({ m, onRegenerate, onOpenNote, onSaveDoc, question, chatId }: {
+export function AssistantMessage({ m, onRegenerate, onOpenNote, onSaveDoc, onAskCloud, question, chatId }: {
   m: Msg; onRegenerate?: () => void; onOpenNote?: (file: string) => void; onSaveDoc?: (text: string) => void
-  question?: string; chatId?: string
+  onAskCloud?: () => void; question?: string; chatId?: string
 }) {
   const { thought, answer, thinkingOpen } = useMemo(() => splitThinking(m.text), [m.text])
   const sources = useMemo(() => dedupe(m.sources ?? []), [m.sources])
@@ -187,6 +187,20 @@ export function AssistantMessage({ m, onRegenerate, onOpenNote, onSaveDoc, quest
             <AlertTriangle size={14} className="mt-0.5 shrink-0" />
             <span className="whitespace-pre-wrap">{m.error}</span>
           </div>
+        )}
+
+        {m.cloud && (
+          <div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-0.5 text-[11.5px] text-sky-400"
+            title="This answer came from the cloud model in Settings → Answers, not from Rion">
+            <Cloud size={12} /> {m.streaming ? 'Asking the cloud…' : `From ${m.cloud.model} (cloud)${m.cloud.ms ? ` · ${(m.cloud.ms / 1000).toFixed(1)}s` : ''}`}
+          </div>
+        )}
+
+        {onAskCloud && (
+          <button onClick={onAskCloud} title="Send only this question to the cloud model you set up"
+            className="mt-2 inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] px-3 py-1.5 text-[12.5px] font-medium hover:border-sky-500/40">
+            <Cloud size={13} className="text-sky-400" /> Ask the cloud
+          </button>
         )}
 
         {!m.streaming && (m.notes?.length || m.stats || answer || onRegenerate) ? (

@@ -135,6 +135,8 @@ def _cache_get(key: str, ttl: float) -> list[dict] | None:
         d = json.loads(f.read_text()) if f and f.exists() else None
     except (OSError, ValueError):
         d = None
+    if not (isinstance(d, dict) and isinstance(d.get("t"), (int, float)) and isinstance(d.get("results"), list)):
+        d = None                                  # a cache file from an older version, or hand-edited
     if d and time.time() - d["t"] < ttl:
         _cache[key] = (d["t"], d["results"])
         return [dict(r) for r in d["results"]]

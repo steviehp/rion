@@ -152,6 +152,7 @@ RESEARCH_SPEC = {
     "save_traces": (bool, None, None, True),  # keep research/file/tool answers as rateable training examples
     "style": (str, ("deep", "short"), None, "deep"),   # deep: the long page (src/deep_report.py)
     "web": (bool, None, None, True),         # deep: read the topic's Wikipedia article and search the web
+    "usage_log": (bool, None, None, True),   # note how each chat turn went (data/usage/, gem #31 lessons)
 }
 
 ASPECTS = [("Overview", "What is {e}?"),
@@ -166,11 +167,14 @@ def clean_research(values: dict) -> dict:
         v = (values or {}).get(key, default)
         try:
             if ty is bool:
-                v = bool(v)
+                v = v.strip().lower() in ("1", "true", "on", "yes") if isinstance(v, str) else bool(v)
             elif ty is str:
                 v = v if v in lo else default
             else:
-                v = min(max(ty(v), lo), hi)
+                v = ty(v)
+                if v != v or v in (float("inf"), float("-inf")):    # NaN / Infinity (json.loads accepts them)
+                    raise ValueError
+                v = min(max(v, lo), hi)
         except (TypeError, ValueError):
             v = default
         out[key] = v
@@ -239,7 +243,8 @@ def plan_sections(question: str, entities: list, notes: list[dict], s: dict, tit
 
 
 def clean_answer(text: str) -> str:
-    return re.sub(r"<thinking>.*?</thinking>\s*", "", text or "", flags=re.S).strip()
+    text = re.sub(r"<thinking>.*?</thinking>\s*", "", text or "", flags=re.S)
+    return re.sub(r"<thinking>.*$", "", text, flags=re.S).strip()   # stopped mid-thought: no answer yet
 
 
 def build_report(question: str, sections: list[dict], summary: str | None, s: dict, title_of,

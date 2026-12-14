@@ -368,6 +368,17 @@ Once `rion-4b-healed` converges on `data/pretrain_v2`:
 3. Run **Breathe-Cycle structured pruning** (`t0` early checkpoints at steps `1000 / 2000 / 4000` are already saved in `checkpoints/rion-4b-healed/`) to test whether the healed `3.46B` circuits compress cleanly down into a fast `1B–1.5B` deployment model ($C_{\text{learn}} \gg C_{\text{store}}$).
 4. **Laptop "Shitbox" Benchmark:** Benchmark the finished `500M` (and pruned `1B`) model directly on the ZBook's internal 4 GB laptop GPU (`fp16` + `torch.compile`) with the eGPU unplugged to publish an end-to-end `<2 GB VRAM` offline RAG benchmark in `README.md`.
 
+
+#### 9E. Code in the Mix, Tested Properly (Cycle 107, queued 2026-12-13)
+Cycle 106 found code made every mix worse (rag, wiki, QA and math loss; 10 of 10 mixes, clearly so at 20–30% and at 100M), so the 500M mix has **no code** for now. Steve: "we need more research before we teach how to code." But Cycle 106 only tested from-scratch pretraining on 25M/100M models for 12M tokens, judged by loss. These five tests decide whether code ever comes back:
+1. **Tasks, not loss (do first; it's needed by all the others).** Build a small task eval: multi-step arithmetic word problems, follow-the-steps procedures, tool-call format (the `calc` call), and "which came first" comparisons. Score accuracy, not loss. Cycle 106 kept only scores, not the models (checked 2026-12-13), so retrain 0%, 5% and 10% at 100M (2 seeds) and save the checkpoints this time.
+2. **Late code instead of early.** Same 100M base, no code until the last ~20% of tokens, then 5–10% code (an annealing phase). Compare with code-from-the-start and no code at all, on the task eval and rag loss.
+3. **Explained code.** Swap raw code for code with explanations (commented functions, textbook-style examples, notebooks) at the same 5%. Gains reported in the literature tend to come from this kind of data, not raw repositories.
+4. **Scale and length.** If 1–3 show any gain, repeat the best arm at 500M with a longer run (≥50M tokens) on the PRO 2000, once the heal and post-heal steps leave it free. 25M/100M at 12M tokens may be too small to show a reasoning benefit.
+5. **Fine-tune instead of pretrain.** Give the healed 4B a small code + tool-use LoRA and check the task eval before and after, plus Cycle 79/100 RAG accuracy, to make sure nothing it already knows gets worse.
+- **Rules:** same strictness as Cycle 106 (≥2–3 seeds, paired t-test at 95% and ≥0.01, `CUDA_DEVICE_ORDER=PCI_BUS_ID`). The T2000 runs 1–3 after Cycle 105 phase D finishes. Never on GPU 1 while the heal or the post-heal autopilot runs.
+- **Ships only if:** code wins on the task eval and doesn't make rag loss or Cycle 100 accuracy worse.
+
 ---
 
 ## 10. 2026 Open-Source Gems Worth Stealing (Added 2026-12-08)
@@ -477,7 +488,7 @@ Curated from current GitHub repos and papers — filtered strictly for **single-
 22. **Static KV Buffer + CUDA Graphs (`400–700+ tok/s` Decode) — [`pytorch-labs/gpt-fast`](https://github.com/pytorch-labs/gpt-fast)**
     - **Plain English:** Right now `RionTransformer.generate()` runs `torch.cat` to grow `k_cache` / `v_cache` by 1 token on every loop iteration. Dynamic tensor shapes block CUDA Graph capture and leave small models bottlenecked by Python kernel-launch overhead. Pre-allocating a fixed `(B, n_heads, max_seq, head_dim)` static KV buffer (`gpt-fast` style, ~25 lines) lets `torch.compile(mode="reduce-overhead")` fuse all 24 layers into **one single CUDA Graph replay** (`3×–5×` faster token streaming).
 
-23. **Shrink `rion-500m` to `~150–280 MB` (`4×` Faster Inference, Zero Outlier Loss) — [`facebookresearch/ParetoQ`](https://github.com/facebookresearch/ParetoQ), [`facebookresearch/SpinQuant`](https://github.com/facebookresearch/SpinQuant), & `GGUF` Export**
+23. **(EXPORT DONE, Cycle 94: f16 exact, q8_0 near-lossless, 3–7× faster decode in llama.cpp; ParetoQ/SpinQuant not tried) Shrink `rion-500m` to `~150–280 MB` (`4×` Faster Inference, Zero Outlier Loss) — [`facebookresearch/ParetoQ`](https://github.com/facebookresearch/ParetoQ), [`facebookresearch/SpinQuant`](https://github.com/facebookresearch/SpinQuant), & `GGUF` Export**
     - **Plain English:**
       - **Direct `GGUF` / `llama.cpp` export:** Because `RionTransformer` is already `RMSNorm + RoPE + SwiGLU + tied embeddings`, a 30-line weight converter (splitting `qkv` into `q/k/v` and un-interleaving complex RoPE pairs) exports Rion straight to `.gguf` (`Q4_K_M` ≈ **280 MB** total, running at hundreds of `tok/s` even on bare laptop CPUs!).
       - **`SpinQuant` & `ParetoQ`:** Learned orthogonal rotations (`SpinQuant`) wipe out activation outliers before 4-bit quantization, while Meta's `ParetoQ` shows **2-bit QAT** (`~125 MB` for 500M!) sits on the optimal size-vs-accuracy frontier for sub-1B/3B local models with up to **4.1× faster** GPU kernels.
@@ -507,16 +518,81 @@ Spotted in Threads/Instagram screenshots. Ideas only, no copied code: check each
 30. **(DONE v0.21.1 + v0.23.0: bracketed company names resolve; vault glossary widens searches with other names) Concept Map for the Vault — NVIDIA Auto Ontology**
     - **Plain English:** A glossary of aliases and definitions per entity, so questions that use a different word for the same thing still find it. Overlaps with the fact store and Cycle 88; maybe later.
 
-31. **Learn From Past Sessions — [`microsoft/TokenEconomizer`](https://github.com/microsoft/TokenEconomizer)**
+31. **(DONE v0.27.0: usage log + Settings → Data → Lessons; tips only, never changes settings or trains) Learn From Past Sessions — [`microsoft/TokenEconomizer`](https://github.com/microsoft/TokenEconomizer)**
     - **Plain English:** Turn `data/traces/` into small reusable tips ("micro-skills"), drop tools that never get used, and cut retry loops short. Maybe later.
 
 32. **Knowledge Triples Inside Attention — AtlasKV paper (HKUST + Huawei)**
     - **Plain English:** Plugs knowledge-graph triples straight into attention instead of the prompt (KBLaM line). Research only: needs adapter training on the 4B. The "RAG is cooked" framing is hype.
 
-33. **(DIGEST DONE v0.25.0, 08:30 ntfy; cloud escalation not built, needs a provider and your OK) Morning Digest + "Ask the Cloud Only When Stuck" (local Qwen MoE post)**
+33. **(DONE: digest v0.25.0; cloud button v0.27.0, off until you set a provider) Morning Digest + "Ask the Cloud Only When Stuck" (local Qwen MoE post)**
     - **Plain English:** A daily 08:30 summary pushed to the phone, and an optional, visible escalation to a cloud model when the local one fails. Maybe later.
 
 Skipped from the same batch: code-graph and diagram-design (coding-agent tools, not Rion), the nginx post, and the hermes-agent / langflow / ragflow list (already covered by memory cards and citations).
+
+### Tier 8: Round-4 Finds (Added 2026-12-13, researched, NOT built)
+
+Held back on purpose: the built gems (#9–#33) get a bug and edge-case pass first. Ideas only, no copied
+code; check each license before reading any code. Numbers below are the authors' claims, not ours.
+
+34. **Check Each Answer Against Its Sources, Span by Span — LettuceDetect (GroundLM 2026, [arXiv 2607.00895](https://arxiv.org/pdf/2607.00895)), Vectara HHEM-2.1-Open, or a small NLI cross-encoder**
+    - **Plain English:** Chat answers aren't checked against the notes they came from (only deep research cuts lines that don't match). A small detector marks the exact words in an answer that no retrieved chunk supports; Rion could drop them, grey them out, or say "I'm not sure about this part". The NLI version (DeBERTa-v3 base, CPU) splits the answer into sentences and tests each against the chunks.
+    - **Why it fits:** hallucination is still Rion's biggest error; this runs on CPU and needs no retraining. Measure on Cycle 79/100 with and without.
+
+35. **Let Rion Notice When It's About to Be Wrong — activation probes ([arXiv 2605.07209](https://arxiv.org/html/2605.07209))**
+    - **Plain English:** A tiny classifier (one linear layer) reads Rion's own hidden states and predicts "this answer will be wrong". Train it on Cycle 79/100 answers we already graded right or wrong. Minutes on CPU.
+    - **Payoff:** a real "unsure" score to drive #29 (hand off to the 4B) and the cloud button (#33), instead of only waiting for an "I don't know".
+
+36. **Rerank the Top 20 Chunks With a Small Reranker — Qwen3-Reranker-0.6B, BGE-reranker-v2-m3, mxbai-rerank (Apache 2.0), or SmallReason-ColBERT ([arXiv 2609.29652](https://arxiv.org/pdf/2609.29652))**
+    - **Plain English:** Today the encoder plus BM25 pick the 3 chunks Rion reads. A reranker reads each (question, chunk) pair together and reorders a wider pool, catching the right chunk ranked 7th. About 8 ms per pair on CPU is the claim, so ~150 ms for 20.
+    - **Test:** Cycle 100 Part A retrieval hit rate, with and without, plus the latency.
+
+37. **Nightly Memory Tidy-Up — consolidation ideas from agent-memory, Cognee, Hindsight, LangMem**
+    - **Plain English:** Memory cards only pile up. A nightly pass (next to dreams) merges near-duplicates, marks cards that newer cards contradict (the `since`/`until` windows from #27 already exist), and lists stale ones for you to keep or delete. Never deletes on its own.
+
+38. **Cheaper Reinforcement Learning for #14 — Tina: RL through LoRA ([ICLR 2026](https://github.com/shangshang-wang/Tina)), plus entropy-collapse checks**
+    - **Plain English:** Tina trains only small LoRA adapters during GRPO, so the Search-R1 idea (#14) fits next to a running job. The grpo-reasoning repo's warning: watch the policy's entropy; when it collapses, learning stalls. Log it from step 1.
+
+39. **Squeeze the 4B's KV Cache — KVTC (NVIDIA, ICLR 2026; unofficial code [OnlyTerp/kvtc](https://github.com/OnlyTerp/kvtc)) or ResidualKV ([arXiv 2602.08005](https://arxiv.org/abs/2602.08005))**
+    - **Plain English:** Once the healed 4B is served, its KV cache is what limits context on a 16 GB card. These compress it 8–32× (PCA + quantization) or 1.5–3.4× faster decode. Only worth it if the 4B needs contexts past ~8k.
+
+40. **Measure Before Trusting Speed-Ups on Consumer Cards — "Lossless but Not Free" ([arXiv 2607.17283](https://arxiv.org/pdf/2607.17283)) and llama.cpp's faster prompt-lookup drafting**
+    - **Plain English:** Speculative decoding gains often shrink or vanish on home GPUs. Re-measure PLD (#12) on the 4B before assuming its 1.6–1.9×. llama.cpp's rolling n-gram hash drafting is a cheap idea for `src/prompt_lookup.py` if drafting time ever shows up in profiles.
+
+41. **Fixed Token Budget, Cross-Turn KV Reuse and Planned Compaction — ideas from [iota-uz/context](https://github.com/iota-uz/context) (block kinds in a fixed order), [letta-ai/letta](https://github.com/letta-ai/letta) (Apache-2.0; pinned core memory + sliding-window summarizer), [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT; slot prefix reuse, `--cache-ram` host prompt cache, [PR #16391](https://github.com/ggml-org/llama.cpp/pull/16391)), [microsoft/LLMLingua](https://github.com/microsoft/LLMLingua) (MIT; LLMLingua-2 extractive compression)**
+    - **Plain English:** Every turn, Rion rebuilds the whole prompt and the model re-reads all of it from token 0. Nothing is kept between turns, and nothing decides ahead of time how much room each part gets. This gem gives each part a fixed slice, keeps the unchanged start of the prompt cached, and folds old turns away in planned batches instead of dropping them when the prompt overflows.
+    - **Where Rion stands (checked 2026-12-13 in `backend/run_rag.py`, `src/rag_prompt.py`, `src/memory.py`):**
+
+      | Rule | Status | Today |
+      |---|---|---|
+      | Static prefix with a hard ceiling, cache kept hot | half | System prompt is fixed and first, but has no token cap, and the KV cache is thrown away after every turn (`run_rag` prefills the full prompt each time). The old `backend/run_serving.py` had a system-prompt KV cache (`get_prefilled_system_cache`); the live path never got it. |
+      | Pinned working state, refreshed only at boundaries | no | Only the one-line Warm topic note, inside the notes block. Memory cards are retrieved, not pinned. |
+      | Recent verbatim window, fixed slice | mostly | Hot = last 6 turns verbatim, but it gets whatever room is left, not a set share. |
+      | Retrieval headroom, trimmed before recent turns | backwards | Notes get a fixed half of the free room; on overflow the oldest Hot turns are dropped first and notes are never trimmed. |
+      | High-water-mark compaction (75–85%) | no | Nothing until the prompt is full, then turns are dropped, not folded. `SlidingCompactor` (Hot → Warm → Cold, `run_serving.py`) exists but isn't wired into `run_rag`. |
+      | Turn / delta threshold sync | partly | Topic change demotes Hot into Warm; no turn-count or state-change trigger. |
+      | Cooldown / batching | no | Folding happens on every topic change. |
+
+    - **Already done in earlier cycles (build on these, don't redo them):**
+      - **Cycle 23** (`cycles/cycle23_memory_compaction.py`): the Hot → Warm → Cold sliding compaction, as a mock simulation. 16 turns (1,800+ tokens) folded into a bounded string, with an LLM "CFO" writing the summaries. That became `SlidingCompactor` in `run_serving.py`. It was never measured on the real 500M answering questions.
+      - **Cycle 24** noted the rule this gem relies on: keep prompt templates static so the KV cache can be reused.
+      - **Cycle 26** (`cycles/cycle26_kv_cache.py`): the transformer side of KV reuse is built and verified. `start_pos` offsets in RoPE, `past_key_value` in attention, and suffix prefill against a cached prefix, with logits matching a full prefill (max variance 2e-5). Saving and loading a prefix cache to disk (`.kvc`) works. So step 1 below is plumbing in `run_rag`, not model work.
+      - **Cycle 56** (`cycles/cycle56_kv_transfer_benchmark.py`): loading cached KV is cheap. A warm-tier chunk loads in 5–7 ms, about 20 ms for the top 3, against 100–300 ms of prefill. That's the "KV-cache RAG" idea (section 7): cache the notes' KV, not only the system prompt's.
+      - **Cycle 78** (`cycles/cycle78_memory_test.py`): the Hot/Warm memory now in `src/memory.py` won its A/B against raw history, because it stops one topic's facts leaking into the next (the Ford → Ferrari bug). Any new compaction has to keep that win: re-run Cycle 78 on it, and the anti-echo check from the mt2 retrain (2026-07-03), since history in the prompt is what made the 500M echo.
+      - **Cycle 25**: storing shared state as raw token ids instead of plain text was a loss. The pinned-state slot stays plain text.
+      - **Cycles 27, 72, 74** (the Mouth): a small learned model that squeezes retrieved notes into compact facts before the main model reads them. That's the same idea as LLMLingua-2, and it was tried, then replaced by the rules-based Mouth. So prefer extractive, rule-based trimming (step 4) and treat LLMLingua-2 as a last resort.
+      - **Cycle 93** (gpt-fast decode, `src/fast_decode.py`): the static KV buffer works and is token-identical, but it's opt-in and off, and its speed on the PRO 2000 is still unmeasured (waiting on the heal). Cross-turn reuse has to work both with it and without it.
+      - **Cycle 100** (sentence packing, now the default `--pack sentences`): the notes trimmer step 2 needs already exists. Its ordering arm (best note last, next to the question) lost to best-first. That's a real result that order matters to the 500M, and a warning for step 3.
+    - **Build order:**
+      1. **Cross-turn KV reuse** (the payoff everything else protects): keep the previous turn's `past` and its token ids; on the next turn, find the longest common token prefix and prefill only the rest. llama.cpp's slot reuse is the reference design, and Cycle 26's suffix prefill already does the model side. Measure prefill time per turn before and after.
+      2. **Fixed slots:** system (cap) → pinned state (cap) → history (fixed share) → notes/web (the rest) → question. Trim notes before history. Use real tokenizer counts (already done in `context_pack`), and keep a safety margin, since letta's lesson is that a token estimate that undercounts causes repeated compaction.
+      3. **Order for caching:** today it's system → notes → history → question, so changing notes break the cache for the history after them. iota-uz/context's idea is to put things that rarely change first, things that change slowly (state, summaries) in the middle, and the newest turns last. **The 500M was fine-tuned on the current order**, so reordering is an A/B test first (Cycle 79/100 accuracy), not a free change. The 4B is the better place to try it.
+      4. **Compaction:** trigger at ~80% of `ctx_len` and fold in one batch down to a lower target (~50%), so it doesn't fire on back-to-back turns (letta separates the trigger mark from the post-compaction target). The fold must not be written by the 500M: `SlidingCompactor` asks the model to summarize, and memory_cards.py's rule applies ("a 500M distilling conversations would invent facts"). Use extractive folding (keep the question plus the answer's first sentence, or LLMLingua-2-style token dropping) or the 4B, and test before wiring it in.
+      5. **Pinned state slot:** active memory cards for the current topic plus the Warm line, rebuilt only at compaction time or when a card changes. Never every turn.
+    - **Why it fits:** the 500M's context is short, so the budget matters most there. KV reuse matters most for the healed 4B, which gets long multi-turn chats. All of it is pure Python around the existing decoder, and none of it needs training except the reorder A/B.
+    - **Notes on the sources:** `iota-uz/context` is TypeScript (npm `@diyor28/context`); its license is unchecked, so ideas only. `2aronS/agent-git` was also suggested; it's a Rust git-backed knowledge store with tags and branches, not a token-budget tool, so it's left out. The original write-up mentioned SQLite lookups and llama-server flags. Rion has no SQLite (vault search is a torch index, logs are JSONL) and serves through its own PyTorch decoder, so llama.cpp applies only if the 4B is served as GGUF through `llama-server`. In that case, `cache_prompt` slot reuse is on by default, and `--cache-ram` adds a host-RAM prompt cache.
+
+Skipped from this round: RAGU GraphRAG (PageRank over wikilinks, #9, already lost to flat retrieval), MegaTrain and
+CONA (100B-scale or multi-GPU), general "best memory framework" lists (Mem0 etc.: Rion's memory cards already do the core).
 
 ## 11. Deferred Agent Tools: Too Heavy for Rion Today (Added 2026-12-09)
 

@@ -1,0 +1,9 @@
+{
+ "routing_ok": 40,
+ "routing_n": 40,
+ "retrieval_ok": 15,
+ "retrieval_n": 16,
+ "misses": [
+  "  retrieve f13 gold=Anthropic  got=['Character-AI', 'Claude', 'The-Coca-Cola-Company']  Who founded the company behind Claude?"
+ ]
+}

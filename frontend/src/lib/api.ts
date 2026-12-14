@@ -73,11 +73,26 @@ export interface Settings {
   ckpt: string; think: boolean; gpu: string; heal_active: boolean; settings_path: string; mcp_path: string
   version: string; changelog: { version: string; date: string; title: string; notes: string[] }[]
   research: ResearchSettings
+  cloud: CloudSettings
+}
+
+export interface CloudSettings {
+  enabled: boolean; url: string; model: string
+  ready: boolean; why: string; has_key: boolean; key_path: string
+}
+
+export interface Lessons {
+  days: number; turns: number; enabled: boolean; tips: string[]
+  routes: Record<string, number>; outcomes: Record<string, number>; median_secs: Record<string, number>
+  tools_used: Record<string, number>; tools_never_used: string[]
+  web_retry: { tries: number; rescued: number }; thought_retries: number
+  gaps: { topic: string; count: number; examples: string[] }[]; rated_down: number
+  prompt?: { turns: number; median_tokens?: number; median_prefill_ms?: number; max_fill?: number; trimmed?: number }
 }
 
 export interface ResearchSettings {
   depth: number; max_topics: number; k: number; section_len: number; summary: boolean; temp: number
-  citations: 'numbers' | 'names'; save_traces: boolean; style: 'deep' | 'short'; web: boolean
+  citations: 'numbers' | 'names'; save_traces: boolean; style: 'deep' | 'short'; web: boolean; usage_log: boolean
 }
 export interface DocMeta { id: string; title: string; kind: 'doc' | 'research'; created: string; updated: string; words: number; question?: string | null }
 export interface Doc {
@@ -136,6 +151,9 @@ export const api = {
   skills: () => getJSON<{ skills: Skill[] }>('/api/skills').then((r) => r.skills),
   rate: (id: string, rating: number) => postJSON<{ ok: boolean }>('/api/rate', { id, rating }),
   traces: () => getJSON<{ total: number; up: number; down: number; dir: string }>('/api/traces'),
+  lessons: () => getJSON<Lessons>('/api/lessons'),
+  saveCloud: (cloud: Partial<Pick<CloudSettings, 'enabled' | 'url' | 'model'>>) => postJSON<{ ok: boolean }>('/api/settings', { cloud }),
+  askCloud: (message: string) => postJSON<{ text: string; model: string; ms: number }>('/api/cloud', { message }),
   remember: (text: string, question?: string, chat?: string) =>
     postJSON<{ ok: boolean; action: 'new' | 'same' | 'replaced'; file: string; message: string }>('/api/remember', { text, question, chat }),
   forget: (file: string) => postJSON<{ ok: boolean; file: string }>('/api/forget', { file }),

@@ -10,10 +10,59 @@ The current version is in [`VERSION`](../../VERSION). The web app shows it under
 - History: up to 0.16.0 features got a minor bump; 0.16.1–0.16.4 were patch-only (features included); from 0.16.4 on it's minor for features, patch for fixes again.
 
 **To bump:** `python scripts/bump_version.py minor "New feature"` or `... patch "Fix X"` (major needs `--release`). It updates `VERSION` and
-`src/webui/package.json`, and adds a dated entry to the top of this file. Then fill in the bullets.
+`frontend/package.json`, and adds a dated entry to the top of this file. Then fill in the bullets.
 Training and research results still go in [`TRAINING_LOG.md`](TRAINING_LOG.md). This file only lists what changed in the build.
 
 <!-- entries below; newest first; keep the "## vX.Y.Z (YYYY-MM-DD): title" heading format (the web app parses it) -->
+
+## v0.29.1 (2026-12-13): Fact store: 'when did X start' wording
+- The fact store answers founding years asked with other verbs: "In what year did X start?", "When did X begin?", "When was X established / incorporated?", "When did X get started?". Cycle 108 found it declined all 20 such questions (it was right on every one it did answer). Now 60/60 on that set.
+- Only when the whole subject is one company's name, so "When did the Ford strike start?" and "When did Ford start making the Model T?" still go to the notes.
+- "Where did X start?" now declines, like "Where was X founded?" already did: it asks for a founding place, and answering with today's headquarters would be the wrong fact.
+- 3 new tests in `tests/test_tools_harness.py` (written first). 211 tests pass; routing scorecard still 48/48.
+
+## v0.29.0 (2026-12-13): Repeat tool calls handled by kind, prompt log
+- A repeated tool call is handled by what kind of tool it is. Before, any repeat with the same input inside one answer silently got the first result back. That was wrong for the clock (`now` returned the old time) and for MCP tools that do something ("add milk to the list" twice only added it once, and the model was told it worked). Now:
+  - Tools that only read (calc, read, grep, find, ls, wc, MCP tools whose server marks them read-only) still reuse the first result, and now add `error="REPEAT: same call as before; use this result or try something else"` so the model moves on.
+  - Everything else (the clock, MCP tools that write, the generic `mcp` caller) runs every time, up to 3 identical calls in a row. A 4th gets `REPEAT_BLOCKED` without running. A different call in between resets the count. The 8-call and 15-second limits per answer still apply.
+  - A call that failed (timeout, tool error) is no longer reused, so a retry really runs again. Extra spaces in the input don't make a call new.
+  - `ToolSpec` has a new `pure` field (default True). `tool_shell` sets it False for `now`; `tool_mcp_bridge` takes it from the server's read-only flag.
+- Per-turn prompt log. After each answer the model writes, run_rag prints `[prompt] tokens= prefill_ms= ctx= dropped= tool_calls= tool_ms=`: how long the prompt was, how long reading it took (GPU-synced), the context size, how many older chat turns were dropped to fit, and the tools' count and time. The web app keeps it in the usage log under `prompt` (with `fill`, the share of the context used). Calc, fact and date answers have none. Settings → Data → Lessons shows the typical prompt size and read time, the fullest context and how many answers dropped turns, with a tip when 30% or more did. This is the baseline gem #41 (cache reuse, compaction) gets measured against.
+- 11 new tests in `tests/test_tools_harness.py` (written first). 208 tests pass.
+
+## v0.28.0 (2026-12-13): Dates from the clock, tools that say when they cut
+- New `src/date_tool.py`: date and time questions are answered from the clock, like calc and the fact tool, before the model is asked. Before this, "what's the date today?" went to web search and "what day is it?", "how many days until Christmas?" or "how old is Ford?" went to the notes, so the 500M guessed. Handles today, the time, year and month, the weekday of a date ("what day is January 1 2027?"), days until, since and between two dates (holidays like Christmas, New Year's and Halloween included), "how many years ago was 1903?", and "how old is <company>?" from the company note's founding year. Anything else ("what day did WW2 end?", "how many days until the launch?") goes on as before. Shows as a fact answer (field: date) in the chat.
+- Tools say when they cut something off, and how to get the rest. `read` used to stop at 200 lines without a word; now it ends with "[lines 1-200 of 500; next: file.md:201-400]". `grep`, `find` and `ls` give the total ("[first 50 of 240 matches; narrow it with ford::<file pattern>]"), and grep stops counting at 10,000. A tool result cut by the dispatcher says "showing 4000 of 9500 characters". A backwards line range (`read file.md:9-3`) is refused.
+- From a list of local-harness tool ideas (output caps with a pointer to the rest, date arithmetic, get_datetime). The others are either already in Rion (line-ranged reads, grep/glob, calc sandbox, web search, no tool schemas in the prompt, memory cards for facts) or need a model trained to call them (ask_user, todo scratchpad, state_patch); file editing and shell exec stay deferred on purpose.
+- `tests/test_tools_harness.py`: 15 tests (written first). 197 tests pass.
+
+## v0.27.2 (2026-12-13): Bug pass, round two
+- About Rion: "what do you know about Ferrari?", "how do you work out compound interest" and "what can you do with Python" were treated as questions about Rion and skipped the notes. "What do you know?", "how do you work?" and "what can you do?" on their own still are.
+- Deep research: one long web snippet no longer wipes out the rest of a part's evidence (it's skipped, and if nothing fits the first is cut at a word). Web and Wikipedia titles with brackets and URLs with brackets or spaces ("Ford_(company)") no longer break the report's links.
+- Memory cards: a card you edit by hand (Obsidian or Notes) is re-indexed with its new text instead of being searched by its old one.
+- Dreams: a note of your own saved in `rion_memory/Dreams/` is never deleted by the dream pass and is not indexed as a dream card.
+- Time questions: "who was CEO after 2015?" asks about 2016 (only "before 2015" was handled).
+- Lessons: answers rated down count only within the same window as the chats (not all time). A chat you leave or stop mid-answer is now logged as "stopped" instead of not at all.
+- Settings: NaN or Infinity (which JSON parsing accepts) is refused for live model settings and research numbers, and a document edit's `temp`/`max_new` are checked before they reach the sampler. A research switch sent as the text "false" is off, not on.
+- Answers stopped mid-thought no longer save the half-written `<thinking>` text as the answer (usage log, rated answers).
+- A broken PDF gives "couldn't read this PDF" instead of a server error; a web cache file in an old or broken shape is ignored instead of crashing the search.
+- `tests/test_gem_edges.py`: 11 more tests. 182 tests pass.
+
+## v0.27.1 (2026-12-13): Bug pass over the built gems
+- Memory cards (gem #27): "I like jazz" no longer replaces "I like pizza". For verbs you can have many of (like, love, have, own, use, want, need...) and a bare "I am ...", the card's key now also takes the thing ("i like pizza", "i am vegetarian"). "I live in ..." and "I am 31 years old" still replace the old card. Cards saved with Windows line endings keep their status, so a forgotten card can't come back.
+- Dream cards (gem #20): "Tbilisi, Georgia" is the country, not the US state; the state's card is now "Companies headquartered in Georgia, USA". "Trinidad and Tobago" is no longer split in two ("and" only splits two full places). A place name with no Latin letters gets its own card file instead of a shared one.
+- Ask the cloud (gem #33): the API key is no longer forwarded if the provider redirects; a key echoed back in an error is hidden; an empty (null) reply is an error, not "None"; only the first line of the key file is used; a cloud fallback that isn't set up answers 409 before anything is sent.
+- Usage log (gem #31): bookkeeping can no longer break a chat turn (any error saving or reading an event is caught and printed). Lessons now spots names with accented capitals ("École", "Škoda") and says "typically", not "on average", for a median.
+- Morning summary: the dreams line no longer quotes a note ("a note says Porsche was founded in ...") over ntfy, counts only. No topic file or no internet prints a clear message and keeps the last state for the ETA instead of crashing.
+- Chat: "Ask the cloud" only shows under a reply to a plain question (not a tool or file question, whose question alone would go out without the file); regenerate doesn't show on a cloud reply.
+- `tests/test_gem_edges.py`: 14 new tests for these. 172 tests pass.
+
+## v0.27.0 (2026-12-13): Lessons from past chats, ask the cloud when stuck
+- Gem #31, lessons from past chats: a new usage log (`src/usage_log.py`) notes how each chat, file and tool turn went (where the answer came from, refused or not, tools called, retries, time) in `data/usage/` (git-ignored, local only). `src/lessons.py` turns it into tips: topics your notes keep missing (with a "write a note about X" nudge), tools Rion never calls, web retries that rarely help, thinking-mode retries, the slowest kind of answer, answers rated down. It only reports; it changes nothing by itself and adds nothing to the model's prompt.
+- Settings → Data: a "Keep a usage log" switch (on) and a "Lessons from past chats" card. New route `GET /api/lessons`. The morning summary gets a counts-only Lessons line (no topics or question text go through ntfy).
+- Gem #33 part two, ask the cloud when stuck (`src/cloud_llm.py`): off by default. Settings → Answers takes an OpenAI-compatible URL and model (OpenRouter, OpenAI, Groq, or Ollama on your own machines). When Rion can't answer, an "Ask the cloud" button appears under the reply; only the question is sent, never notes or chat history, and the reply is marked "From <model> (cloud)". The API key is read from `~/.config/rion/cloud_key` or `RION_CLOUD_KEY` and never passes through the page or the settings file. Plain http is refused except to your own machines (localhost, LAN, Tailscale).
+- Gem #23 (GGUF export) was already built and tested in Cycle 94; the plan now marks it done.
+- `tests/test_lessons_cloud.py`: 28 tests (routes and outcomes, broken log lines, topic extraction, every tip, URL and key rules, error messages never show the key, the new web routes). 158 tests pass.
 
 ## v0.26.2 (2026-12-12): Personal info out of the repo
 - Removed an email address from `rion_memory/01-People/Steve.md` and from the old FAISS index metadata (`data/rion_index_meta.json`).

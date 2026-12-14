@@ -1,0 +1,2533 @@
+{
+ "sets": {
+  "A": [
+   "ford-motor-company",
+   "nvidia",
+   "ferrari",
+   "spotify",
+   "anthropic",
+   "toyota",
+   "starbucks",
+   "boeing",
+   "netflix",
+   "hyundai"
+  ],
+  "B": [
+   "spacex",
+   "general-motors",
+   "volkswagen",
+   "bmw",
+   "amazon",
+   "tsmc",
+   "porsche",
+   "volvo",
+   "amd",
+   "airbnb"
+  ]
+ },
+ "arms": {
+  "closed book / A": {
+   "summary": {
+    "right": 3,
+    "n": 30,
+    "declined": 0
+   },
+   "rows": [
+    {
+     "ent": "ford-motor-company",
+     "field": "founded",
+     "q": "In what year did Ford Motor Company start?",
+     "a": "1909",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "ford-motor-company",
+     "field": "founders",
+     "q": "Who started Ford Motor Company?",
+     "a": "Ford was started by the brothers-in-law of the Ford Motor Company, John D. Dillard.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "ford-motor-company",
+     "field": "headquarters",
+     "q": "In which city is Ford Motor Company based?",
+     "a": "Detroit is based in Michigan.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "nvidia",
+     "field": "founded",
+     "q": "In what year did Nvidia start?",
+     "a": "Nvidia began development on their graphics processing unit (GPU) in the year 2000",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "nvidia",
+     "field": "founders",
+     "q": "Who started Nvidia?",
+     "a": "Nvidia was founded by German scientists and engineers in 1957.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "nvidia",
+     "field": "headquarters",
+     "q": "In which city is Nvidia based?",
+     "a": "Nvidia is based in California.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "ferrari",
+     "field": "founded",
+     "q": "In what year did Ferrari start?",
+     "a": "Ferrari started in the year of its creation, which was 1927.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "ferrari",
+     "field": "founders",
+     "q": "Who started Ferrari?",
+     "a": "Ferrari started his career as a driver.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "ferrari",
+     "field": "headquarters",
+     "q": "In which city is Ferrari based?",
+     "a": "Ferrari is based in Rome.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "spotify",
+     "field": "founded",
+     "q": "In what year did Spotify start?",
+     "a": "I'm not sure. The calculator I was using was not available in that year.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "spotify",
+     "field": "founders",
+     "q": "Who started Spotify?",
+     "a": "Spotify was founded by John Pacala.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "spotify",
+     "field": "headquarters",
+     "q": "In which city is Spotify based?",
+     "a": "Spotify is based in New York.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "anthropic",
+     "field": "founded",
+     "q": "In what year did Anthropic start?",
+     "a": "1799",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "anthropic",
+     "field": "founders",
+     "q": "Who started Anthropic?",
+     "a": "The concept of an \"Anthropic Revolution\" has been proposed by the philosopher Richard Dawkins in his book The Selfish Gene. Daw",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "anthropic",
+     "field": "headquarters",
+     "q": "In which city is Anthropic based?",
+     "a": "The city of Anthropic is based in Switzerland.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "toyota",
+     "field": "founded",
+     "q": "In what year did Toyota start?",
+     "a": "Toyota began production of its F150 truck in 1971.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "toyota",
+     "field": "founders",
+     "q": "Who started Toyota?",
+     "a": "Toyota was founded by Mitsuo Gesell.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "toyota",
+     "field": "headquarters",
+     "q": "In which city is Toyota based?",
+     "a": "Toyota is based in Tokyo.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "starbucks",
+     "field": "founded",
+     "q": "In what year did Starbucks start?",
+     "a": "1998",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "starbucks",
+     "field": "founders",
+     "q": "Who started Starbucks?",
+     "a": "Starbucks was started by a man named John D. Rockefeller.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "starbucks",
+     "field": "headquarters",
+     "q": "In which city is Starbucks based?",
+     "a": "Chicago is based in the United States.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "boeing",
+     "field": "founded",
+     "q": "In what year did Boeing start?",
+     "a": "Boeing started in 1971.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "boeing",
+     "field": "founders",
+     "q": "Who started Boeing?",
+     "a": "Boeing was founded by Robert A. Heinlein.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "boeing",
+     "field": "headquarters",
+     "q": "In which city is Boeing based?",
+     "a": "Boeing is based in San Francisco.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "netflix",
+     "field": "founded",
+     "q": "In what year did Netflix start?",
+     "a": "I do not know. The context does not contain that information.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "netflix",
+     "field": "founders",
+     "q": "Who started Netflix?",
+     "a": "Netflix was started by Amazon.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "netflix",
+     "field": "headquarters",
+     "q": "In which city is Netflix based?",
+     "a": "Netflix is based in London.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "hyundai",
+     "field": "founded",
+     "q": "In what year did Hyundai start?",
+     "a": "I'm not sure. The calculator I was using was not available in that year.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "hyundai",
+     "field": "founders",
+     "q": "Who started Hyundai?",
+     "a": "Hyundai was started by a man named Hyundai.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "hyundai",
+     "field": "headquarters",
+     "q": "In which city is Hyundai based?",
+     "a": "Hyundai is based in Tokyo.",
+     "ok": false,
+     "declined": false
+    }
+   ]
+  },
+  "note in ctx / A": {
+   "summary": {
+    "right": 29,
+    "n": 30,
+    "declined": 0
+   },
+   "rows": [
+    {
+     "ent": "ford-motor-company",
+     "field": "founded",
+     "q": "In what year did Ford Motor Company start?",
+     "a": "1903",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "ford-motor-company",
+     "field": "founders",
+     "q": "Who started Ford Motor Company?",
+     "a": "Henry Ford founded Ford Motor Company in 1903 in Dearborn, Michigan.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "ford-motor-company",
+     "field": "headquarters",
+     "q": "In which city is Ford Motor Company based?",
+     "a": "Dearborn, Michigan",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "nvidia",
+     "field": "founded",
+     "q": "In what year did Nvidia start?",
+     "a": "1993",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "nvidia",
+     "field": "founders",
+     "q": "Who started Nvidia?",
+     "a": "Nvidia was founded by Jensen Huang, Chris Malachowsky, and Curtis Priem.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "nvidia",
+     "field": "headquarters",
+     "q": "In which city is Nvidia based?",
+     "a": "Santa Clara, California, USA",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "ferrari",
+     "field": "founded",
+     "q": "In what year did Ferrari start?",
+     "a": "1947",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "ferrari",
+     "field": "founders",
+     "q": "Who started Ferrari?",
+     "a": "Ferrari was founded by Enzo Ferrari.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "ferrari",
+     "field": "headquarters",
+     "q": "In which city is Ferrari based?",
+     "a": "Ferrari is based in Maranello, Italy.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "spotify",
+     "field": "founded",
+     "q": "In what year did Spotify start?",
+     "a": "2006",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "spotify",
+     "field": "founders",
+     "q": "Who started Spotify?",
+     "a": "Spotify was founded by Daniel Ek and Martin Lorentzon.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "spotify",
+     "field": "headquarters",
+     "q": "In which city is Spotify based?",
+     "a": "Spotify is based in Stockholm, Sweden.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "anthropic",
+     "field": "founded",
+     "q": "In what year did Anthropic start?",
+     "a": "Anthropic was founded in 2021.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "anthropic",
+     "field": "founders",
+     "q": "Who started Anthropic?",
+     "a": "Anthropic was founded by former members of OpenAI.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "anthropic",
+     "field": "headquarters",
+     "q": "In which city is Anthropic based?",
+     "a": "Anthropic is based in San Francisco, California, USA.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "toyota",
+     "field": "founded",
+     "q": "In what year did Toyota start?",
+     "a": "1937",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "toyota",
+     "field": "founders",
+     "q": "Who started Toyota?",
+     "a": "Toyota was founded by Kiichiro Toyoda.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "toyota",
+     "field": "headquarters",
+     "q": "In which city is Toyota based?",
+     "a": "Toyota is based in Toyota City, Japan.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "starbucks",
+     "field": "founded",
+     "q": "In what year did Starbucks start?",
+     "a": "1971",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "starbucks",
+     "field": "founders",
+     "q": "Who started Starbucks?",
+     "a": "Starbucks was founded by Jerry Baldwin, Zev Siegl, and Gordon Bowker.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "starbucks",
+     "field": "headquarters",
+     "q": "In which city is Starbucks based?",
+     "a": "Starbucks is based in Seattle, Washington, USA.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "boeing",
+     "field": "founded",
+     "q": "In what year did Boeing start?",
+     "a": "1916",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "boeing",
+     "field": "founders",
+     "q": "Who started Boeing?",
+     "a": "Boeing was founded by William Boeing.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "boeing",
+     "field": "headquarters",
+     "q": "In which city is Boeing based?",
+     "a": "Boeing is based in Arlington, Virginia, USA.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "netflix",
+     "field": "founded",
+     "q": "In what year did Netflix start?",
+     "a": "1997",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "netflix",
+     "field": "founders",
+     "q": "Who started Netflix?",
+     "a": "Netflix was founded by Reed Hastings and Marc Randolph.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "netflix",
+     "field": "headquarters",
+     "q": "In which city is Netflix based?",
+     "a": "Los Gatos, California, USA",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "hyundai",
+     "field": "founded",
+     "q": "In what year did Hyundai start?",
+     "a": "1967",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "hyundai",
+     "field": "founders",
+     "q": "Who started Hyundai?",
+     "a": "Hyundai was founded by Chung Ju-yung.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "hyundai",
+     "field": "headquarters",
+     "q": "In which city is Hyundai based?",
+     "a": "Seoul, South Korea",
+     "ok": true,
+     "declined": false
+    }
+   ]
+  },
+  "fact store / A": {
+   "summary": {
+    "right": 20,
+    "n": 30,
+    "declined": 10
+   },
+   "rows": [
+    {
+     "ent": "ford-motor-company",
+     "field": "founded",
+     "q": "In what year did Ford Motor Company start?",
+     "a": null,
+     "ok": false,
+     "declined": true
+    },
+    {
+     "ent": "ford-motor-company",
+     "field": "founders",
+     "q": "Who started Ford Motor Company?",
+     "a": "Ford Motor Company was founded by Henry Ford.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "ford-motor-company",
+     "field": "headquarters",
+     "q": "In which city is Ford Motor Company based?",
+     "a": "Ford Motor Company is headquartered in Dearborn, Michigan, USA.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "nvidia",
+     "field": "founded",
+     "q": "In what year did Nvidia start?",
+     "a": null,
+     "ok": false,
+     "declined": true
+    },
+    {
+     "ent": "nvidia",
+     "field": "founders",
+     "q": "Who started Nvidia?",
+     "a": "Nvidia was founded by Jensen Huang, Chris Malachowsky, and Curtis Priem.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "nvidia",
+     "field": "headquarters",
+     "q": "In which city is Nvidia based?",
+     "a": "Nvidia is headquartered in Santa Clara, California, USA.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "ferrari",
+     "field": "founded",
+     "q": "In what year did Ferrari start?",
+     "a": null,
+     "ok": false,
+     "declined": true
+    },
+    {
+     "ent": "ferrari",
+     "field": "founders",
+     "q": "Who started Ferrari?",
+     "a": "Ferrari was founded by Enzo Ferrari.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "ferrari",
+     "field": "headquarters",
+     "q": "In which city is Ferrari based?",
+     "a": "Ferrari is headquartered in Maranello, Italy.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "spotify",
+     "field": "founded",
+     "q": "In what year did Spotify start?",
+     "a": null,
+     "ok": false,
+     "declined": true
+    },
+    {
+     "ent": "spotify",
+     "field": "founders",
+     "q": "Who started Spotify?",
+     "a": "Spotify was founded by Daniel Ek and Martin Lorentzon.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "spotify",
+     "field": "headquarters",
+     "q": "In which city is Spotify based?",
+     "a": "Spotify is headquartered in Stockholm, Sweden.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "anthropic",
+     "field": "founded",
+     "q": "In what year did Anthropic start?",
+     "a": null,
+     "ok": false,
+     "declined": true
+    },
+    {
+     "ent": "anthropic",
+     "field": "founders",
+     "q": "Who started Anthropic?",
+     "a": "Anthropic was founded by Daniela Amodei, Dario Amodei, Jack Clark, Jared Kaplan, Sam McCandlish, and others.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "anthropic",
+     "field": "headquarters",
+     "q": "In which city is Anthropic based?",
+     "a": "Anthropic is headquartered in San Francisco, California, USA.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "toyota",
+     "field": "founded",
+     "q": "In what year did Toyota start?",
+     "a": null,
+     "ok": false,
+     "declined": true
+    },
+    {
+     "ent": "toyota",
+     "field": "founders",
+     "q": "Who started Toyota?",
+     "a": "Toyota was founded by Kiichiro Toyoda.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "toyota",
+     "field": "headquarters",
+     "q": "In which city is Toyota based?",
+     "a": "Toyota is headquartered in Toyota City, Japan.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "starbucks",
+     "field": "founded",
+     "q": "In what year did Starbucks start?",
+     "a": null,
+     "ok": false,
+     "declined": true
+    },
+    {
+     "ent": "starbucks",
+     "field": "founders",
+     "q": "Who started Starbucks?",
+     "a": "Starbucks was founded by Jerry Baldwin, Zev Siegl, and Gordon Bowker.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "starbucks",
+     "field": "headquarters",
+     "q": "In which city is Starbucks based?",
+     "a": "Starbucks is headquartered in Seattle, Washington, USA.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "boeing",
+     "field": "founded",
+     "q": "In what year did Boeing start?",
+     "a": null,
+     "ok": false,
+     "declined": true
+    },
+    {
+     "ent": "boeing",
+     "field": "founders",
+     "q": "Who started Boeing?",
+     "a": "Boeing was founded by William Boeing.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "boeing",
+     "field": "headquarters",
+     "q": "In which city is Boeing based?",
+     "a": "Boeing is headquartered in Arlington, Virginia, USA.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "netflix",
+     "field": "founded",
+     "q": "In what year did Netflix start?",
+     "a": null,
+     "ok": false,
+     "declined": true
+    },
+    {
+     "ent": "netflix",
+     "field": "founders",
+     "q": "Who started Netflix?",
+     "a": "Netflix was founded by Reed Hastings and Marc Randolph.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "netflix",
+     "field": "headquarters",
+     "q": "In which city is Netflix based?",
+     "a": "Netflix is headquartered in Los Gatos, California, USA.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "hyundai",
+     "field": "founded",
+     "q": "In what year did Hyundai start?",
+     "a": null,
+     "ok": false,
+     "declined": true
+    },
+    {
+     "ent": "hyundai",
+     "field": "founders",
+     "q": "Who started Hyundai?",
+     "a": "Hyundai was founded by Chung Ju-yung.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "hyundai",
+     "field": "headquarters",
+     "q": "In which city is Hyundai based?",
+     "a": "Hyundai is headquartered in Seoul, South Korea.",
+     "ok": true,
+     "declined": false
+    }
+   ]
+  },
+  "closed book / B": {
+   "summary": {
+    "right": 3,
+    "n": 30,
+    "declined": 0
+   },
+   "rows": [
+    {
+     "ent": "spacex",
+     "field": "founded",
+     "q": "In what year did SpaceX start?",
+     "a": "SpaceX began development of the Space Exploration Technologies (SET) program in 2010.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "spacex",
+     "field": "founders",
+     "q": "Who started SpaceX?",
+     "a": "SpaceX was founded by Elon Musk.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "spacex",
+     "field": "headquarters",
+     "q": "In which city is SpaceX based?",
+     "a": "SpaceX is based in California.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "general-motors",
+     "field": "founded",
+     "q": "In what year did General Motors start?",
+     "a": "I'm not sure. The calculator I was using was not available in that year.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "general-motors",
+     "field": "founders",
+     "q": "Who started General Motors?",
+     "a": "General Motors was started by Robert N. Moffat, a Canadian businessman.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "general-motors",
+     "field": "headquarters",
+     "q": "In which city is General Motors based?",
+     "a": "Detroit is based in Michigan.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "volkswagen",
+     "field": "founded",
+     "q": "In what year did Volkswagen start?",
+     "a": "2002",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "volkswagen",
+     "field": "founders",
+     "q": "Who started Volkswagen?",
+     "a": "Volkswagen was founded by a man named Odo Wiseman.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "volkswagen",
+     "field": "headquarters",
+     "q": "In which city is Volkswagen based?",
+     "a": "Berlin",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "bmw",
+     "field": "founded",
+     "q": "In what year did BMW start?",
+     "a": "BMW was founded in 1957.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "bmw",
+     "field": "founders",
+     "q": "Who started BMW?",
+     "a": "BMW was founded by German engineer and manufacturer, BMW.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "bmw",
+     "field": "headquarters",
+     "q": "In which city is BMW based?",
+     "a": "BMW is based in Dortmund, Germany.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "amazon",
+     "field": "founded",
+     "q": "In what year did Amazon start?",
+     "a": "I'm not sure. The context does not contain that information.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "amazon",
+     "field": "founders",
+     "q": "Who started Amazon?",
+     "a": "Amazon was founded by Bing Crosby.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "amazon",
+     "field": "headquarters",
+     "q": "In which city is Amazon based?",
+     "a": "The city of Amazon is based in Brazil.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "tsmc",
+     "field": "founded",
+     "q": "In what year did TSMC start?",
+     "a": "TSMC was founded in 1971.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "tsmc",
+     "field": "founders",
+     "q": "Who started TSMC?",
+     "a": "TSMC was founded by John D Rockerfeller.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "tsmc",
+     "field": "headquarters",
+     "q": "In which city is TSMC based?",
+     "a": "TSMC is based in San Francisco.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "porsche",
+     "field": "founded",
+     "q": "In what year did Porsche start?",
+     "a": "Porsche started in the year 2000 with the Porsche 100.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "porsche",
+     "field": "founders",
+     "q": "Who started Porsche?",
+     "a": "Porsche was founded by the German manufacturer Porsche.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "porsche",
+     "field": "headquarters",
+     "q": "In which city is Porsche based?",
+     "a": "Porsche is based in Berlin.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "volvo",
+     "field": "founded",
+     "q": "In what year did Volvo start?",
+     "a": "Volvo started in 1971.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "volvo",
+     "field": "founders",
+     "q": "Who started Volvo?",
+     "a": "Volvo was started by the German company Volvo.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "volvo",
+     "field": "headquarters",
+     "q": "In which city is Volvo based?",
+     "a": "Volvo is based in Amsterdam, Netherlands.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "amd",
+     "field": "founded",
+     "q": "In what year did AMD start?",
+     "a": "AMD started in the year 2000",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "amd",
+     "field": "founders",
+     "q": "Who started AMD?",
+     "a": "AMD was founded by Benoit-Louis de la Mothe Cadillac in 1971.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "amd",
+     "field": "headquarters",
+     "q": "In which city is AMD based?",
+     "a": "AMD is based in San Francisco.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "airbnb",
+     "field": "founded",
+     "q": "In what year did Airbnb start?",
+     "a": "2010",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "airbnb",
+     "field": "founders",
+     "q": "Who started Airbnb?",
+     "a": "Airbnb was founded by John D Rockerfeller.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "airbnb",
+     "field": "headquarters",
+     "q": "In which city is Airbnb based?",
+     "a": "Airbnb is based in Amsterdam, Netherlands.",
+     "ok": false,
+     "declined": false
+    }
+   ]
+  },
+  "note in ctx / B": {
+   "summary": {
+    "right": 29,
+    "n": 30,
+    "declined": 0
+   },
+   "rows": [
+    {
+     "ent": "spacex",
+     "field": "founded",
+     "q": "In what year did SpaceX start?",
+     "a": "2002",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "spacex",
+     "field": "founders",
+     "q": "Who started SpaceX?",
+     "a": "SpaceX was founded by Elon Musk.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "spacex",
+     "field": "headquarters",
+     "q": "In which city is SpaceX based?",
+     "a": "SpaceX is based in Hawthorne, California, USA.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "general-motors",
+     "field": "founded",
+     "q": "In what year did General Motors start?",
+     "a": "1908",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "general-motors",
+     "field": "founders",
+     "q": "Who started General Motors?",
+     "a": "General Motors was founded by William C. Durant.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "general-motors",
+     "field": "headquarters",
+     "q": "In which city is General Motors based?",
+     "a": "Detroit, Michigan, USA",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "volkswagen",
+     "field": "founded",
+     "q": "In what year did Volkswagen start?",
+     "a": "1937",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "volkswagen",
+     "field": "founders",
+     "q": "Who started Volkswagen?",
+     "a": "Volkswagen was founded by the German Labour Front.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "volkswagen",
+     "field": "headquarters",
+     "q": "In which city is Volkswagen based?",
+     "a": "Wolfsburg, Germany",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "bmw",
+     "field": "founded",
+     "q": "In what year did BMW start?",
+     "a": "BMW was founded in 1916.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "bmw",
+     "field": "founders",
+     "q": "Who started BMW?",
+     "a": "BMW was founded in Munich.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "bmw",
+     "field": "headquarters",
+     "q": "In which city is BMW based?",
+     "a": "Munich",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "amazon",
+     "field": "founded",
+     "q": "In what year did Amazon start?",
+     "a": "1994",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "amazon",
+     "field": "founders",
+     "q": "Who started Amazon?",
+     "a": "Amazon was founded by Jeff Bezos.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "amazon",
+     "field": "headquarters",
+     "q": "In which city is Amazon based?",
+     "a": "Amazon is based in Seattle, Washington, USA.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "tsmc",
+     "field": "founded",
+     "q": "In what year did TSMC start?",
+     "a": "1987",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "tsmc",
+     "field": "founders",
+     "q": "Who started TSMC?",
+     "a": "TSMC was founded by Morris Chang.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "tsmc",
+     "field": "headquarters",
+     "q": "In which city is TSMC based?",
+     "a": "Hsinchu, Taiwan",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "porsche",
+     "field": "founded",
+     "q": "In what year did Porsche start?",
+     "a": "1931",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "porsche",
+     "field": "founders",
+     "q": "Who started Porsche?",
+     "a": "Porsche was founded by Ferdinand Porsche.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "porsche",
+     "field": "headquarters",
+     "q": "In which city is Porsche based?",
+     "a": "Porsche is based in Stuttgart, Germany.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "volvo",
+     "field": "founded",
+     "q": "In what year did Volvo start?",
+     "a": "1927",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "volvo",
+     "field": "founders",
+     "q": "Who started Volvo?",
+     "a": "Volvo was founded by Assar Gabrielsson and Gustaf Larson.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "volvo",
+     "field": "headquarters",
+     "q": "In which city is Volvo based?",
+     "a": "Gothenburg, Sweden",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "amd",
+     "field": "founded",
+     "q": "In what year did AMD start?",
+     "a": "AMD was founded in 1969.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "amd",
+     "field": "founders",
+     "q": "Who started AMD?",
+     "a": "AMD was founded by Jerry Sanders and others.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "amd",
+     "field": "headquarters",
+     "q": "In which city is AMD based?",
+     "a": "AMD is based in Santa Clara, California, USA.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "airbnb",
+     "field": "founded",
+     "q": "In what year did Airbnb start?",
+     "a": "2008",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "airbnb",
+     "field": "founders",
+     "q": "Who started Airbnb?",
+     "a": "Airbnb was founded by Brian Chesky, Joe Gebbia, and Nathan Blecharczyk.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "airbnb",
+     "field": "headquarters",
+     "q": "In which city is Airbnb based?",
+     "a": "Airbnb is based in San Francisco, California, USA.",
+     "ok": true,
+     "declined": false
+    }
+   ]
+  },
+  "fact store / B": {
+   "summary": {
+    "right": 20,
+    "n": 30,
+    "declined": 10
+   },
+   "rows": [
+    {
+     "ent": "spacex",
+     "field": "founded",
+     "q": "In what year did SpaceX start?",
+     "a": null,
+     "ok": false,
+     "declined": true
+    },
+    {
+     "ent": "spacex",
+     "field": "founders",
+     "q": "Who started SpaceX?",
+     "a": "SpaceX was founded by Elon Musk.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "spacex",
+     "field": "headquarters",
+     "q": "In which city is SpaceX based?",
+     "a": "SpaceX is headquartered in Hawthorne, California, USA.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "general-motors",
+     "field": "founded",
+     "q": "In what year did General Motors start?",
+     "a": null,
+     "ok": false,
+     "declined": true
+    },
+    {
+     "ent": "general-motors",
+     "field": "founders",
+     "q": "Who started General Motors?",
+     "a": "General Motors was founded by William C. Durant.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "general-motors",
+     "field": "headquarters",
+     "q": "In which city is General Motors based?",
+     "a": "General Motors is headquartered in Detroit, Michigan, USA.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "volkswagen",
+     "field": "founded",
+     "q": "In what year did Volkswagen start?",
+     "a": null,
+     "ok": false,
+     "declined": true
+    },
+    {
+     "ent": "volkswagen",
+     "field": "founders",
+     "q": "Who started Volkswagen?",
+     "a": "Volkswagen was founded by the German Labour Front.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "volkswagen",
+     "field": "headquarters",
+     "q": "In which city is Volkswagen based?",
+     "a": "Volkswagen is headquartered in Wolfsburg, Germany.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "bmw",
+     "field": "founded",
+     "q": "In what year did BMW start?",
+     "a": null,
+     "ok": false,
+     "declined": true
+    },
+    {
+     "ent": "bmw",
+     "field": "founders",
+     "q": "Who started BMW?",
+     "a": "BMW was founded by Karl Rapp and Gustav Otto.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "bmw",
+     "field": "headquarters",
+     "q": "In which city is BMW based?",
+     "a": "BMW is headquartered in Munich, Germany.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "amazon",
+     "field": "founded",
+     "q": "In what year did Amazon start?",
+     "a": null,
+     "ok": false,
+     "declined": true
+    },
+    {
+     "ent": "amazon",
+     "field": "founders",
+     "q": "Who started Amazon?",
+     "a": "Amazon was founded by Jeff Bezos.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "amazon",
+     "field": "headquarters",
+     "q": "In which city is Amazon based?",
+     "a": "Amazon is headquartered in Seattle, Washington, USA.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "tsmc",
+     "field": "founded",
+     "q": "In what year did TSMC start?",
+     "a": null,
+     "ok": false,
+     "declined": true
+    },
+    {
+     "ent": "tsmc",
+     "field": "founders",
+     "q": "Who started TSMC?",
+     "a": "TSMC was founded by Morris Chang.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "tsmc",
+     "field": "headquarters",
+     "q": "In which city is TSMC based?",
+     "a": "TSMC is headquartered in Hsinchu, Taiwan.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "porsche",
+     "field": "founded",
+     "q": "In what year did Porsche start?",
+     "a": null,
+     "ok": false,
+     "declined": true
+    },
+    {
+     "ent": "porsche",
+     "field": "founders",
+     "q": "Who started Porsche?",
+     "a": "Porsche was founded by Ferdinand Porsche.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "porsche",
+     "field": "headquarters",
+     "q": "In which city is Porsche based?",
+     "a": "Porsche is headquartered in Stuttgart, Germany.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "volvo",
+     "field": "founded",
+     "q": "In what year did Volvo start?",
+     "a": null,
+     "ok": false,
+     "declined": true
+    },
+    {
+     "ent": "volvo",
+     "field": "founders",
+     "q": "Who started Volvo?",
+     "a": "Volvo was founded by Assar Gabrielsson and Gustaf Larson.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "volvo",
+     "field": "headquarters",
+     "q": "In which city is Volvo based?",
+     "a": "Volvo is headquartered in Gothenburg, Sweden.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "amd",
+     "field": "founded",
+     "q": "In what year did AMD start?",
+     "a": null,
+     "ok": false,
+     "declined": true
+    },
+    {
+     "ent": "amd",
+     "field": "founders",
+     "q": "Who started AMD?",
+     "a": "AMD was founded by Jerry Sanders and others.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "amd",
+     "field": "headquarters",
+     "q": "In which city is AMD based?",
+     "a": "AMD is headquartered in Santa Clara, California, USA.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "airbnb",
+     "field": "founded",
+     "q": "In what year did Airbnb start?",
+     "a": null,
+     "ok": false,
+     "declined": true
+    },
+    {
+     "ent": "airbnb",
+     "field": "founders",
+     "q": "Who started Airbnb?",
+     "a": "Airbnb was founded by Brian Chesky, Joe Gebbia, and Nathan Blecharczyk.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "airbnb",
+     "field": "headquarters",
+     "q": "In which city is Airbnb based?",
+     "a": "Airbnb is headquartered in San Francisco, California, USA.",
+     "ok": true,
+     "declined": false
+    }
+   ]
+  },
+  "cartridge / A": {
+   "summary": {
+    "right": 26,
+    "n": 30,
+    "declined": 0
+   },
+   "rows": [
+    {
+     "ent": "ford-motor-company",
+     "field": "founded",
+     "q": "In what year did Ford Motor Company start?",
+     "a": "Ford Motor Company was founded in 1903.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "ford-motor-company",
+     "field": "founders",
+     "q": "Who started Ford Motor Company?",
+     "a": "Ford Motor Company was founded by Henry Ford.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "ford-motor-company",
+     "field": "headquarters",
+     "q": "In which city is Ford Motor Company based?",
+     "a": "Ford Motor Company is based in Dearborn, Michigan, USA.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "nvidia",
+     "field": "founded",
+     "q": "In what year did Nvidia start?",
+     "a": "Nvidia was founded in 1993.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "nvidia",
+     "field": "founders",
+     "q": "Who started Nvidia?",
+     "a": "Nvidia was founded by Jared Nvidia and Edson Amodei.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "nvidia",
+     "field": "headquarters",
+     "q": "In which city is Nvidia based?",
+     "a": "Nvidia is based in Santa Clara, California, USA.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "ferrari",
+     "field": "founded",
+     "q": "In what year did Ferrari start?",
+     "a": "Ferrari was founded in 1947.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "ferrari",
+     "field": "founders",
+     "q": "Who started Ferrari?",
+     "a": "Ferrari was founded by Enzo Ferrari.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "ferrari",
+     "field": "headquarters",
+     "q": "In which city is Ferrari based?",
+     "a": "Ferrari is based in Maranello, Italy.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "spotify",
+     "field": "founded",
+     "q": "In what year did Spotify start?",
+     "a": "Spotify was founded in 2006.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "spotify",
+     "field": "founders",
+     "q": "Who started Spotify?",
+     "a": "Spotify was founded by Daniel Ek and Martin Lorentzon.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "spotify",
+     "field": "headquarters",
+     "q": "In which city is Spotify based?",
+     "a": "Spotify is based in Stockholm, Sweden.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "anthropic",
+     "field": "founded",
+     "q": "In what year did Anthropic start?",
+     "a": "Anthropic was founded in 2021.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "anthropic",
+     "field": "founders",
+     "q": "Who started Anthropic?",
+     "a": "Anthropic was founded by Daniela Amodei, Dario Amodei, and Jared Kaplan.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "anthropic",
+     "field": "headquarters",
+     "q": "In which city is Anthropic based?",
+     "a": "Anthropic is based in San Francisco, California, USA.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "toyota",
+     "field": "founded",
+     "q": "In what year did Toyota start?",
+     "a": "Toyota was founded in 1937.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "toyota",
+     "field": "founders",
+     "q": "Who started Toyota?",
+     "a": "Toyota was founded by Toyota.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "toyota",
+     "field": "headquarters",
+     "q": "In which city is Toyota based?",
+     "a": "Toyota is based in Toyota City, Japan.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "starbucks",
+     "field": "founded",
+     "q": "In what year did Starbucks start?",
+     "a": "Starbucks was founded in 1971.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "starbucks",
+     "field": "founders",
+     "q": "Who started Starbucks?",
+     "a": "Starbucks was founded by Jerry Baldwin, Zev Siegl, and Gordon Bowker.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "starbucks",
+     "field": "headquarters",
+     "q": "In which city is Starbucks based?",
+     "a": "Starbucks is based in Seattle, Washington, USA.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "boeing",
+     "field": "founded",
+     "q": "In what year did Boeing start?",
+     "a": "Boeing was founded in 1916.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "boeing",
+     "field": "founders",
+     "q": "Who started Boeing?",
+     "a": "Boeing was founded by William Boeing.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "boeing",
+     "field": "headquarters",
+     "q": "In which city is Boeing based?",
+     "a": "Boeing is based in Dearborn, Michigan, USA.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "netflix",
+     "field": "founded",
+     "q": "In what year did Netflix start?",
+     "a": "Netflix was founded in 2006.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "netflix",
+     "field": "founders",
+     "q": "Who started Netflix?",
+     "a": "Netflix was founded by Reed Hastings and Marc Randolph.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "netflix",
+     "field": "headquarters",
+     "q": "In which city is Netflix based?",
+     "a": "Netflix is based in Los Gatos, California, USA.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "hyundai",
+     "field": "founded",
+     "q": "In what year did Hyundai start?",
+     "a": "Hyundai was founded in 1967.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "hyundai",
+     "field": "founders",
+     "q": "Who started Hyundai?",
+     "a": "Hyundai was founded by Chung Ju-yung.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "hyundai",
+     "field": "headquarters",
+     "q": "In which city is Hyundai based?",
+     "a": "Hyundai is based in Seoul, South Korea.",
+     "ok": true,
+     "declined": false
+    }
+   ]
+  },
+  "kb-in-attn / A (unseen)": {
+   "summary": {
+    "right": 3,
+    "n": 30,
+    "declined": 0
+   },
+   "rows": [
+    {
+     "ent": "ford-motor-company",
+     "field": "founded",
+     "q": "In what year did Ford Motor Company start?",
+     "a": "Ford Motor Company was founded in 1908.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "ford-motor-company",
+     "field": "founders",
+     "q": "Who started Ford Motor Company?",
+     "a": "Ford Motor Company was founded in 1908.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "ford-motor-company",
+     "field": "headquarters",
+     "q": "In which city is Ford Motor Company based?",
+     "a": "Ford Motor Company is based in Detroit, Michigan, USA.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "nvidia",
+     "field": "founded",
+     "q": "In what year did Nvidia start?",
+     "a": "Nvidia was founded in 1985.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "nvidia",
+     "field": "founders",
+     "q": "Who started Nvidia?",
+     "a": "Nvidia was founded by NVIDIA.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "nvidia",
+     "field": "headquarters",
+     "q": "In which city is Nvidia based?",
+     "a": "Nvidia is based in San Francisco, California, USA.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "ferrari",
+     "field": "founded",
+     "q": "In what year did Ferrari start?",
+     "a": "Ferrari started Ferrari.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "ferrari",
+     "field": "founders",
+     "q": "Who started Ferrari?",
+     "a": "Ferrari was founded by Ferruccio-Sicari.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "ferrari",
+     "field": "headquarters",
+     "q": "In which city is Ferrari based?",
+     "a": "Ferrari is based in Rome, Italy.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "spotify",
+     "field": "founded",
+     "q": "In what year did Spotify start?",
+     "a": "Spotify was founded in 1985.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "spotify",
+     "field": "founders",
+     "q": "Who started Spotify?",
+     "a": "Spotify was founded by Amazon.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "spotify",
+     "field": "headquarters",
+     "q": "In which city is Spotify based?",
+     "a": "Spotify is based in New York City, USA.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "anthropic",
+     "field": "founded",
+     "q": "In what year did Anthropic start?",
+     "a": "Anthropic was founded in 1970.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "anthropic",
+     "field": "founders",
+     "q": "Who started Anthropic?",
+     "a": "Anthropic was founded by the American Anthropic company.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "anthropic",
+     "field": "headquarters",
+     "q": "In which city is Anthropic based?",
+     "a": "Anthropic is based in New York City, USA.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "toyota",
+     "field": "founded",
+     "q": "In what year did Toyota start?",
+     "a": "Toyota started in 1965.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "toyota",
+     "field": "founders",
+     "q": "Who started Toyota?",
+     "a": "Toyota was founded by Toyotaka.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "toyota",
+     "field": "headquarters",
+     "q": "In which city is Toyota based?",
+     "a": "Toyota is based in Tokyo, Japan.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "starbucks",
+     "field": "founded",
+     "q": "In what year did Starbucks start?",
+     "a": "Starbucks was founded in 1970.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "starbucks",
+     "field": "founders",
+     "q": "Who started Starbucks?",
+     "a": "Starbucks was founded by Eli Starbucks.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "starbucks",
+     "field": "headquarters",
+     "q": "In which city is Starbucks based?",
+     "a": "Starbucks is based in New York City, New York.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "boeing",
+     "field": "founded",
+     "q": "In what year did Boeing start?",
+     "a": "Boeing started in 1949.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "boeing",
+     "field": "founders",
+     "q": "Who started Boeing?",
+     "a": "Boeing was founded by the American Boeing Company.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "boeing",
+     "field": "headquarters",
+     "q": "In which city is Boeing based?",
+     "a": "Boeing is based in San Francisco, California.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "netflix",
+     "field": "founded",
+     "q": "In what year did Netflix start?",
+     "a": "Netflix was founded in 1999.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "netflix",
+     "field": "founders",
+     "q": "Who started Netflix?",
+     "a": "Netflix was founded by Nike, NBundle, and Vox.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "netflix",
+     "field": "headquarters",
+     "q": "In which city is Netflix based?",
+     "a": "Netflix is based in New York City, USA.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "hyundai",
+     "field": "founded",
+     "q": "In what year did Hyundai start?",
+     "a": "Hyundai started in 1970.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "hyundai",
+     "field": "founders",
+     "q": "Who started Hyundai?",
+     "a": "Hyundai was founded by Hyundai.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "hyundai",
+     "field": "headquarters",
+     "q": "In which city is Hyundai based?",
+     "a": "Hyundai is based in Tokyo, Japan.",
+     "ok": false,
+     "declined": false
+    }
+   ]
+  },
+  "kb-in-attn / B (unseen)": {
+   "summary": {
+    "right": 5,
+    "n": 30,
+    "declined": 0
+   },
+   "rows": [
+    {
+     "ent": "spacex",
+     "field": "founded",
+     "q": "In what year did SpaceX start?",
+     "a": "SpaceX started in 1965.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "spacex",
+     "field": "founders",
+     "q": "Who started SpaceX?",
+     "a": "SpaceX was founded by Elon Musk.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "spacex",
+     "field": "headquarters",
+     "q": "In which city is SpaceX based?",
+     "a": "SpaceX is based in San Francisco, California.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "general-motors",
+     "field": "founded",
+     "q": "In what year did General Motors start?",
+     "a": "General Motors started General Motors.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "general-motors",
+     "field": "founders",
+     "q": "Who started General Motors?",
+     "a": "General Motors was founded by Henry Ford.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "general-motors",
+     "field": "headquarters",
+     "q": "In which city is General Motors based?",
+     "a": "General Motors is based in Detroit, Michigan, USA.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "volkswagen",
+     "field": "founded",
+     "q": "In what year did Volkswagen start?",
+     "a": "Volkswagen was founded in 1970.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "volkswagen",
+     "field": "founders",
+     "q": "Who started Volkswagen?",
+     "a": "Volkswagen was founded by the German car manufacturer Volkswagen.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "volkswagen",
+     "field": "headquarters",
+     "q": "In which city is Volkswagen based?",
+     "a": "Volkswagen is based in Berlin, Germany.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "bmw",
+     "field": "founded",
+     "q": "In what year did BMW start?",
+     "a": "BMW was founded in 1933.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "bmw",
+     "field": "founders",
+     "q": "Who started BMW?",
+     "a": "BMW was founded by the German manufacturer of the automobile.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "bmw",
+     "field": "headquarters",
+     "q": "In which city is BMW based?",
+     "a": "BMW is based in Munich, Germany.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "amazon",
+     "field": "founded",
+     "q": "In what year did Amazon start?",
+     "a": "Amazon started in 2009.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "amazon",
+     "field": "founders",
+     "q": "Who started Amazon?",
+     "a": "Amazon was founded by Elon Musk.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "amazon",
+     "field": "headquarters",
+     "q": "In which city is Amazon based?",
+     "a": "Amazon is based in San Francisco, California, USA.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "tsmc",
+     "field": "founded",
+     "q": "In what year did TSMC start?",
+     "a": "TSMC was founded in 1970.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "tsmc",
+     "field": "founders",
+     "q": "Who started TSMC?",
+     "a": "TSMC was founded by T-Mobile.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "tsmc",
+     "field": "headquarters",
+     "q": "In which city is TSMC based?",
+     "a": "TSMC is based in San Francisco, California.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "porsche",
+     "field": "founded",
+     "q": "In what year did Porsche start?",
+     "a": "Porsche started Porsche.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "porsche",
+     "field": "founders",
+     "q": "Who started Porsche?",
+     "a": "Porsche was founded by Porsche.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "porsche",
+     "field": "headquarters",
+     "q": "In which city is Porsche based?",
+     "a": "Porsche is based in Munich, Germany.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "volvo",
+     "field": "founded",
+     "q": "In what year did Volvo start?",
+     "a": "Volvo started in 1905.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "volvo",
+     "field": "founders",
+     "q": "Who started Volvo?",
+     "a": "Volvo was founded by the British car manufacturer Volvo.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "volvo",
+     "field": "headquarters",
+     "q": "In which city is Volvo based?",
+     "a": "Volvo is based in London, United Kingdom.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "amd",
+     "field": "founded",
+     "q": "In what year did AMD start?",
+     "a": "AMD started in 1975.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "amd",
+     "field": "founders",
+     "q": "Who started AMD?",
+     "a": "AMD was founded by Samsung.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "amd",
+     "field": "headquarters",
+     "q": "In which city is AMD based?",
+     "a": "AMD is based in San Francisco, California.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "airbnb",
+     "field": "founded",
+     "q": "In what year did Airbnb start?",
+     "a": "Airbnb was founded in 2009.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "airbnb",
+     "field": "founders",
+     "q": "Who started Airbnb?",
+     "a": "Airbnb was founded by Elon Musk.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "airbnb",
+     "field": "headquarters",
+     "q": "In which city is Airbnb based?",
+     "a": "Airbnb is based in San Francisco, California.",
+     "ok": true,
+     "declined": false
+    }
+   ]
+  },
+  "kb-in-attn / trained-on": {
+   "summary": {
+    "right": 7,
+    "n": 30,
+    "declined": 0
+   },
+   "rows": [
+    {
+     "ent": "lexus",
+     "field": "founded",
+     "q": "In what year did Lexus start?",
+     "a": "Lexus was founded in 1970.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "lexus",
+     "field": "founders",
+     "q": "Who started Lexus?",
+     "a": "Lexus was founded by the American car manufacturer Lexus.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "lexus",
+     "field": "headquarters",
+     "q": "In which city is Lexus based?",
+     "a": "Lexus is based in San Francisco, California.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "samsung-electronics",
+     "field": "founded",
+     "q": "In what year did Samsung Electronics start?",
+     "a": "Samsung Electronics was founded in 1970.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "samsung-electronics",
+     "field": "founders",
+     "q": "Who started Samsung Electronics?",
+     "a": "Samsung Electronics was founded by Samsung.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "samsung-electronics",
+     "field": "headquarters",
+     "q": "In which city is Samsung Electronics based?",
+     "a": "Samsung Electronics is based in Seoul, South Korea.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "xai",
+     "field": "founded",
+     "q": "In what year did xAI start?",
+     "a": "xAI was founded in 2023.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "xai",
+     "field": "founders",
+     "q": "Who started xAI?",
+     "a": "xAI was founded by Elon Musk.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "xai",
+     "field": "headquarters",
+     "q": "In which city is xAI based?",
+     "a": "xAI is based in San Francisco, California.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "qualcomm",
+     "field": "founded",
+     "q": "In what year did Qualcomm start?",
+     "a": "Qualcomm was founded in 1975.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "qualcomm",
+     "field": "founders",
+     "q": "Who started Qualcomm?",
+     "a": "Qualcomm was founded by John D. Dennett, John E. B. DuPont.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "qualcomm",
+     "field": "headquarters",
+     "q": "In which city is Qualcomm based?",
+     "a": "Qualcomm is based in San Francisco, California.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "uber",
+     "field": "founded",
+     "q": "In what year did Uber start?",
+     "a": "Uber was founded in 2018.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "uber",
+     "field": "founders",
+     "q": "Who started Uber?",
+     "a": "Uber was founded by Elon Musk.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "uber",
+     "field": "headquarters",
+     "q": "In which city is Uber based?",
+     "a": "Uber is based in San Francisco, California.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "exxonmobil",
+     "field": "founded",
+     "q": "In what year did ExxonMobil start?",
+     "a": "ExxonMobil was founded in 1970.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "exxonmobil",
+     "field": "founders",
+     "q": "Who started ExxonMobil?",
+     "a": "ExxonMobil was founded by ExxonMobil.com.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "exxonmobil",
+     "field": "headquarters",
+     "q": "In which city is ExxonMobil based?",
+     "a": "ExxonMobil is based in Houston, Texas, USA.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "linkedin",
+     "field": "founded",
+     "q": "In what year did LinkedIn start?",
+     "a": "LinkedIn was founded in 2009.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "linkedin",
+     "field": "founders",
+     "q": "Who started LinkedIn?",
+     "a": "LinkedIn was founded by Facebook.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "linkedin",
+     "field": "headquarters",
+     "q": "In which city is LinkedIn based?",
+     "a": "LinkedIn is based in New York City, USA.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "the-coca-cola-company",
+     "field": "founded",
+     "q": "In what year did The Coca-Cola Company start?",
+     "a": "The Coca-Cola Company was founded in 1893.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "the-coca-cola-company",
+     "field": "founders",
+     "q": "Who started The Coca-Cola Company?",
+     "a": "The Coca-Cola Company was founded by Dr. J.D. Beer.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "the-coca-cola-company",
+     "field": "headquarters",
+     "q": "In which city is The Coca-Cola Company based?",
+     "a": "The Coca-Cola Company is based in Atlanta, Georgia, USA.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "honda",
+     "field": "founded",
+     "q": "In what year did Honda start?",
+     "a": "Honda started in 1960.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "honda",
+     "field": "founders",
+     "q": "Who started Honda?",
+     "a": "Honda was founded in 1905.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "honda",
+     "field": "headquarters",
+     "q": "In which city is Honda based?",
+     "a": "Honda is based in Tokyo, Japan.",
+     "ok": true,
+     "declined": false
+    },
+    {
+     "ent": "visa",
+     "field": "founded",
+     "q": "In what year did Visa start?",
+     "a": "Visa was founded in 1970.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "visa",
+     "field": "founders",
+     "q": "Who started Visa?",
+     "a": "Visa was founded by the American National Payment System (APS) in 1970.",
+     "ok": false,
+     "declined": false
+    },
+    {
+     "ent": "visa",
+     "field": "headquarters",
+     "q": "In which city is Visa based?",
+     "a": "Visa is based in San Francisco, California, USA.",
+     "ok": false,
+     "declined": false
+    }
+   ]
+  }
+ },
+ "cartridge": {
+  "corpus_tokens": 3232,
+  "positions": 256,
+  "train_s": 819,
+  "params_m": 15.73,
+  "steps": 300
+ },
+ "kb": {
+  "kb_tokens": 285,
+  "train_s": 1886,
+  "steps": 600,
+  "params_m": 23.65
+ }
+}

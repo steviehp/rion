@@ -1,0 +1,45 @@
+A=10 B=10 kb-train=75 companies
+RionTransformer: 475.9M parameters (24L, 1280D, 20H, 3456FFN)
+  closed book / A              {'right': 3, 'n': 30, 'declined': 0}  (113s)
+  note in ctx / A              {'right': 29, 'n': 30, 'declined': 0}  (278s)
+  fact store / A               {'right': 20, 'n': 30, 'declined': 10}  (278s)
+  closed book / B              {'right': 3, 'n': 30, 'declined': 0}  (379s)
+  note in ctx / B              {'right': 29, 'n': 30, 'declined': 0}  (525s)
+  fact store / B               {'right': 20, 'n': 30, 'declined': 10}  (525s)
+cartridge corpus 3232 tokens -> 256 positions
+    cart step 0 loss 1.118
+    cart step 50 loss 2.260
+    cart step 100 loss 0.544
+    cart step 150 loss 0.266
+    cart step 200 loss 0.320
+    cart step 250 loss 1.592
+  cartridge / A                {'right': 26, 'n': 30, 'declined': 0}  (1467s)
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 2047.94it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+    kb step 0 loss 4.043
+    kb step 50 loss 2.088
+    kb step 100 loss 0.624
+    kb step 150 loss 0.249
+    kb step 200 loss 0.144
+    kb step 250 loss 1.651
+    kb step 300 loss 0.563
+    kb step 350 loss 0.068
+    kb step 400 loss 0.421
+    kb step 450 loss 0.679
+    kb step 500 loss 0.454
+    kb step 550 loss 2.361
+  kb-in-attn / A (unseen)      {'right': 3, 'n': 30, 'declined': 0}  (3436s)
+  kb-in-attn / B (unseen)      {'right': 5, 'n': 30, 'declined': 0}  (3508s)
+  kb-in-attn / trained-on      {'right': 7, 'n': 30, 'declined': 0}  (3682s)
+
+closed book / A                    3/30 right
+note in ctx / A                    29/30 right
+fact store / A                     20/30 right (10 declined)
+closed book / B                    3/30 right
+note in ctx / B                    29/30 right
+fact store / B                     20/30 right (10 declined)
+cartridge / A                      26/30 right
+kb-in-attn / A (unseen)            3/30 right
+kb-in-attn / B (unseen)            5/30 right
+kb-in-attn / trained-on            7/30 right
+done in 3682s -> data/cycle108/kv_knowledge.json

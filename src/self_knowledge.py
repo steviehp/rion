@@ -32,8 +32,10 @@ _ABOUT_ME = re.compile(
     r"|(?:who|what) (?:made|built|created|trained|designed|programmed) (?:you|u)\b.*"
     r"|(?:tell me|talk) about (?:yourself|urself|you)\b.*"
     r"|describe yourself\b.*|introduce yourself\b.*"
-    r"|where do you (?:run|live|come from)\b.*|how do you work\b.*|what do you (?:know|do)\b.*"
-    r"|what can(?:'t| ?not)? (?:you|u) do\b.*|what are your (?:limits|limitations|capabilities|features)\b.*"
+    # no ".*" after these: "what do you know about Ferrari" and "how do you work out interest" are not about Rion
+    r"|where do you (?:run|live|come from)\b.*|how do you work(?: exactly)?"
+    r"|what do you (?:know|do)(?: exactly| for me| about (?:yourself|you))?"
+    r"|what can(?:'t| ?not)? (?:you|u) do(?: exactly| for me| to help)?|what are your (?:limits|limitations|capabilities|features)\b.*"
     r"|are you (?:an? )?(?:ai|bot|robot|human|person|chatgpt|gpt|claude|gemini|llama|real|online|offline|local|sentient|conscious)\b.*"
     r"|(?:can|could|do|are) you (?:able to )?(?:search|browse|look (?:things|stuff) up|read|hear|listen|see|remember|learn|"
     r"run offline|work offline|use the internet|access the internet|speak|talk|write code|code|do math|transcribe)"

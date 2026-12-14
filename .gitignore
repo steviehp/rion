@@ -36,6 +36,7 @@ models/
 
 # --- Usage logs (every question asked; kept local) ---
 data/traces/
+data/usage/
 autoresearch/*.out
 data/cache/
 

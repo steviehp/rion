@@ -32,6 +32,7 @@ except ImportError:                       # standalone / cycles path
 MAX_ENTRIES = 200
 MAX_HITS = 50
 MAX_READ_LINES = 200
+MAX_COUNT = 10_000          # grep stops counting here ("10000+ matches"): a huge vault can't stall it
 
 
 def _root() -> str:
@@ -54,8 +55,10 @@ def _ls(arg: str) -> str:
     d = _resolve(arg)
     if not os.path.isdir(d):
         raise ValueError("not a directory")
-    names = sorted(os.listdir(d))[:MAX_ENTRIES]
-    out = [n + ("/" if os.path.isdir(os.path.join(d, n)) else "") for n in names]
+    every = sorted(os.listdir(d))
+    out = [n + ("/" if os.path.isdir(os.path.join(d, n)) else "") for n in every[:MAX_ENTRIES]]
+    if len(every) > MAX_ENTRIES:                  # say it was cut, so the model doesn't think that's all
+        out.append(f"[first {MAX_ENTRIES} of {len(every)} entries]")
     return "\n".join(out) if out else "(empty)"
 
 
@@ -68,14 +71,26 @@ def _read(arg: str) -> str:
         parts = rng.split("-", 1)
         if head and len(parts) == 2 and all(p.strip().isdigit() for p in parts):
             path, lo, hi = head, int(parts[0]), int(parts[1])
+    if lo is not None and (lo < 1 or hi < lo):
+        raise ValueError("line range must be a-b with 1 <= a <= b")
     p = _resolve(path)
     if not os.path.isfile(p):
         raise ValueError("not a file")
     with open(p, "r", encoding="utf-8", errors="replace") as f:
         lines = f.readlines()
-    if lo is not None:
-        lines = lines[max(0, lo - 1):hi]          # 1-based, inclusive
-    return "".join(lines[:MAX_READ_LINES]).rstrip("\n") or "(empty)"
+    total = len(lines)
+    start = max(1, lo) if lo is not None else 1          # 1-based, inclusive
+    stop = min(total, hi if hi is not None else total, start + MAX_READ_LINES - 1)
+    body = "".join(lines[start - 1:stop]).rstrip("\n")
+    if start == 1 and stop == total:
+        return body or "(empty)"
+    if start > total:
+        return f"[the file has {total} lines]"
+    # a slice: say which, and how to ask for the next one
+    note = f"[lines {start}-{stop} of {total}"
+    if stop < total and (hi is None or stop < hi):
+        note += f"; next: {path}:{stop + 1}-{min(total, stop + MAX_READ_LINES)}"
+    return f"{body}\n{note}]"
 
 
 def _find(arg: str) -> str:
@@ -89,9 +104,12 @@ def _find(arg: str) -> str:
             rel = os.path.relpath(os.path.join(dirpath, fn), root).replace(os.sep, "/")
             if fnmatch.fnmatch(fn, pat) or fnmatch.fnmatch(rel, pat):
                 hits.append(rel)
-                if len(hits) >= MAX_HITS:
-                    return "\n".join(sorted(hits)) + "\n... (truncated)"
-    return "\n".join(sorted(hits)) if hits else "(no matches)"
+    if not hits:
+        return "(no matches)"
+    hits.sort()
+    if len(hits) > MAX_HITS:
+        return "\n".join(hits[:MAX_HITS]) + f"\n[first {MAX_HITS} of {len(hits)} files]"
+    return "\n".join(hits)
 
 
 def _grep(arg: str) -> str:
@@ -104,7 +122,7 @@ def _grep(arg: str) -> str:
     if not needle:
         raise ValueError("empty pattern")
     root = _root()
-    hits = []
+    hits, total = [], 0
     for dirpath, _dn, filenames in os.walk(root):
         for fn in filenames:
             if not fnmatch.fnmatch(fn, fileglob):
@@ -115,12 +133,21 @@ def _grep(arg: str) -> str:
                 with open(full, "r", encoding="utf-8", errors="ignore") as f:
                     for i, line in enumerate(f, 1):
                         if needle in line.lower():
-                            hits.append(f"{rel}:{i}: {line.strip()[:160]}")
-                            if len(hits) >= MAX_HITS:
-                                return "\n".join(hits) + "\n... (truncated)"
+                            total += 1
+                            if len(hits) < MAX_HITS:
+                                hits.append(f"{rel}:{i}: {line.strip()[:160]}")
+                            elif total >= MAX_COUNT:
+                                break             # counting stops here; the total says "or more"
             except OSError:
                 continue
-    return "\n".join(hits) if hits else "(no matches)"
+            if total >= MAX_COUNT:
+                break
+    if not hits:
+        return "(no matches)"
+    if total > len(hits):
+        more = f"{total}+" if total >= MAX_COUNT else str(total)
+        return "\n".join(hits) + f"\n[first {len(hits)} of {more} matches; narrow it with {needle}::<file pattern>]"
+    return "\n".join(hits)
 
 
 def _wc(arg: str) -> str:
@@ -147,4 +174,5 @@ _SHELL_TOOLS = [
     ("now", _now, 1.0, 64, 64),
 ]
 for _n, _h, _to, _ia, _oa in _SHELL_TOOLS:
-    register(ToolSpec(_n, _h, trust="trusted", timeout_s=_to, max_arg_chars=_ia, max_out_chars=_oa))
+    register(ToolSpec(_n, _h, trust="trusted", timeout_s=_to, max_arg_chars=_ia, max_out_chars=_oa,
+                      pure=_n != "now"))                  # the clock's answer changes; the rest can't

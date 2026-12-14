@@ -45,6 +45,9 @@ class ToolSpec:
     timeout_s: float
     max_arg_chars: int
     max_out_chars: int
+    # pure: same input -> same answer and nothing changes (read, grep, calc). A repeat in one turn reuses
+    # the first result. False (the clock, an MCP tool that writes): every call runs, up to MAX_SAME_IN_ROW.
+    pure: bool = True
 
 
 _REGISTRY = {}
@@ -197,6 +200,9 @@ def parse_trailing_call(buf: str) -> Optional[Tuple[str, str]]:
 
 
 # ---- per-turn budget ----
+MAX_SAME_IN_ROW = 3        # a tool that isn't pure may run the same call this many times in a row
+
+
 class TurnBudget:
     def __init__(self, max_calls=8, max_wallclock_s=15.0):
         self.max_calls = max_calls
@@ -204,6 +210,9 @@ class TurnBudget:
         self.calls = 0
         self.t0 = time.time()
         self.cache = {}
+        self.tool_s = 0.0               # time spent inside tools this turn (the prompt log reports it)
+        self.last_key = None            # the previous call, and how many times in a row it was made
+        self.streak = 0
 
     def exhausted(self) -> bool:
         return self.calls >= self.max_calls or (time.time() - self.t0) > self.max_wallclock_s
@@ -245,10 +254,19 @@ def dispatch(name: str, arg: str, budget: TurnBudget) -> str:
         return _err("UNKNOWN_TOOL", name)
     if len(arg) > spec.max_arg_chars:
         return _err("BAD_ARGS", "arg too long")
-    key = (name, arg)
-    if key in budget.cache:
-        return budget.cache[key]
+    key = (name, " ".join(arg.split()))
+    budget.streak = budget.streak + 1 if key == budget.last_key else 1
+    budget.last_key = key
+    if spec.pure and key in budget.cache:
+        # the answer can't have changed: hand it back, and say it's a repeat so the model moves on
+        return budget.cache[key] + _err("REPEAT", "same call as before; use this result or try something else")
+    if not spec.pure and budget.streak > MAX_SAME_IN_ROW:
+        # a tool that does something, asked the same thing 4 times running: almost surely stuck
+        return _err("REPEAT_BLOCKED", f"same call {MAX_SAME_IN_ROW} times in a row; "
+                                      "use the results you have or try something else")
+    t_run = time.time()
     out, err = _run_with_timeout(spec.handler, arg, spec.timeout_s)
+    budget.tool_s += time.time() - t_run
     if isinstance(err, TimeoutError):
         res = _err("TIMEOUT")
     elif isinstance(err, (SyntaxError, ValueError)):
@@ -258,10 +276,12 @@ def dispatch(name: str, arg: str, budget: TurnBudget) -> str:
     else:
         s = sanitize_external(str(out))
         if len(s) > spec.max_out_chars:
-            res = _result(s[:spec.max_out_chars]) + _err("RESULT_TRUNCATED")
+            res = _result(s[:spec.max_out_chars]) + _err(
+                "RESULT_TRUNCATED", f"showing {spec.max_out_chars} of {len(s)} characters")
         else:
             res = _result(s)
-    budget.cache[key] = res
+    if spec.pure and err is None:          # a failure (timeout, busy) may go away: a retry runs again
+        budget.cache[key] = res
     return res
 
 

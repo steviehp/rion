@@ -174,9 +174,11 @@ def evidence(sec: dict, q: str, article: dict | None, web: list[dict], max_chars
     out, used = [], 0
     for t in text:
         if used + len(t) > max_chars:
-            break
+            continue                                 # one long snippet mustn't crowd out the short ones after it
         out.append(t)
         used += len(t) + 1
+    if not out and text:                             # nothing fits whole: the first, cut at a word
+        out = [text[0][:max_chars].rsplit(" ", 1)[0]]
     return "\n".join(out)
 
 
@@ -320,6 +322,16 @@ def glance(article: dict | None) -> list[tuple[str, str]]:
 
 
 # ---- the page -------------------------------------------------------------------------------------
+def _md_text(t: str) -> str:
+    """Link text from a web page or Wikipedia title: one line, no brackets that would end the link."""
+    return re.sub(r"([\[\]])", r"\\\1", " ".join(str(t or "").split()))
+
+
+def _md_url(u: str) -> str:
+    """A URL safe inside (...): spaces and unbalanced brackets ("Ford_(company") would cut the link short."""
+    return str(u or "").strip().replace(" ", "%20").replace("(", "%28").replace(")", "%29")
+
+
 def _key(src: dict) -> str:
     return src.get("file") or src.get("url") or ""
 
@@ -327,7 +339,7 @@ def _key(src: dict) -> str:
 def _link(src: dict) -> str:
     if src.get("file"):
         return "note:" + quote(src["file"], safe="/")
-    return src.get("url", "")
+    return _md_url(src.get("url", ""))
 
 
 def build_long_report(question: str, sections: list[dict], summary: str | None, s: dict, title_of, when: str,
@@ -357,7 +369,7 @@ def build_long_report(question: str, sections: list[dict], summary: str | None, 
                 continue
             done.add(k)
             n = num(src)
-            label = str(n) if s.get("citations") != "names" else title(src)
+            label = str(n) if s.get("citations") != "names" else _md_text(title(src))
             out.append(f"[{label}]({_link(src)})" if src.get("file") else f"[\\[{label}\\]]({_link(src)})")
         return (" " + "".join(out)) if out else ""
 
@@ -383,7 +395,7 @@ def build_long_report(question: str, sections: list[dict], summary: str | None, 
         if rows:
             lines += ["| At a glance | |", "|---|---|"]
             lines += [f"| {k} | {v.replace('|', '/')} |" for k, v in rows]
-            lines += ["", f"_From [{art['title']} on Wikipedia]({art['url']})._", ""]
+            lines += ["", f"_From [{_md_text(art['title'])} on Wikipedia]({_md_url(art['url'])})._", ""]
         h = "###" if len(groups) > 1 else "##"
         for sec in (x for x in sections if x["group"] == g):
             lines += [f"{h} {sec['title']}", ""]
@@ -403,10 +415,10 @@ def build_long_report(question: str, sections: list[dict], summary: str | None, 
         for i, src in enumerate(order, 1):
             if src.get("file"):
                 folder = src["file"].rsplit("/", 1)[0] if "/" in src["file"] else "notes"
-                lines.append(f"{i}. [{title(src)}]({_link(src)}) · your notes, {folder}")
+                lines.append(f"{i}. [{_md_text(title(src))}]({_link(src)}) · your notes, {folder}")
             else:
                 host = re.sub(r"^www\.", "", src["url"].split("/")[2]) if src["url"].count("/") >= 2 else ""
-                lines.append(f"{i}. [{title(src)}]({src['url']}) · {host}")
+                lines.append(f"{i}. [{_md_text(title(src))}]({_md_url(src['url'])}) · {host}")
         lines.append("")
     excerpts = [r for g in groups for r in web.get(g, [])]
     if excerpts:
@@ -414,7 +426,7 @@ def build_long_report(question: str, sections: list[dict], summary: str | None, 
         for r in excerpts:
             c = r["content"]
             snippet = c if len(c) <= 400 else c[:400].rsplit(" ", 1)[0] + "…"
-            lines += [f"**[{r['title']}]({r['url']})**", "", snippet, ""]
+            lines += [f"**[{_md_text(r['title'])}]({_md_url(r['url'])})**", "", snippet, ""]
     md = "\n".join(lines)
     n_words = len(re.findall(r"[A-Za-z]{2,}", md))
     md = md.replace("SOURCES_PLACEHOLDER", f"{len(order)} sources · about {round(n_words, -1):,} words", 1)

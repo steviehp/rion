@@ -33,8 +33,12 @@ def pdf_to_markdown(data: bytes) -> dict:
         texts = [_clean(reader.pages[i].extract_text() or "") for i in range(min(total, MAX_PAGES))]
         meta = reader.metadata
         title = str((meta.title if meta else "") or "").strip()
+    except ValueError:
+        raise
     except PdfReadError as e:
         raise ValueError(f"couldn't read this PDF ({e})") from None
+    except Exception as e:                            # noqa: BLE001  a broken PDF trips pypdf in many ways
+        raise ValueError(f"couldn't read this PDF ({type(e).__name__})") from None
     if not any(texts):
         raise ValueError("this PDF has no text layer (it's probably scanned images), so Rion can't read it yet")
     multi = len(texts) > 1

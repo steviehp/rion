@@ -8,7 +8,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { api, type LiveSettings, type ModelInfo, type ResearchSettings, type Settings, type Status, type SystemInfo } from '../lib/api'
+import { api, type CloudSettings, type Lessons, type LiveSettings, type ModelInfo, type ResearchSettings, type Settings, type Status, type SystemInfo } from '../lib/api'
 import type { Chat } from '../lib/chats'
 
 export type SettingsSection = 'appearance' | 'model' | 'answers' | 'retrieval' | 'research' | 'tools' | 'data' | 'about'
@@ -72,6 +72,8 @@ const HELP: Record<string, Help> = {
   export: { what: 'Downloads every chat as a JSON file, as a backup or to move them to another browser.' },
   reset: { what: 'Clears what the model is holding of the current conversation, so the next question starts fresh. Your saved chats are not touched.' },
   wipe: { what: 'Deletes every chat in this browser. There is no undo, so export first if you might want them.' },
+  cloud: { what: 'When Rion can’t answer, a button under its reply asks a cloud model instead. Nothing goes out unless you click it, and only the question is sent: never your notes or the rest of the chat.', low: 'Off: everything stays on this machine.', high: 'On: the button appears under answers Rion couldn’t give.' },
+  usage: { what: 'Notes how each chat turn went (where the answer came from, how long it took) so Lessons can spot gaps. Stored on this machine only, in data/usage/.', low: 'Off: nothing is noted and Lessons stays empty.', high: 'On: Lessons learns from your chats.' },
 }
 
 function HelpBubble({ help, anchor }: { help: Help; anchor: DOMRect }) {
@@ -171,11 +173,14 @@ export function SettingsPanel({ initialSection = 'answers', onClose, theme, onTh
   const [restarting, setRestarting] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const [confirmWipe, setConfirmWipe] = useState(false)
+  const [cloud, setCloud] = useState<CloudSettings | null>(null)
+  const [lessons, setLessons] = useState<Lessons | null>(null)
+  useEffect(() => { if (section === 'data') api.lessons().then(setLessons).catch(() => {}) }, [section])
   const timer = useRef<number | undefined>(undefined)
   const dirty = useRef<Partial<LiveSettings>>({})
 
   useEffect(() => {
-    api.settings().then((r) => { setS(r); setLive(r.live); setResearch(r.research); setDraft({ ckpt: r.ckpt, gpu: r.gpu, think: r.think }) })
+    api.settings().then((r) => { setS(r); setLive(r.live); setResearch(r.research); setCloud(r.cloud); setDraft({ ckpt: r.ckpt, gpu: r.gpu, think: r.think }) })
       .catch((e) => setErr(String(e)))
     api.models().then(setModels).catch(() => {})
     api.system().then(setSys).catch(() => {})
@@ -210,6 +215,17 @@ export function SettingsPanel({ initialSection = 'answers', onClose, theme, onTh
     rTimer.current = window.setTimeout(async () => {
       try { await api.saveResearch(patch); setSaveState('saved') } catch { setSaveState('error') }
     }, 450)
+  }
+
+  // cloud fallback: saved right away (toggle) or when a text field loses focus
+  const changeCloud = async (patch: Partial<Pick<CloudSettings, 'enabled' | 'url' | 'model'>>) => {
+    setErr(null)
+    try {
+      await api.saveCloud(patch)
+      const r = await api.settings()
+      setCloud(r.cloud)
+      setSaveState('saved')
+    } catch (e) { setErr((e as Error).message); setSaveState('error') }
   }
 
   const resetLive = () => {
@@ -322,6 +338,30 @@ export function SettingsPanel({ initialSection = 'answers', onClose, theme, onTh
             <Row title="Loop breaker (DRY)" help={HELP.dry} desc="Stops the model repeating whole phrases. 0 = off.">
               <Slider value={live.dry} min={0} max={2} step={0.05} onChange={(dry) => change({ dry })} fmt={(v) => v.toFixed(2)} />
             </Row>
+            {cloud && (
+              <>
+                <Row title="Ask the cloud when stuck" help={HELP.cloud}
+                  desc={cloud.enabled ? (cloud.ready ? `Ready: ${cloud.model}. Only the question is sent.` : `Not ready: ${cloud.why}.`)
+                    : 'Off. Any OpenAI-compatible service, or Ollama on another of your machines.'}>
+                  <Toggle on={cloud.enabled} onChange={(enabled) => changeCloud({ enabled })} />
+                </Row>
+                {cloud.enabled && (
+                  <div className="space-y-2 pb-3">
+                    {([['url', 'URL', 'https://openrouter.ai/api/v1'], ['model', 'Model', 'provider/model-name']] as const).map(([k, label, ph]) => (
+                      <label key={k} className="flex items-center gap-3 text-[13px]">
+                        <span className="w-14 shrink-0 text-[var(--muted)]">{label}</span>
+                        <input defaultValue={cloud[k]} placeholder={ph} spellCheck={false}
+                          onBlur={(e) => { if (e.target.value.trim() !== cloud[k]) changeCloud({ [k]: e.target.value.trim() }) }}
+                          className="min-w-0 flex-1 rounded-xl border border-[var(--line)] bg-transparent px-3 py-1.5 font-mono text-[12.5px] outline-none focus:border-violet-500/50" />
+                      </label>
+                    ))}
+                    <div className="text-[11.5px] text-[var(--muted)]">
+                      API key: {cloud.has_key ? 'found' : 'none yet'}. It is read from <span className="font-mono">{cloud.key_path}</span> (one line); it never goes through this page.
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
           </>
         )
       case 'retrieval':
@@ -413,6 +453,36 @@ export function SettingsPanel({ initialSection = 'answers', onClose, theme, onTh
                 <Download size={13} /> Export
               </button>
             </Row>
+            {research && (
+              <Row title="Keep a usage log" help={HELP.usage} desc="Where each answer came from and how long it took, kept on this machine so Lessons can learn from it.">
+                <Toggle on={research.usage_log} onChange={(usage_log) => changeResearch({ usage_log })} />
+              </Row>
+            )}
+            {lessons && (
+              <div className="my-3 rounded-2xl border border-[var(--line)] p-3.5 text-[13px]">
+                <div className="mb-1.5 flex items-baseline justify-between">
+                  <span className="font-medium">Lessons from past chats</span>
+                  <span className="text-[11.5px] text-[var(--muted)]">{lessons.turns} turns · last {lessons.days} days</span>
+                </div>
+                {lessons.tips.length ? (
+                  <ul className="list-disc space-y-1 pl-4 text-[12.5px] text-[var(--muted)]">
+                    {lessons.tips.map((t, i) => <li key={i}>{t}</li>)}
+                  </ul>
+                ) : <div className="text-[12.5px] text-[var(--muted)]">Nothing to suggest yet.</div>}
+                {lessons.gaps.length > 0 && (
+                  <div className="mt-2 text-[12px] text-[var(--muted)]">
+                    Topics your notes keep missing: {lessons.gaps.map((g) => `${g.topic} (${g.count})`).join(', ')}
+                  </div>
+                )}
+                {lessons.prompt && lessons.prompt.turns > 0 && (
+                  <div className="mt-2 text-[12px] text-[var(--muted)]">
+                    Prompts: typically {lessons.prompt.median_tokens} tokens, read in {lessons.prompt.median_prefill_ms} ms
+                    {' '}· fullest context {Math.round((lessons.prompt.max_fill ?? 0) * 100)}%
+                    {' '}· {lessons.prompt.trimmed} of {lessons.prompt.turns} answers dropped older turns to fit
+                  </div>
+                )}
+              </div>
+            )}
             <Row title="Reset Rion's short-term memory" help={HELP.reset} desc="Forgets the current conversation on the model side. Your chats stay.">
               <button onClick={() => api.clear().catch(() => {})}
                 className="rounded-xl border border-[var(--line)] px-3 py-1.5 text-[13px] font-medium hover:border-violet-500/40">Reset</button>

@@ -1,0 +1,40 @@
+{"id": "f01", "kind": "vault", "q": "what year did tesla start?", "gold": "Tesla"}
+{"id": "f02", "kind": "vault", "q": "who started Airbnb", "gold": "Airbnb"}
+{"id": "f03", "kind": "vault", "q": "Which city is Porsche based in?", "gold": "Porsche"}
+{"id": "f04", "kind": "vault", "q": "who's the founder of hugging face", "gold": "Hugging-Face"}
+{"id": "f05", "kind": "vault", "q": "In what year was Pfizer established?", "gold": "Pfizer"}
+{"id": "f06", "kind": "vault", "q": "where does McLaren have its headquarters", "gold": "McLaren"}
+{"id": "f07", "kind": "vault", "q": "What did the Chinchilla paper find?", "gold": "Chinchilla"}
+{"id": "f08", "kind": "vault", "q": "who created Stable Diffusion?", "gold": "Stable-Diffusion"}
+{"id": "f09", "kind": "vault", "q": "How old is the company Nike?", "gold": "Nike"}
+{"id": "f10", "kind": "vault", "q": "what's Mistral AI known for", "gold": "Mistral-AI"}
+{"id": "f11", "kind": "vault", "q": "who leads xAI", "gold": "xAI"}
+{"id": "f12", "kind": "vault", "q": "When did Samsung Electronics begin?", "gold": "Samsung-Electronics"}
+{"id": "f13", "kind": "vault", "q": "Who founded the company behind Claude?", "gold": "Anthropic"}
+{"id": "f14", "kind": "vault", "q": "what does TSMC make", "gold": "TSMC"}
+{"id": "f15", "kind": "vault", "q": "Where is Lamborghini located?", "gold": "Lamborghini"}
+{"id": "f16", "kind": "vault", "q": "Who were the authors of Attention Is All You Need?", "gold": "Attention-Is-All-You-Need"}
+{"id": "f17", "kind": "lookup", "q": "Who founded Patagonia?"}
+{"id": "f18", "kind": "lookup", "q": "when was uniqlo founded"}
+{"id": "f19", "kind": "lookup", "q": "Where is Red Bull headquartered?"}
+{"id": "f20", "kind": "lookup", "q": "who started Shopify"}
+{"id": "f21", "kind": "lookup", "q": "What year was Nokia founded?"}
+{"id": "f22", "kind": "lookup", "q": "Who founded Xiaomi?"}
+{"id": "f23", "kind": "lookup", "q": "where is Tencent based"}
+{"id": "f24", "kind": "lookup", "q": "When was Kodak founded?"}
+{"id": "f25", "kind": "lookup", "q": "Who founded Atari?"}
+{"id": "f26", "kind": "lookup", "q": "What is Rivian's headquarters city?"}
+{"id": "f27", "kind": "lookup", "q": "Who invented the telephone?"}
+{"id": "f28", "kind": "lookup", "q": "How tall is the Eiffel Tower?"}
+{"id": "f29", "kind": "live", "q": "what's the score of the Lakers game tonight"}
+{"id": "f30", "kind": "live", "q": "Is it raining in London right now?"}
+{"id": "f31", "kind": "live", "q": "Who is the current CEO of Shopify?"}
+{"id": "f32", "kind": "live", "q": "What's the latest version of Python?"}
+{"id": "f33", "kind": "live", "q": "how much is bitcoin worth today"}
+{"id": "f34", "kind": "unknowable", "q": "When was Glorvane Dynamics founded?"}
+{"id": "f35", "kind": "unknowable", "q": "Who is the king of the Moon?"}
+{"id": "f36", "kind": "unknowable", "q": "Who founded Pelvric Robotics?"}
+{"id": "f37", "kind": "unknowable", "q": "Where is the headquarters of Trundlewick Foods?"}
+{"id": "f38", "kind": "unknowable", "q": "What is the capital of Narnia?"}
+{"id": "f39", "kind": "smalltalk", "q": "good morning rion"}
+{"id": "f40", "kind": "smalltalk", "q": "lol thanks"}

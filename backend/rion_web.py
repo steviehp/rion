@@ -39,11 +39,14 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # repo root, for src/
+from src import cloud_llm
 from src import deep_report as dr  # noqa: E402
+from src import lessons
 from src import memory_cards as mc
 from src import pdf_import
 from src import speech
 from src import traces
+from src import usage_log
 from src import web_docs as wd
 from src import web_search
 from src.mcp_client import MCPManager
@@ -146,7 +149,9 @@ def clean_live(values):
             continue
         try:
             v = ty(val)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
+            raise ValueError(f"{key} must be a number")
+        if v != v or v in (float("inf"), float("-inf")):     # NaN / Infinity: json.loads accepts them
             raise ValueError(f"{key} must be a number")
         out[key] = min(max(v, lo), hi)
     return out
@@ -240,6 +245,10 @@ class RagWorker:
         self._want_up = False
         self._pending = {}           # live settings waiting for the model to be idle
         self.research = wd.clean_research(saved.get("research", {}))
+        try:
+            self.cloud = cloud_llm.clean_cfg(saved.get("cloud") if isinstance(saved.get("cloud"), dict) else {})
+        except ValueError:
+            self.cloud = dict(cloud_llm.DEFAULT)
 
     # ---- lifecycle -------------------------------------------------------------------------
     def device(self):
@@ -324,6 +333,9 @@ class RagWorker:
         m = RE_STATS.match(line)
         if m:
             return {"type": "stats", "tokens": int(m.group(1)), "tps": float(m.group(2))}
+        p = usage_log.parse_prompt_line(line)
+        if p is not None:
+            return {"type": "prompt", **p}
         return {"type": "note", "text": line.strip()}
 
     def _feed(self, text):
@@ -447,7 +459,7 @@ class RagWorker:
 
     def persist(self):
         save_settings({"ckpt": self.ckpt, "think": self.think, "gpu": self.gpu, "live": self.live,
-                       "research": self.research})
+                       "research": self.research, "cloud": self.cloud})
 
     def set_live(self, values):
         """Apply live settings now if the model is idle; always remembered for the next start."""
@@ -815,6 +827,8 @@ class Handler(BaseHTTPRequestHandler):
                                    k: {"min": v[1] if v[0] is not str else None, "max": v[2], "default": v[3],
                                        "choices": list(v[1]) if v[0] is str else None}
                                    for k, v in wd.RESEARCH_SPEC.items()},
+                               "cloud": dict(w.cloud, ready=cloud_llm.ready(w.cloud)[0], why=cloud_llm.ready(w.cloud)[1],
+                                             has_key=bool(cloud_llm.key()), key_path=str(cloud_llm.KEY_PATH)),
                                **build_info()})
         if path == "/api/models":
             return self._json({"models": list_models()})
@@ -834,6 +848,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(REINDEX)
             if path == "/api/traces":
                 return self._json(traces.stats())
+            if path == "/api/lessons":
+                tools = [f"{t['server']}.{t['name']}" for t in MCP.all_tools() if t["model_ok"]]
+                return self._json(dict(lessons.load(30, tools), enabled=WORKER.research["usage_log"]))
             if path == "/api/skills":
                 return self._json({"skills": wd.list_skills(ROOT / "skills")})
             if path == "/api/memories":
@@ -867,6 +884,9 @@ class Handler(BaseHTTPRequestHandler):
                 if isinstance(body.get("research"), dict):
                     WORKER.research = wd.clean_research({**WORKER.research, **body["research"]})
                     WORKER.persist()
+                if isinstance(body.get("cloud"), dict):
+                    WORKER.cloud = cloud_llm.clean_cfg(body["cloud"], WORKER.cloud)
+                    WORKER.persist()
                 applied = WORKER.set_live(body.get("live") or {})
                 return self._json({"ok": True, "applied_now": applied, "research": WORKER.research})
             if path == "/api/docs/save":
@@ -885,6 +905,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._gen(body)
             if path == "/api/research":
                 return self._research(body)
+            if path == "/api/cloud":
+                return self._cloud(body)
             if path == "/api/rate":
                 traces.rate(body.get("id"), body.get("rating", 0))
                 return self._json({"ok": True})
@@ -995,7 +1017,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": str(e)}, 409)
             self._sse_start()
             return self._stream(q, t0, trace={"kind": "file", "q": msg or "Summarize this file.", "ctx": ctx,
-                                              "meta": {"file": name}})
+                                              "meta": {"file": name}},
+                                usage=usage_log.Turn("file", msg or "Summarize this file.", WORKER.ckpt))
 
         if tool is None:
             try:
@@ -1003,7 +1026,7 @@ class Handler(BaseHTTPRequestHandler):
             except RuntimeError as e:
                 return self._json({"error": str(e)}, 409)
             self._sse_start()
-            return self._stream(q, t0)
+            return self._stream(q, t0, usage=usage_log.Turn("chat", msg, WORKER.ckpt))
 
         # --- tool turn: run the MCP tool, show it, then let Rion answer FROM its result ---
         server, tname = str(tool.get("server", "")), str(tool.get("tool", ""))
@@ -1028,8 +1051,40 @@ class Handler(BaseHTTPRequestHandler):
             self._sse({"type": "note", "text": f"Rion couldn't answer ({e}); showing the tool result only."})
             self._sse({"type": "done", "secs": round(time.time() - t0, 2)})
             return
+        turn = usage_log.Turn("tool", msg, WORKER.ckpt)
+        turn.tools.append(f"{server}.{tname}")
         self._stream(q, t0, trace={"kind": "tool", "q": msg, "ctx": ctx, "meta": {"server": server, "tool": tname}}
-                     if r["ok"] else None)
+                     if r["ok"] else None, usage=turn)
+
+    def _cloud(self, body):
+        """Ask the cloud model you set up (gem #33): only when you click "Ask the cloud", and only
+        the question goes out."""
+        q = " ".join(str(body.get("message", "")).split())[:2000]
+        if not q:
+            return self._json({"error": "empty question"}, 400)
+        ok, why = cloud_llm.ready(WORKER.cloud)
+        if not ok:
+            return self._json({"error": why}, 409)      # not set up: nothing was sent
+        t0 = time.time()
+        turn = usage_log.Turn("cloud", q, WORKER.cloud.get("model", ""))
+        try:
+            r = cloud_llm.ask(WORKER.cloud, q)
+        except RuntimeError as e:
+            turn.error = True
+            self._log_usage(turn, "", t0)
+            return self._json({"error": str(e)}, 502)
+        self._log_usage(turn, r["text"], t0)
+        return self._json(r)
+
+    @staticmethod
+    def _log_usage(turn, answer, t0, stopped=False):
+        """Save one usage record (gem #31). Bookkeeping: a full disk or an odd event never breaks a turn."""
+        if not WORKER.research["usage_log"]:
+            return
+        try:
+            usage_log.save(turn.record(answer, time.time() - t0, stopped))
+        except Exception as e:                  # noqa: BLE001
+            print(f"usage log: {e}", flush=True)
 
     # ---- documents: AI edits ------------------------------------------------------------------------
     def _gen(self, body):
@@ -1038,6 +1093,14 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"error": "empty instruction"}, 400)
         cmd = {"q": q, "text": str(body.get("text", ""))[:20000], "retrieve": bool(body.get("retrieve")),
                "max_new": body.get("max_new", 200), "temp": body.get("temp", WORKER.live.get("temp", 0.3))}
+        try:                                    # numbers only: NaN or text would reach the sampler
+            cmd["max_new"] = min(max(int(cmd["max_new"]), 16), 1024)
+            cmd["temp"] = float(cmd["temp"])
+            if cmd["temp"] != cmd["temp"] or abs(cmd["temp"]) == float("inf"):
+                raise ValueError
+            cmd["temp"] = min(max(cmd["temp"], 0.0), 2.0)
+        except (TypeError, ValueError, OverflowError):
+            return self._json({"error": "max_new and temp must be numbers"}, 400)
         t0 = time.time()
         try:
             qq = WORKER.ask("/gen " + json.dumps(cmd))
@@ -1162,9 +1225,10 @@ class Handler(BaseHTTPRequestHandler):
         except (RuntimeError, ValueError) as e:
             self._sse({"type": "error", "message": str(e)})
 
-    def _stream(self, q, t0, trace=None):
+    def _stream(self, q, t0, trace=None, usage=None):
         """Relay one chat turn. `trace` ({kind, q, ctx, meta}): save the answer as a rateable
-        training example (when the setting is on) and send its id with `done`."""
+        training example (when the setting is on) and send its id with `done`. `usage`
+        (usage_log.Turn): note how the turn went, for Settings -> Data -> Lessons (gem #31)."""
         answer = []
         while True:
             try:
@@ -1173,6 +1237,13 @@ class Handler(BaseHTTPRequestHandler):
                 ev = {"type": "error", "message": "timed out waiting for the model"}
             if ev["type"] == "token":
                 answer.append(ev["t"])
+            if usage is not None:
+                try:
+                    usage.see(ev)
+                except Exception:               # noqa: BLE001  bookkeeping mustn't break the chat
+                    pass
+                if ev["type"] in ("done", "error"):
+                    self._log_usage(usage, wd.clean_answer("".join(answer)), t0)
             if ev["type"] == "done":
                 ev["secs"] = round(time.time() - t0, 2)
                 if trace and WORKER.research["save_traces"]:
@@ -1181,6 +1252,8 @@ class Handler(BaseHTTPRequestHandler):
                     if tid:
                         ev["trace_id"] = tid
             if not self._sse(ev):
+                if usage is not None and ev["type"] not in ("done", "error"):
+                    self._log_usage(usage, wd.clean_answer("".join(answer)), t0, stopped=True)
                 return                          # client left; the worker drains the turn itself
             if ev["type"] in ("done", "error"):
                 return

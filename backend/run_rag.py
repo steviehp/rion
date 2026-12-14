@@ -41,12 +41,14 @@ from src.sampling import SamplerConfig, sample_next
 from src.mouth import Mouth
 from src.memory import ConversationMemory, is_followup
 from src.fact_lookup import FactStore as _FactStore
-from src import lookup_gate, self_knowledge, web_search
+from src import date_tool, lookup_gate, self_knowledge, usage_log, web_search
 
 try:
     _FACT_STORE = _FactStore()
 except Exception:
     _FACT_STORE = None
+# "how old is Ford?": the founding year from the company note, the age from the clock
+_FOUNDED = date_tool.founded_from(_FACT_STORE) if _FACT_STORE is not None else None
 
 EOS_ID = 2
 
@@ -329,6 +331,15 @@ def fit_context(sp, results, token_budget: int, pack: str = "chunks", question: 
 # Generation
 # ---------------------------------------------------------------------------
 
+def _prefill(model, x, device):
+    """Read the whole prompt once (the KV cache every later token reuses), timed for the prompt log."""
+    t = time.time()
+    logits, _, past = model(x, return_cache=True)
+    if str(device).startswith("cuda"):
+        torch.cuda.synchronize()          # GPU work is async: wait, or the time is only the launch
+    return logits, past, (time.time() - t) * 1000
+
+
 @torch.no_grad()
 def generate_stream(model, sp, prompt: str, device, max_new=200,
                     temp=0.3, top_k=40, repetition_penalty=1.15,
@@ -353,7 +364,7 @@ def generate_stream(model, sp, prompt: str, device, max_new=200,
     def sample(logits, generated_tokens, ban_eos=False):
         return sample_next(logits, generated_tokens, cfg, ban_ids=(EOS_ID,) if ban_eos else ())
 
-    logits, _, past = model(x, return_cache=True)
+    logits, past, prefill_ms = _prefill(model, x, device)
     pos = x.shape[1]
     out_ids = []
     st = {"closed": not require_think_close, "since_close": 0, "printed": ""}
@@ -410,7 +421,7 @@ def generate_stream(model, sp, prompt: str, device, max_new=200,
                      ban_eos=require_think_close and (not st["closed"] or st["since_close"] < 4))
     printed = st["printed"]
     if stats is not None:
-        stats.update(counts)
+        stats.update(counts, tokens=len(ids), prefill_ms=prefill_ms)
 
     final = sp.Decode(out_ids)
     cut = min((final.find(s) for s in STOP_STRINGS if s in final), default=-1)
@@ -436,7 +447,7 @@ def generate_stream_tools(model, sp, prompt, device, max_new=200, temp=0.3, top_
     class _Engine:
         def __init__(self):
             x = torch.tensor([ids], dtype=torch.long, device=device)
-            logits, _, self.past = model(x, return_cache=True)
+            logits, self.past, self.prefill_ms = _prefill(model, x, device)
             self.start_pos = x.shape[1]
             self.eos = EOS_ID
             self.count = 0
@@ -500,12 +511,14 @@ def generate_stream_tools(model, sp, prompt, device, max_new=200, temp=0.3, top_
         from src.prompt_lookup import find_draft, pld_verify
     t0 = time.time()
     eng = _Engine()
-    text = run_tool_loop(eng, sp.Encode, sp.Decode, max_new, budget=TurnBudget(),
+    budget = TurnBudget()
+    text = run_tool_loop(eng, sp.Encode, sp.Decode, max_new, budget=budget,
                          on_delta=lambda d: print(d, end="", flush=True),
                          stop_strings=STOP_STRINGS, calc_query=calc_query)
     print()
     if stats is not None:
-        stats.update(eng.counts)
+        stats.update(eng.counts, tokens=len(ids), prefill_ms=eng.prefill_ms, tool_calls=budget.calls,
+                     tool_ms=budget.tool_s * 1000)
     return text.strip(), eng.count, time.time() - t0
 
 
@@ -832,6 +845,19 @@ def main():
                 mem.add_turn(question, _ans, route=route)
                 return
 
+        # date and time: answered from the clock (src/date_tool.py, v0.28.0), like calc. Before this,
+        # "what's the date?" went to the web and "how many days until Christmas?" to the notes, and the
+        # 500M guessed. None = not a clock question; the turn goes on as before.
+        if not extra_context and not args.no_facts:
+            _d = date_tool.answer(question, founded=_FOUNDED)
+            if _d is not None:
+                if args.show_sources:
+                    print("  [fact-tool] field=date entities=clock")
+                print(_d)
+                mem.add_turn(question, _d, route=route)
+                cold_log.append({"q": question, "a": _d, "route": "date"})
+                return
+
         # calc: the tool computes straight from the question; the Stomach isn't needed
         if route == "calc":
             from src.tool_dispatch import dispatch as _calc, TurnBudget
@@ -1061,6 +1087,7 @@ def main():
         # Gated parametric turns are self-contained ("which was founded first, X or Y?") and get
         # NO history: Hot facts about other entities leak into the answer (observed: Ford's 1903).
         hot = list(mem.hot) if ticket.get("retrieve", True) else []
+        hot_all = len(hot)                   # the prompt log reports how many were dropped to fit
         sysmsg = SYSTEM_PROMPT + THINK_HINT if args.think else SYSTEM_PROMPT
         while True:
             prompt = build_prompt(question, context=context, history=hot, system=sysmsg)
@@ -1093,22 +1120,25 @@ def main():
         if args.think and args.think_mode == "model" and route in ("rag", "create"):
             print("<thinking>", end="", flush=True)      # the tag lives in the prompt; echo it
         thinking_turn = args.think and route in ("rag", "create")
+        gstats = {}
         if args.no_tools or thinking_turn:
             text, n, dt = generate_stream(model, sp, prompt, device,
                                           max_new=args.max_new,
                                           temp=args.temp, top_k=args.top_k,
                                           repetition_penalty=args.repetition_penalty, min_p=args.min_p, dry=args.dry, pld=args.pld,
                                           require_think_close=(thinking_turn and
-                                                               args.think_mode == "model"))
+                                                               args.think_mode == "model"), stats=gstats)
         else:
             # pass the raw question so the calc tool computes from it, not the model's transcription
             text, n, dt = generate_stream_tools(model, sp, prompt, device,
                                                 max_new=args.max_new,
                                                 temp=args.temp, top_k=args.top_k,
                                                 repetition_penalty=args.repetition_penalty, min_p=args.min_p, dry=args.dry,
-                                                pld=args.pld, calc_query=question)
+                                                pld=args.pld, calc_query=question, stats=gstats)
         if n and dt > 0:
             print(f"  ({n} tokens, {n / dt:.1f} tok/s)")
+        if "tokens" in gstats:
+            print(usage_log.prompt_line(dict(gstats, ctx=ctx_len, dropped=hot_all - len(hot))))
         # filler-turn pruning lives in add_turn: factual turns enter Hot; greetings/chat never do
         # (they cause echo loops)
         # thinking tags (Cycle 81 A/B ckpts): the thought streams live for debuggability but must
