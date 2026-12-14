@@ -64,3 +64,62 @@ time	name	gpu	seed	flags	val_loss	val_bpb	tokens	tok_s	params_m	peak_mem_gb	verd
 2026-12-10T11:32:41	c99r-L4-loop2	t2000	1	--canon --gated-attn --layers 4 --loop-mid 2	6.22984	1.94807	4102144	6836	19.39	1.81	
 2026-12-10T11:42:47	c99r-L4-loop2	t2000	2	--canon --gated-attn --layers 4 --loop-mid 2	6.22561	1.94675	4110336	6849	19.39	1.81	
 2026-12-10T11:42:47	c99r-L4-loop2	t2000	mean	--layers 4 --loop-mid 2		1.9437					tie vs baseline 1.9554 ±0.0153
+2026-12-13T22:09:06	baseline	pro2000	0		4.48788	1.40336	89923584	99913	22.91	3.51	
+2026-12-13T22:24:12	baseline	pro2000	1		4.50779	1.40958	90054656	100056	22.91	3.51	
+2026-12-13T22:39:16	baseline	pro2000	2		4.45481	1.39302	90349568	100388	22.91	3.51	
+2026-12-13T22:54:22	p-canon	pro2000	0	--canon	4.45207	1.39216	82796544	91988	22.93	3.59	
+2026-12-13T23:09:27	p-canon	pro2000	1	--canon	4.41659	1.38106	80347136	89271	22.93	3.59	
+2026-12-13T23:24:33	p-canon	pro2000	2	--canon	4.54054	1.41982	81928192	91026	22.93	3.59	
+2026-12-13T23:24:33	p-canon	pro2000	mean	--canon		1.39768					tie vs baseline 1.4020 ±0.0167
+2026-12-13T23:39:39	p-gated-attn	pro2000	0	--gated-attn	4.48272	1.40174	85213184	94678	22.92	3.59	
+2026-12-13T23:54:45	p-gated-attn	pro2000	1	--gated-attn	4.45424	1.39284	87080960	96756	22.92	3.59	
+2026-12-14T00:09:50	p-gated-attn	pro2000	2	--gated-attn	4.42985	1.38521	88170496	97961	22.92	3.59	
+2026-12-14T00:09:50	p-gated-attn	pro2000	mean	--gated-attn		1.39326					tie vs baseline 1.4020 ±0.0167
+2026-12-14T00:24:54	p-dyt	pro2000	0	--dyt	6.13477	1.91834	97353728	108171	22.91	3.51	
+2026-12-14T00:40:00	p-dyt	pro2000	1	--dyt	7.79598	2.4378	102187008	113533	22.91	3.51	
+2026-12-14T00:55:07	p-dyt	pro2000	2	--dyt	7.79333	2.43697	100925440	112131	22.91	3.51	
+2026-12-14T00:55:07	p-dyt	pro2000	mean	--dyt		2.26437					LOSS vs baseline 1.4020 ±0.0167
+2026-12-14T01:10:12	p-doc-mask	pro2000	0	--doc-mask	4.49029	1.40411	84811776	94227	22.91	3.56	
+2026-12-14T01:25:18	p-doc-mask	pro2000	1	--doc-mask	4.48097	1.4012	84754432	94169	22.91	3.56	
+2026-12-14T01:40:25	p-doc-mask	pro2000	2	--doc-mask	4.46532	1.3963	84590592	93986	22.91	3.56	
+2026-12-14T01:40:25	p-doc-mask	pro2000	mean	--doc-mask		1.40054					tie vs baseline 1.4020 ±0.0167
+2026-12-14T01:55:31	p-nope-every-4	pro2000	0	--nope-every 4	4.47114	1.39812	91561984	101728	22.91	3.5	
+2026-12-14T02:10:39	p-nope-every-4	pro2000	1	--nope-every 4	4.43394	1.38649	91889664	102099	22.91	3.5	
+2026-12-14T02:25:43	p-nope-every-4	pro2000	2	--nope-every 4	4.37893	1.36929	91848704	102045	22.91	3.5	
+2026-12-14T02:25:43	p-nope-every-4	pro2000	mean	--nope-every 4		1.38463					WIN vs baseline 1.4020 ±0.0167
+2026-12-14T02:40:48	p-canon+gated	pro2000	0	--canon --gated-attn	4.40508	1.37747	77578240	86197	22.94	3.67	
+2026-12-14T02:55:53	p-canon+gated	pro2000	1	--canon --gated-attn	4.39214	1.37342	79749120	88609	22.94	3.67	
+2026-12-14T03:10:58	p-canon+gated	pro2000	2	--canon --gated-attn	4.3985	1.37541	78716928	87456	22.94	3.67	
+2026-12-14T03:10:58	p-canon+gated	pro2000	mean	--canon --gated-attn		1.37543					WIN vs baseline 1.4020 ±0.0167
+2026-12-14T03:26:05	p-canon+gated+doc	pro2000	0	--canon --gated-attn --doc-mask	4.39795	1.37524	72966144	81073	22.94	3.72	
+2026-12-14T03:41:10	p-canon+gated+doc	pro2000	1	--canon --gated-attn --doc-mask	4.42875	1.38487	72056832	80061	22.94	3.72	
+2026-12-14T03:56:15	p-canon+gated+doc	pro2000	2	--canon --gated-attn --doc-mask	4.39403	1.37401	72744960	80823	22.94	3.72	
+2026-12-14T03:56:15	p-canon+gated+doc	pro2000	mean	--canon --gated-attn --doc-mask		1.37804					WIN vs baseline 1.4020 ±0.0167
+2026-12-14T04:11:21	p-canon+gated+nope4	pro2000	0	--canon --gated-attn --nope-every 4	4.36869	1.36609	79380480	88199	22.94	3.65	
+2026-12-14T04:26:27	p-canon+gated+nope4	pro2000	1	--canon --gated-attn --nope-every 4	4.40987	1.37897	77496320	86101	22.94	3.65	
+2026-12-14T04:41:33	p-canon+gated+nope4	pro2000	2	--canon --gated-attn --nope-every 4	4.39294	1.37367	76726272	85247	22.94	3.65	
+2026-12-14T04:41:33	p-canon+gated+nope4	pro2000	mean	--canon --gated-attn --nope-every 4		1.37291					WIN vs baseline 1.4020 ±0.0167
+2026-12-14T04:56:40	c108-cg+diff-attn	pro2000	0	--canon --gated-attn --diff-attn	4.62628	1.44664	64176128	71302	22.94	3.95	
+2026-12-14T05:11:45	c108-cg+diff-attn	pro2000	1	--canon --gated-attn --diff-attn	4.5946	1.43673	64790528	71982	22.94	3.95	
+2026-12-14T05:26:51	c108-cg+diff-attn	pro2000	2	--canon --gated-attn --diff-attn	4.59825	1.43787	64839680	72039	22.94	3.95	
+2026-12-14T05:26:51	c108-cg+diff-attn	pro2000	mean	--canon --gated-attn --diff-attn		1.44041					LOSS vs baseline 1.4020 ±0.0167
+2026-12-14T05:41:56	c108-cg+mhc4	pro2000	0	--canon --gated-attn --hc 4	4.54334	1.4207	40747008	45267	22.94	4.65	
+2026-12-14T05:57:02	c108-cg+mhc4	pro2000	1	--canon --gated-attn --hc 4	4.51087	1.41055	41123840	45688	22.94	4.65	
+2026-12-14T06:12:09	c108-cg+mhc4	pro2000	2	--canon --gated-attn --hc 4	4.54463	1.42111	41336832	45926	22.94	4.65	
+2026-12-14T06:12:09	c108-cg+mhc4	pro2000	mean	--canon --gated-attn --hc 4		1.41745					tie vs baseline 1.4020 ±0.0167
+2026-12-14T06:27:15	c108-cg+engram	pro2000	0	--canon --gated-attn --engram	4.38681	1.37175	72065024	80065	39.92	3.96	
+2026-12-14T06:42:20	c108-cg+engram	pro2000	1	--canon --gated-attn --engram	4.36588	1.36521	71868416	79849	39.92	3.96	
+2026-12-14T06:57:27	c108-cg+engram	pro2000	2	--canon --gated-attn --engram	4.36804	1.36589	71655424	79614	39.92	3.96	
+2026-12-14T06:57:27	c108-cg+engram	pro2000	mean	--canon --gated-attn --engram		1.36762					WIN vs baseline 1.4020 ±0.0167
+2026-12-14T07:12:33	c108-cg+titans	pro2000	0	--canon --gated-attn --titans	4.46653	1.39668	69705728	77444	23.14	3.75	
+2026-12-14T07:27:40	c108-cg+titans	pro2000	1	--canon --gated-attn --titans	4.42991	1.38523	71327744	79246	23.14	3.75	
+2026-12-14T07:42:47	c108-cg+titans	pro2000	2	--canon --gated-attn --titans	4.42908	1.38497	70647808	78486	23.14	3.75	
+2026-12-14T07:42:47	c108-cg+titans	pro2000	mean	--canon --gated-attn --titans		1.38896					tie vs baseline 1.4020 ±0.0167
+2026-12-14T07:57:52	c108-ngpt	pro2000	0	--ngpt	6.2999	1.96998	39198720	43545	22.95	7.55	
+2026-12-14T08:13:00	c108-ngpt	pro2000	1	--ngpt	6.32701	1.97845	38633472	42920	22.95	7.55	
+2026-12-14T08:28:05	c108-ngpt	pro2000	2	--ngpt	6.346	1.98439	38510592	42784	22.95	7.55	
+2026-12-14T08:28:05	c108-ngpt	pro2000	mean	--ngpt		1.97761					LOSS vs baseline 1.4020 ±0.0167
+2026-12-14T08:43:11	c108-blt	pro2000	0	--blt	1.26936	1.8313	55149822	61271	10.25	2.74	
+2026-12-14T08:58:18	c108-blt	pro2000	1	--blt	1.24028	1.78934	54908342	61004	10.25	2.74	
+2026-12-14T09:13:26	c108-blt	pro2000	2	--blt	1.2594	1.81692	54901240	60993	10.25	2.74	
+2026-12-14T09:13:26	c108-blt	pro2000	mean	--blt		1.81252					LOSS vs baseline 1.4020 ±0.0167

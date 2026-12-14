@@ -2997,7 +2997,7 @@ a regression from mix weights to loss.
 5. **Which code.** Plain code vs code with explanations (comments, notebooks, textbook-style), which the papers that report gains tend to use.
 
 
-## Cycle 108: every "cut" gem tested against what Rion has now (2026-12-13, partly running)
+## Cycle 108: every "cut" gem tested against what Rion has now (2026-12-13, done 2026-12-14)
 The nine gems the plan was about to cut without a test, each measured against what Rion does today.
 Scripts: `cycles/cycle108_kvtc.py`, `cycles/cycle108_search_headroom.py`, `cycles/cycle108_kv_knowledge.py`,
 new switches in `autoresearch/train.py`. Results in `data/cycle108/`.
@@ -3059,3 +3059,38 @@ tables), plus Titans-style memory; nGPT alone; a BLT-style byte model alone, sco
 the same 151,181 bytes of validation text as the token models. All passed a CPU smoke test. Results go here.
 Note for reading the BLT arm: runs before v0.29.2 reported bytes as `tokens`/`tok_s`; from v0.29.2 they are
 token-equivalents (÷ ~4.6 bytes per token), with the raw count under `bytes`. The BLT arm runs after this fix.
+
+**Design-gem results (2026-12-14, PRO 2000, 900 s each, seeds 0 1 2, mean val bpb; lower is better).**
+The fair baseline for the `cg+` arms is canon + gated attention (what a new Rion would start from):
+1.3754. Plain baseline 1.4020. Noise band between seeds is about ±0.015.
+
+| Arm | bpb | vs canon+gated | tok/s | params | Verdict |
+|---|---|---|---|---|---|
+| canon+gated (baseline) | 1.3754 | — | 86k | 22.9M | — |
+| + Engram (hashed n-gram memory) | 1.3676 | −0.008 | 80k | 39.9M | tie: inside the noise, +17M table params. Opt-in |
+| + Titans (test-time memory) | 1.3890 | +0.014 | 78k | 23.1M | bad: cut |
+| + mHC (4 residual streams) | 1.4175 | +0.042 | 45k | 22.9M | bad, and half the speed: cut |
+| + differential attention | 1.4404 | +0.065 | 72k | 22.9M | bad: cut |
+| nGPT (alone) | 1.9776 | +0.60 | 43k | 23.0M | bad: cut |
+| BLT (bytes, alone) | 1.8125 | +0.44 | 61k tok-eq | 10.3M | bad: cut |
+
+Notes:
+- Engram's three seeds are tight (1.365–1.372) and all beat canon+gated's mean. But the win is half the noise
+  band, and it buys it with 74% more parameters, though they're a lookup table, not compute. A fair rematch would
+  give the baseline the same 40M. Until then it stays opt-in (`--engram`), not the default.
+- nGPT and BLT were run with the baseline's learning rate and schedule. Both papers tune their own, so this is
+  "bad as a drop-in", not "bad in every setup". Not worth a retune at this size.
+- Same night, the other arms: canon+gated+NoPE-every-4 1.3729 and canon+gated+doc-mask 1.3780 are ties with
+  canon+gated. DyT broke (2.264).
+
+**Cycle 108 verdict: nothing makes the default.** Cut: KVTC, search-by-RL, cartridges, knowledge triples,
+Titans, mHC, differential attention, nGPT, BLT. Tie, kept opt-in: Engram (needs a same-size rematch).
+
+**Heal (same night).** Finished at step 150,000. At ctx 4096 on 256 windows: final 2.7220, best 2.7219,
+soup of the last 3 2.7218 (ppl 15.21). All three are the same model in practice; the autopilot picked the soup.
+Fast decode (PRO 2000, bf16, `cycle93_fast_decode.py --model 4b`; the autopilot's own step 3 ran on the 500M by
+mistake, now fixed): serving sampler (t0.3 + DRY 0.8) 15 tok/s eager -> 30 tok/s fast; greedy 15 -> 32.
+Prompt lookup (pld=8) lifts greedy to 75 tok/s, but the base 4B runs every answer to the 200-token cap and
+repeats its context, which flatters lookup. Fast == eager on 29/30 plain and 20/21 tool prompts (bf16 drift).
+llama.cpp q8_0 of the same model: 65 tok/s generation, 5,100 tok/s prompt: about 2x the PyTorch fast path,
+so the 4B should be served through llama.cpp.

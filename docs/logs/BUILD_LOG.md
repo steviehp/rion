@@ -15,6 +15,10 @@ Training and research results still go in [`TRAINING_LOG.md`](TRAINING_LOG.md). 
 
 <!-- entries below; newest first; keep the "## vX.Y.Z (YYYY-MM-DD): title" heading format (the web app parses it) -->
 
+## v0.29.3 (2026-12-14): Decode benchmark: 4B model option
+- `cycles/cycle93_fast_decode.py` takes `--model 500m|4b`, and records the model and checkpoint in its JSON. It used to always build the 500M.
+- The post-heal autopilot's speed-test step now benchmarks the winning 4B checkpoint. Last night it measured the 500M by mistake.
+
 ## v0.29.2 (2026-12-13): Review fixes; Cycle 108 harness switches
 - Cycle 108 tooling (shipped in v0.29.1's commit without its own entry): `autoresearch/train.py` gained six architecture switches (`--diff-attn`, `--ngpt`, `--hc N`, `--engram`, `--titans`, `--blt`) and `--device cpu` for smoke tests; all off = the old baseline. New scripts `cycles/cycle108_kvtc.py`, `cycle108_search_headroom.py`, `cycle108_kv_knowledge.py`.
 - The byte-level arm (`--blt`) now reports `bytes` separately, and `tokens` / `tok_s` as token-equivalents (bytes ÷ the validation text's bytes per token), so its speed compares with the token arms. It used to report bytes as tokens, about 4.6× too high.

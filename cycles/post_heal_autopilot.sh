@@ -54,7 +54,7 @@ log "step 2: winner = $WIN"
 
 # 3. decode benchmark (500m RAG model, bf16 on the PRO 2000)
 log "step 3: cycle93 fast decode bf16"
-CUDA_VISIBLE_DEVICES=1 cap 8G "$PY" cycles/cycle93_fast_decode.py --dtype bf16 --json "$OUT/cycle93_bf16.json" \
+CUDA_VISIBLE_DEVICES=1 cap 8G "$PY" cycles/cycle93_fast_decode.py --model 4b --ckpt "$WIN" --dtype bf16 --json "$OUT/cycle93_bf16.json" \
   >> "$OUT/autopilot.log" 2>&1 && log "step 3: ok" || log "step 3: FAILED rc=$?"
 
 # 4. GGUF of the winner

@@ -21,6 +21,7 @@ from src.rag_prompt import build_prompt
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--ckpt", default="checkpoints/rion-500m-rag-mt2/best.pt")
+ap.add_argument("--model", choices=["500m", "4b"], default="500m")
 ap.add_argument("--dtype", choices=["fp32", "bf16", "fp16"], default="fp32")
 ap.add_argument("--json", default=None)
 args = ap.parse_args()
@@ -39,7 +40,8 @@ dev = torch.device("cuda")
 print("GPU:", torch.cuda.get_device_name(dev))
 sp = spm.SentencePieceProcessor(); sp.Load("data/tokenizer_v2/tokenizer.model")
 dt = {"fp32": torch.float32, "bf16": torch.bfloat16, "fp16": torch.float16}[args.dtype]
-eager = load_for_inference(RionConfig.rion_500m(vocab_size=sp.GetPieceSize()), args.ckpt, dt, dev)
+cfg = {"500m": RionConfig.rion_500m, "4b": RionConfig.rion_4b}[args.model](vocab_size=sp.GetPieceSize())
+eager = load_for_inference(cfg, args.ckpt, dt, dev)
 fast = FastDecoder(eager)
 r = rr.VaultRetriever("data/vault_index.pt", dev)
 
@@ -68,7 +70,7 @@ def tools(model, q, seed, **kw):
     return text, n, t
 
 
-R = {"gpu": torch.cuda.get_device_name(dev), "dtype": args.dtype}
+R = {"gpu": torch.cuda.get_device_name(dev), "dtype": args.dtype, "model": args.model, "ckpt": args.ckpt}
 plain(eager, PLAIN[0], 0, temp=0); plain(fast, PLAIN[0], 0, temp=0)          # warm-up + graph capture
 
 for path, fn, items in [("plain", plain, PLAIN), ("tools", tools, TOOLQ)]:
