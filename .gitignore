@@ -46,3 +46,6 @@ rion_memory/Remembered/   # memory cards: personal facts you told Rion
 data/dreams_report.md
 data/dreams_state.json
 data/mix_domains/
+
+# downloaded third-party datasets (Cycle 110+), never committed
+data/raw/

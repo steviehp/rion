@@ -213,10 +213,15 @@ class VaultRetriever:
         self._title_post = {t: torch.tensor(ix) for t, ix in tpost.items()}
         return self
 
-    def keep(self, results, query: str, min_score: float):
+    def keep(self, results, query: str, min_score: float, rel_margin: float = 0.0):
         """The min-score cutoff, except for chunks of a note the question names (`named`): "What was Decision
         003 about?" -> the Decision-003 note has cosine ~0.0, so the plain cutoff always dropped it (Cycle 103b).
-        A cosine floor for strong keyword hits was measured too and added nothing on top of this."""
+        A cosine floor for strong keyword hits was measured too and added nothing on top of this.
+        rel_margin > 0 (Cycle 111): also drop chunks more than rel_margin below this question's best cosine. One
+        fixed number means different things for different questions; how far a chunk trails the best one doesn't.
+        0.10 kept the gold answer as often and cut off-topic chunks from 45% of the kept ones to 18%."""
+        if rel_margin > 0 and results:
+            min_score = max(min_score, max(r[2] for r in results) - rel_margin)
         if getattr(self, "bm25_w", 0) <= 0 or not results:
             return [r for r in results if r[2] >= min_score]
         named = self.named(query)
@@ -547,6 +552,8 @@ def main():
     parser.add_argument("--min-score", type=float, default=0.30,
                         help="drop chunks below this cosine similarity; if "
                              "none pass, answer without context (chat mode)")
+    parser.add_argument("--rel-margin", type=float, default=0.10,
+                        help="also drop chunks more than this below the question's best cosine (Cycle 111); 0 = off")
     parser.add_argument("--max-new", type=int, default=200)
     parser.add_argument("--temp", type=float, default=0.3, help="0 = greedy")
     parser.add_argument("--top-k", type=int, default=40)
@@ -1006,7 +1013,7 @@ def main():
                           f"{len(results)} chunks ({', '.join(_ents)})")
             if not results:
                 results = retriever.keep(retriever.search(search_query, k=k, types=_inc, exclude_types=_exc),
-                                         search_query, args.min_score)
+                                         search_query, args.min_score, args.rel_margin)
             if args.show_sources:
                 if results:
                     for _t, f, s in results:

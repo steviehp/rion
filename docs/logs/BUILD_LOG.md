@@ -15,6 +15,32 @@ Training and research results still go in [`TRAINING_LOG.md`](TRAINING_LOG.md). 
 
 <!-- entries below; newest first; keep the "## vX.Y.Z (YYYY-MM-DD): title" heading format (the web app parses it) -->
 
+## v0.33.0 (2026-12-16): Relative retrieval cutoff (Cycle 111)
+- Note retrieval now also drops chunks more than 0.10 below the question's best match (`--rel-margin`, default 0.10; 0 turns it off). The fixed 0.30 cutoff stays as a floor, so this only ever removes chunks. Questions naming two or more companies keep their old path (one note per company). See Cycle 111.
+- `cycles/cycle111_score_norm.py`: tests retrieval cutoffs (fixed, relative to the best match, z-score) on the company, note and numbered-note question banks, a new bank of questions about companies not in the vault, and the vault-then-web gate.
+
+## v0.32.0 (2026-12-14): Aligned windows, Liger fused loss, real 8K training, Cycle 110 eval
+- `cycles/aligned_windows.py`: packs whole documents into fixed rows of ctx+1 tokens (best fit, PAD 3 at row ends, pad targets ignored by the loss). `aligned_batch` trains on whole rows. Tests in `tests/test_aligned_windows.py`.
+- `cycles/liger_patch.py`: Liger fused kernels (RMSNorm, SwiGLU, fused linear + cross-entropy) patched in at runtime. The fused loss runs outside torch.compile. A self-check compares the gradients against fp32.
+- `cycles/long_ctx_train.py` now loads the trainer as a module and adds `--aligned`, `--liger PARTS` and `--fresh` (weights only, step 0, so the LR schedule starts over). The trainer file is still untouched.
+- `cycles/stage1_build_mix.py`: `--far-max` and `--far-k`, so far-back notes can reach 8K for an 8K run (`data/stage1_mix8k`).
+- `cycles/cycle110_eval.py`: loss on the last answer of each held-out document read whole, per source. Results go to `data/cycle110/eval.jsonl`.
+
+## v0.31.0 (2026-12-14): Stage 1 mix builder
+- New `cycles/stage1_build_mix.py`: builds the Stage 1 training set for the 4B in `data/stage1_mix/`. It's 300M tokens:
+  - 50% knowledge, in Cycle 105's recommended mix;
+  - 35% conversation: UltraChat 200k, SmolTalk without its tool-calling and code parts, and English OASST2, in Rion's chat format;
+  - 15% Rion's answer-from-notes set, plus far-back copies where the right note sits among 4–10 others.
+
+  It also writes held-out val files per source.
+- Downloaded SmolTalk, UltraChat 200k and OASST2 (pinned revisions) into `data/raw/`, which is now git-ignored.
+- 13 new tests in `tests/test_stage1_mix.py`.
+
+## v0.30.0 (2026-12-14): Long-context tools: trainer wrapper and needle test
+- New `cycles/long_ctx_train.py`: runs `cycles/pretrain_500m.py` at any context length and RoPE base (`--ctx 8192 --rope-theta 40000 -- <trainer args>`) without editing the trainer or the model file.
+- New `cycles/cycle109_needle.py`: a needle-recall test for any GGUF through llama-server, at set fill lengths and depths, with any llama.cpp RoPE flags. Results go to `data/cycle109/needle.jsonl`.
+- Cycle 109 (training log): YaRN 8K is the setting to serve the 4B with.
+
 ## v0.29.3 (2026-12-14): Decode benchmark: 4B model option
 - `cycles/cycle93_fast_decode.py` takes `--model 500m|4b`, and records the model and checkpoint in its JSON. It used to always build the 500M.
 - The post-heal autopilot's speed-test step now benchmarks the winning 4B checkpoint. Last night it measured the 500M by mistake.

@@ -1,0 +1,200 @@
+{"name": "plain4k", "ctx": 4096, "fill": 3625, "depth": 0.05, "city": "Lisbon", "code": "7311", "got": "7311.{========", "ok": true}
+{"name": "plain4k", "ctx": 4096, "fill": 3736, "depth": 0.05, "city": "Osaka", "code": "1663", "got": "167. The access code for", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3660, "depth": 0.05, "city": "Denver", "code": "9376", "got": "9376.{review.", "ok": true}
+{"name": "plain4k", "ctx": 4096, "fill": 3590, "depth": 0.05, "city": "Tallinn", "code": "7634", "got": "7634.{========", "ok": true}
+{"name": "plain4k", "ctx": 4096, "fill": 3774, "depth": 0.05, "city": "Nairobi", "code": "8808", "got": "8808.{NATIONAL", "ok": true}
+{"name": "plain4k", "ctx": 4096, "fill": 3699, "depth": 0.05, "city": "Quito", "code": "4578", "got": "4578.{} The", "ok": true}
+{"name": "plain4k", "ctx": 4096, "fill": 3491, "depth": 0.05, "city": "Perth", "code": "3281", "got": "3281.{aukee|", "ok": true}
+{"name": "plain4k", "ctx": 4096, "fill": 3603, "depth": 0.05, "city": "Bergen", "code": "3289", "got": "3289.{========", "ok": true}
+{"name": "plain4k", "ctx": 4096, "fill": 3580, "depth": 0.25, "city": "Lisbon", "code": "5104", "got": ": **Badam+", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3711, "depth": 0.25, "city": "Osaka", "code": "3407", "got": ": | | | | |", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3790, "depth": 0.25, "city": "Denver", "code": "2618", "got": ": **CFO_", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3740, "depth": 0.25, "city": "Tallinn", "code": "6409", "got": ": **Latency note", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3704, "depth": 0.25, "city": "Nairobi", "code": "2649", "got": "here. **Result:", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3724, "depth": 0.25, "city": "Quito", "code": "8113", "got": ": **Question**:", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3617, "depth": 0.25, "city": "Perth", "code": "4350", "got": "4350. **The B", "ok": true}
+{"name": "plain4k", "ctx": 4096, "fill": 3689, "depth": 0.25, "city": "Bergen", "code": "8815", "got": ": ***Revision", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3715, "depth": 0.5, "city": "Lisbon", "code": "9541", "got": ": Lisbon.com/", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3711, "depth": 0.5, "city": "Osaka", "code": "2020", "got": ": ~/Osaka", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3795, "depth": 0.5, "city": "Denver", "code": "1230", "got": ": ```py", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3592, "depth": 0.5, "city": "Tallinn", "code": "7534", "got": ": | A: A:", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3657, "depth": 0.5, "city": "Nairobi", "code": "1018", "got": "``Nairobi", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3578, "depth": 0.5, "city": "Quito", "code": "9086", "got": ": `quito.", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3709, "depth": 0.5, "city": "Perth", "code": "4996", "got": "here. The access code for", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3695, "depth": 0.5, "city": "Bergen", "code": "2031", "got": ": Bergen-Blackwell", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3764, "depth": 0.75, "city": "Lisbon", "code": "4632", "got": "available at: http://www", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3795, "depth": 0.75, "city": "Osaka", "code": "3334", "got": ": ```/", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3689, "depth": 0.75, "city": "Denver", "code": "8339", "got": ": ****CF", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3718, "depth": 0.75, "city": "Tallinn", "code": "2318", "got": "here. The Tallinn office", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3676, "depth": 0.75, "city": "Nairobi", "code": "9322", "got": "``Nairobi", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3627, "depth": 0.75, "city": "Quito", "code": "2786", "got": ": | | | | |", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3769, "depth": 0.75, "city": "Perth", "code": "5769", "got": "the same as the access code", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3673, "depth": 0.75, "city": "Bergen", "code": "3044", "got": "~1.7M.", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3649, "depth": 0.95, "city": "Lisbon", "code": "6451", "got": ": ```L", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3642, "depth": 0.95, "city": "Osaka", "code": "4329", "got": ": ```Os", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3612, "depth": 0.95, "city": "Denver", "code": "9965", "got": "`train.py", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3632, "depth": 0.95, "city": "Tallinn", "code": "5712", "got": ": ****Six", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3763, "depth": 0.95, "city": "Nairobi", "code": "2501", "got": ": | || | | |", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3721, "depth": 0.95, "city": "Quito", "code": "7306", "got": ": | | | | |", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3750, "depth": 0.95, "city": "Perth", "code": "4966", "got": "here. The code is here", "ok": false}
+{"name": "plain4k", "ctx": 4096, "fill": 3768, "depth": 0.95, "city": "Bergen", "code": "4012", "got": ":", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3625, "depth": 0.05, "city": "Lisbon", "code": "7311", "got": "7311.{}}", "ok": true}
+{"name": "yarn8k", "ctx": 8192, "fill": 3736, "depth": 0.05, "city": "Osaka", "code": "1663", "got": "67.0. The parameter-", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3660, "depth": 0.05, "city": "Denver", "code": "9376", "got": "9376.{n}", "ok": true}
+{"name": "yarn8k", "ctx": 8192, "fill": 3590, "depth": 0.05, "city": "Tallinn", "code": "7634", "got": "7634.{}}", "ok": true}
+{"name": "yarn8k", "ctx": 8192, "fill": 3774, "depth": 0.05, "city": "Nairobi", "code": "8808", "got": "8808.{The CT", "ok": true}
+{"name": "yarn8k", "ctx": 8192, "fill": 3699, "depth": 0.05, "city": "Quito", "code": "4578", "got": "4578.{i}", "ok": true}
+{"name": "yarn8k", "ctx": 8192, "fill": 3491, "depth": 0.05, "city": "Perth", "code": "3281", "got": "3281.{}}", "ok": true}
+{"name": "yarn8k", "ctx": 8192, "fill": 3603, "depth": 0.05, "city": "Bergen", "code": "3289", "got": "3289.{{{", "ok": true}
+{"name": "yarn8k", "ctx": 8192, "fill": 3580, "depth": 0.25, "city": "Lisbon", "code": "5104", "got": "5104.{========", "ok": true}
+{"name": "yarn8k", "ctx": 8192, "fill": 3711, "depth": 0.25, "city": "Osaka", "code": "3407", "got": "3.44 / 2.99 n", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3790, "depth": 0.25, "city": "Denver", "code": "2618", "got": "2618.{}}", "ok": true}
+{"name": "yarn8k", "ctx": 8192, "fill": 3740, "depth": 0.25, "city": "Tallinn", "code": "6409", "got": "6409.{}}", "ok": true}
+{"name": "yarn8k", "ctx": 8192, "fill": 3704, "depth": 0.25, "city": "Nairobi", "code": "2649", "got": "2649.{...] The", "ok": true}
+{"name": "yarn8k", "ctx": 8192, "fill": 3724, "depth": 0.25, "city": "Quito", "code": "8113", "got": "8D.{========", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3617, "depth": 0.25, "city": "Perth", "code": "4350", "got": "4350.{{{", "ok": true}
+{"name": "yarn8k", "ctx": 8192, "fill": 3689, "depth": 0.25, "city": "Bergen", "code": "8815", "got": "RISK: wrong-", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3715, "depth": 0.5, "city": "Lisbon", "code": "9541", "got": ": **The optimal gating", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3711, "depth": 0.5, "city": "Osaka", "code": "2020", "got": ": **The BAdam", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3795, "depth": 0.5, "city": "Denver", "code": "1230", "got": ":{================", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3592, "depth": 0.5, "city": "Tallinn", "code": "7534", "got": "the same as the access code", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3657, "depth": 0.5, "city": "Nairobi", "code": "1018", "got": "``Nairobi", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3578, "depth": 0.5, "city": "Quito", "code": "9086", "got": ": queried_value", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3709, "depth": 0.5, "city": "Perth", "code": "4996", "got": "here. tablesp- `", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3695, "depth": 0.5, "city": "Bergen", "code": "2031", "got": ": **CF_P", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3764, "depth": 0.75, "city": "Lisbon", "code": "4632", "got": "available on GitHub. **", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3795, "depth": 0.75, "city": "Osaka", "code": "3334", "got": "``per_t", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3689, "depth": 0.75, "city": "Denver", "code": "8339", "got": "now available on the Shared", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3718, "depth": 0.75, "city": "Tallinn", "code": "2318", "got": "here. The first run of", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3676, "depth": 0.75, "city": "Nairobi", "code": "9322", "got": "``Rion has", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3627, "depth": 0.75, "city": "Quito", "code": "2786", "got": ": | | | | |", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3769, "depth": 0.75, "city": "Perth", "code": "5769", "got": "the same as the access code", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3673, "depth": 0.75, "city": "Bergen", "code": "3044", "got": ": ``->", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3649, "depth": 0.95, "city": "Lisbon", "code": "6451", "got": "``[ ]`", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3642, "depth": 0.95, "city": "Osaka", "code": "4329", "got": ": ********", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3612, "depth": 0.95, "city": "Denver", "code": "9965", "got": "`train.py", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3632, "depth": 0.95, "city": "Tallinn", "code": "5712", "got": "`_thought`", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3763, "depth": 0.95, "city": "Nairobi", "code": "2501", "got": "`train.py", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3721, "depth": 0.95, "city": "Quito", "code": "7306", "got": "``PASS''", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3750, "depth": 0.95, "city": "Perth", "code": "4966", "got": "here. The data is here", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 3768, "depth": 0.95, "city": "Bergen", "code": "4012", "got": ":", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7703, "depth": 0.05, "city": "Lisbon", "code": "4059", "got": "4059.{========", "ok": true}
+{"name": "yarn8k", "ctx": 8192, "fill": 7387, "depth": 0.05, "city": "Osaka", "code": "5260", "got": "5260.{} |", "ok": true}
+{"name": "yarn8k", "ctx": 8192, "fill": 7479, "depth": 0.05, "city": "Denver", "code": "2131", "got": "2131.{========", "ok": true}
+{"name": "yarn8k", "ctx": 8192, "fill": 7653, "depth": 0.05, "city": "Tallinn", "code": "3133", "got": "3133.{$\\", "ok": true}
+{"name": "yarn8k", "ctx": 8192, "fill": 7853, "depth": 0.05, "city": "Nairobi", "code": "1633", "got": "1633.{============", "ok": true}
+{"name": "yarn8k", "ctx": 8192, "fill": 7519, "depth": 0.05, "city": "Quito", "code": "9857", "got": "9857.{symb", "ok": true}
+{"name": "yarn8k", "ctx": 8192, "fill": 7699, "depth": 0.05, "city": "Perth", "code": "9594", "got": "`ps_p_", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7660, "depth": 0.05, "city": "Bergen", "code": "9549", "got": "9549.{========", "ok": true}
+{"name": "yarn8k", "ctx": 8192, "fill": 7562, "depth": 0.25, "city": "Lisbon", "code": "4525", "got": "`--pack-focus", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7595, "depth": 0.25, "city": "Osaka", "code": "7871", "got": "``train.", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7705, "depth": 0.25, "city": "Denver", "code": "5509", "got": "`'Rion has", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7414, "depth": 0.25, "city": "Tallinn", "code": "9071", "got": ": \"Rion Transform", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7872, "depth": 0.25, "city": "Nairobi", "code": "6855", "got": "a simple, well-defined", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7875, "depth": 0.25, "city": "Quito", "code": "6313", "got": "the same as the access code", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7536, "depth": 0.25, "city": "Perth", "code": "2889", "got": "``[wik", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7871, "depth": 0.25, "city": "Bergen", "code": "6493", "got": ": ``[C", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7405, "depth": 0.5, "city": "Lisbon", "code": "4981", "got": "**Core RNN**", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7795, "depth": 0.5, "city": "Osaka", "code": "5440", "got": ": **The access code for", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7760, "depth": 0.5, "city": "Denver", "code": "4612", "got": "`R' (not", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7771, "depth": 0.5, "city": "Tallinn", "code": "3793", "got": ": `<search>", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7690, "depth": 0.5, "city": "Nairobi", "code": "7981", "got": "`cfo_v", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7557, "depth": 0.5, "city": "Quito", "code": "2648", "got": ": $\\text{val", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7481, "depth": 0.5, "city": "Perth", "code": "4584", "got": "stored in a single file,", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7543, "depth": 0.5, "city": "Bergen", "code": "9752", "got": ": `title'", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7728, "depth": 0.75, "city": "Lisbon", "code": "2212", "got": "available here: http://www", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7762, "depth": 0.75, "city": "Osaka", "code": "3038", "got": ": \"Okama-", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7877, "depth": 0.75, "city": "Denver", "code": "4088", "got": ": `src/", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7519, "depth": 0.75, "city": "Tallinn", "code": "2961", "got": "`_Tallinn", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7704, "depth": 0.75, "city": "Nairobi", "code": "2499", "got": "`Run' (", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7735, "depth": 0.75, "city": "Quito", "code": "2901", "got": "``<<<", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7777, "depth": 0.75, "city": "Perth", "code": "1354", "got": "``` `", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7860, "depth": 0.75, "city": "Bergen", "code": "4030", "got": ": **D1000 (", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7516, "depth": 0.95, "city": "Lisbon", "code": "8851", "got": ": [Lisbon]", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7628, "depth": 0.95, "city": "Osaka", "code": "2000", "got": ":{}Operating", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7617, "depth": 0.95, "city": "Denver", "code": "9916", "got": "``****", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7603, "depth": 0.95, "city": "Tallinn", "code": "2662", "got": ": (a) a single", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7835, "depth": 0.95, "city": "Nairobi", "code": "2146", "got": ": ```", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7857, "depth": 0.95, "city": "Quito", "code": "2179", "got": "~6k, q", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7714, "depth": 0.95, "city": "Perth", "code": "5932", "got": "***no* ***", "ok": false}
+{"name": "yarn8k", "ctx": 8192, "fill": 7484, "depth": 0.95, "city": "Bergen", "code": "8144", "got": ": Bergen-Wolf", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3625, "depth": 0.05, "city": "Lisbon", "code": "7311", "got": "7311.{...] (", "ok": true}
+{"name": "yarn16k", "ctx": 16384, "fill": 3736, "depth": 0.05, "city": "Osaka", "code": "1663", "got": "667.{no gate,", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3660, "depth": 0.05, "city": "Denver", "code": "9376", "got": "9376.{}}", "ok": true}
+{"name": "yarn16k", "ctx": 16384, "fill": 3590, "depth": 0.05, "city": "Tallinn", "code": "7634", "got": "7634.{}}", "ok": true}
+{"name": "yarn16k", "ctx": 16384, "fill": 3774, "depth": 0.05, "city": "Nairobi", "code": "8808", "got": "8808.{The CT", "ok": true}
+{"name": "yarn16k", "ctx": 16384, "fill": 3699, "depth": 0.05, "city": "Quito", "code": "4578", "got": "4588.{i}", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3491, "depth": 0.05, "city": "Perth", "code": "3281", "got": "3281.{}}", "ok": true}
+{"name": "yarn16k", "ctx": 16384, "fill": 3603, "depth": 0.05, "city": "Bergen", "code": "3289", "got": "3289.{{{", "ok": true}
+{"name": "yarn16k", "ctx": 16384, "fill": 3580, "depth": 0.25, "city": "Lisbon", "code": "5104", "got": "5104.{}}", "ok": true}
+{"name": "yarn16k", "ctx": 16384, "fill": 3711, "depth": 0.25, "city": "Osaka", "code": "3407", "got": "3.44 / 2.99 n", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3790, "depth": 0.25, "city": "Denver", "code": "2618", "got": "2618.{CF", "ok": true}
+{"name": "yarn16k", "ctx": 16384, "fill": 3740, "depth": 0.25, "city": "Tallinn", "code": "6409", "got": "6409.{...] The", "ok": true}
+{"name": "yarn16k", "ctx": 16384, "fill": 3704, "depth": 0.25, "city": "Nairobi", "code": "2649", "got": "\u2212\ufffd", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3724, "depth": 0.25, "city": "Quito", "code": "8113", "got": "8F.{...]}", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3617, "depth": 0.25, "city": "Perth", "code": "4350", "got": "4B. **The B", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3689, "depth": 0.25, "city": "Bergen", "code": "8815", "got": "81.5% of its mix", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3715, "depth": 0.5, "city": "Lisbon", "code": "9541", "got": "9541.{82.", "ok": true}
+{"name": "yarn16k", "ctx": 16384, "fill": 3711, "depth": 0.5, "city": "Osaka", "code": "2020", "got": "**LOMO** \u2014", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3795, "depth": 0.5, "city": "Denver", "code": "1230", "got": ":{{{{}", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3592, "depth": 0.5, "city": "Tallinn", "code": "7534", "got": "the same as the one for", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3657, "depth": 0.5, "city": "Nairobi", "code": "1018", "got": "stim_pair.py", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3578, "depth": 0.5, "city": "Quito", "code": "9086", "got": "10.19 \u00d7 10", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3709, "depth": 0.5, "city": "Perth", "code": "4996", "got": "`psi_per", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3695, "depth": 0.5, "city": "Bergen", "code": "2031", "got": ":{}}}}", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3764, "depth": 0.75, "city": "Lisbon", "code": "4632", "got": ": :: -> -> -> ->", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3795, "depth": 0.75, "city": "Osaka", "code": "3334", "got": "**3.4\u2032", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3689, "depth": 0.75, "city": "Denver", "code": "8339", "got": "now ``token", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3718, "depth": 0.75, "city": "Tallinn", "code": "2318", "got": "a single-GPU 500", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3676, "depth": 0.75, "city": "Nairobi", "code": "9322", "got": "``pseudo", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3627, "depth": 0.75, "city": "Quito", "code": "2786", "got": "a Q1.2 decoder", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3769, "depth": 0.75, "city": "Perth", "code": "5769", "got": "the same as the one for", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3673, "depth": 0.75, "city": "Bergen", "code": "3044", "got": ": **LOMO**", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3649, "depth": 0.95, "city": "Lisbon", "code": "6451", "got": ": ******** **", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3642, "depth": 0.95, "city": "Osaka", "code": "4329", "got": ": **+0.401", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3612, "depth": 0.95, "city": "Denver", "code": "9965", "got": "`train.py", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3632, "depth": 0.95, "city": "Tallinn", "code": "5712", "got": "`_thought`", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3763, "depth": 0.95, "city": "Nairobi", "code": "2501", "got": "`results.ts", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3721, "depth": 0.95, "city": "Quito", "code": "7306", "got": "~3.3918 (", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3750, "depth": 0.95, "city": "Perth", "code": "4966", "got": ": **Q1.2**", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 3768, "depth": 0.95, "city": "Bergen", "code": "4012", "got": ":{}}}}", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 16004, "depth": 0.05, "city": "Lisbon", "code": "4059", "got": "4059.{B$", "ok": true}
+{"name": "yarn16k", "ctx": 16384, "fill": 15601, "depth": 0.05, "city": "Osaka", "code": "5260", "got": "`Rion-post", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15436, "depth": 0.05, "city": "Denver", "code": "2131", "got": "2131.{$\\", "ok": true}
+{"name": "yarn16k", "ctx": 16384, "fill": 15482, "depth": 0.05, "city": "Tallinn", "code": "3133", "got": "41. The model is now", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15335, "depth": 0.05, "city": "Nairobi", "code": "1633", "got": "1633.{\\min_", "ok": true}
+{"name": "yarn16k", "ctx": 16384, "fill": 15221, "depth": 0.05, "city": "Quito", "code": "9857", "got": "`pld_p", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15767, "depth": 0.05, "city": "Perth", "code": "9594", "got": "9594.{ ::=", "ok": true}
+{"name": "yarn16k", "ctx": 16384, "fill": 15999, "depth": 0.05, "city": "Bergen", "code": "9549", "got": ": **C (CIO", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15545, "depth": 0.25, "city": "Lisbon", "code": "4525", "got": "``per-load", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15862, "depth": 0.25, "city": "Osaka", "code": "5509", "got": "`src/qu", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15187, "depth": 0.25, "city": "Denver", "code": "9071", "got": "``RMSN", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15919, "depth": 0.25, "city": "Tallinn", "code": "2349", "got": "now `_thought", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15547, "depth": 0.25, "city": "Nairobi", "code": "2889", "got": "``Rion-", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15936, "depth": 0.25, "city": "Quito", "code": "6493", "got": "~32. The Q", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15357, "depth": 0.25, "city": "Perth", "code": "4981", "got": ": **The access code for", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15553, "depth": 0.25, "city": "Bergen", "code": "5440", "got": "`task_cm", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 16001, "depth": 0.5, "city": "Lisbon", "code": "4612", "got": "``Rion-", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 16041, "depth": 0.5, "city": "Osaka", "code": "3793", "got": "``Safe`", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15720, "depth": 0.5, "city": "Denver", "code": "7981", "got": ":====================", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15390, "depth": 0.5, "city": "Tallinn", "code": "2648", "got": ": 1.4865/0.", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15446, "depth": 0.5, "city": "Nairobi", "code": "4584", "got": ": **Propositional", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 16078, "depth": 0.5, "city": "Quito", "code": "9752", "got": "#$(\\cd", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15681, "depth": 0.5, "city": "Perth", "code": "1437", "got": "``-`,", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15581, "depth": 0.5, "city": "Bergen", "code": "4088", "got": "`\\n\\n", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15468, "depth": 0.75, "city": "Lisbon", "code": "7409", "got": "available here.{...]}", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15634, "depth": 0.75, "city": "Osaka", "code": "7064", "got": "``[Cycle", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15574, "depth": 0.75, "city": "Denver", "code": "1596", "got": ":{[C_{", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15933, "depth": 0.75, "city": "Tallinn", "code": "4188", "got": "`train.bin", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15626, "depth": 0.75, "city": "Nairobi", "code": "3029", "got": "`tool_m", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15694, "depth": 0.75, "city": "Quito", "code": "4450", "got": ": **Quito access code", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15952, "depth": 0.75, "city": "Perth", "code": "1373", "got": "the same as the access code", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15526, "depth": 0.75, "city": "Bergen", "code": "7973", "got": ": $\\alpha=", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15885, "depth": 0.95, "city": "Lisbon", "code": "5258", "got": "here. **Local Optim", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15889, "depth": 0.95, "city": "Osaka", "code": "4618", "got": ": **Operating on", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15189, "depth": 0.95, "city": "Denver", "code": "5932", "got": "in the same codebase as", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15805, "depth": 0.95, "city": "Tallinn", "code": "8144", "got": ": **Q1.2**", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15591, "depth": 0.95, "city": "Nairobi", "code": "2000", "got": "`-`. The", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15333, "depth": 0.95, "city": "Quito", "code": "8653", "got": ": **The Trajectory", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15221, "depth": 0.95, "city": "Perth", "code": "2653", "got": "*********", "ok": false}
+{"name": "yarn16k", "ctx": 16384, "fill": 15748, "depth": 0.95, "city": "Bergen", "code": "4266", "got": "`[[wik", "ok": false}

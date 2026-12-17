@@ -1,0 +1,54 @@
+{
+  "tokenizer": "data/tokenizer_v2/tokenizer.model",
+  "vocab_size": 32000,
+  "dtype": "uint16",
+  "train_tokens": 300076818,
+  "val_tokens": 6368366,
+  "by_source": {
+    "knowledge/wiki": 60001073,
+    "knowledge/qa": 14675944,
+    "knowledge/dclm": 52360526,
+    "knowledge/fineweb_edu": 7929847,
+    "knowledge/math": 6826783,
+    "knowledge/cosmopedia": 5233045,
+    "knowledge/code": 1586442,
+    "knowledge/tinystories": 1427343,
+    "oasst": 2673558,
+    "ultrachat": 45000425,
+    "smoltalk": 57338170,
+    "rag": 24142584,
+    "rag_far_back": 20861569
+  },
+  "val_by_source": {
+    "knowledge": 4012861,
+    "oasst": 108307,
+    "ultrachat": 601407,
+    "smoltalk": 601567,
+    "rag": 643879,
+    "rag_far_back": 400345
+  },
+  "knowledge_mix": {
+    "wiki": 0.406,
+    "dclm": 0.33,
+    "qa": 0.119,
+    "fineweb_edu": 0.05,
+    "math": 0.043,
+    "cosmopedia": 0.033,
+    "code": 0.01,
+    "tinystories": 0.009
+  },
+  "rag_dir": "data/rag_sft_v2_mt16_think3",
+  "far_max": 8000,
+  "far_k": "4,50",
+  "sources": {
+    "smoltalk": "HuggingFaceTB/smoltalk@5feaf2fd3ffca7c237fc38d1861bc30365d48ffa",
+    "ultrachat_200k": "HuggingFaceH4/ultrachat_200k@8049631c405ae6576f93f445c6b8166f76f5505a",
+    "oasst2": "OpenAssistant/oasst2@179dd21fc55192153d94adb0e0ce8f69e222bf75"
+  },
+  "seed": 0,
+  "packed_row": 8193,
+  "pad": 3,
+  "rows": 36626,
+  "pad_share": 6.501335268091252e-05,
+  "packed_from": "data/stage1_mix8k"
+}

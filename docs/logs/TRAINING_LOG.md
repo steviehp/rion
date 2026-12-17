@@ -3094,3 +3094,108 @@ Prompt lookup (pld=8) lifts greedy to 75 tok/s, but the base 4B runs every answe
 repeats its context, which flatters lookup. Fast == eager on 29/30 plain and 20/21 tool prompts (bf16 drift).
 llama.cpp q8_0 of the same model: 65 tok/s generation, 5,100 tok/s prompt: about 2x the PyTorch fast path,
 so the 4B should be served through llama.cpp.
+
+## Cycle 109: stretch the 4B to 8K with YaRN, no training (2026-12-14, done): good at 8K, bad at 16K
+**Idea:** Stage 1 wants the healed 4B at 8K context. Training at 8K doesn't fit the PRO 2000: three probes with
+`cycles/long_ctx_train.py --ctx 8192` (APOLLO fused-step, checkpoint every block, chunked loss) ran out of memory,
+even without FP8 and compile. So first try YaRN at load time in llama.cpp, which needs no training at all.
+**Baseline:** the same model at its trained 4,096 window. Model: `rion-4b-heal-q8_0.gguf` (soup of the last 3).
+
+**Perplexity** (`llama-perplexity`, about 220–300k tokens each; at 8K every scored token sees 4K–8K of context):
+
+| Setup | Rion's long docs | Wikipedia | Web (pretrain val) |
+|---|---|---|---|
+| 4K, as trained | 62.3 | 19.65 | 15.34 |
+| 8K, no scaling | 124.1 | 24.77 | 18.20 |
+| 8K, linear ×2 | 221.8 | 33.39 | 24.56 |
+| **8K, YaRN ×2** | **60.1** | 20.36 | 15.56 |
+| 16K, YaRN ×4 | 62.7 | 21.22 | 17.20 |
+
+"Rion's long docs" are whole long files kept intact (the logs, README, the 40 longest vault notes), the only set
+where the far context is the same document. There YaRN 8K beats 4K by 3.4%. On the packed short web and Wikipedia
+documents the extra context is other documents, and YaRN costs 1.5% and 3.6%.
+
+**Needle recall** (`cycles/cycle109_needle.py`, `data/cycle109/needle.jsonl`): a made-up access code planted in the
+training log at 5–95% of the way back, then the needle's own words repeated so a base model only has to copy.
+8 needles per depth.
+
+| Setup | ~3.6K tokens | ~7K tokens | ~15K tokens |
+|---|---|---|---|
+| 4K, as trained | 8/40 | — | — |
+| YaRN 8K | 12/40 | 7/40 | — |
+| YaRN 16K | 10/40 | — | 4/40 |
+
+Almost every hit is the needle 5% from the end. **The bigger finding: the base 4B barely uses far context even
+inside its own 4K window.** Its training data (FineWeb-Edu and TinyStories packed into 4K windows, most documents
+far shorter) never asked it to reach back. Plain 8K without scaling is refused by llama-server
+(it caps the window at the trained 4,096 unless RoPE scaling is set).
+
+**Verdict:**
+- **YaRN 8K: good.** It's free, close to 4K on short text, better on long documents, and no worse on recall.
+  It's the setting to serve the 4B with: `-c 8192 --rope-scaling yarn --rope-scale 2 --yarn-orig-ctx 4096`.
+- **YaRN 16K: bad.** Web perplexity is 12% worse and recall at 15K is 4/40. Cut until long-context training.
+- **No scaling and linear scaling at 8K: bad.** Perplexity doubles or worse.
+- **What this changes for Stage 1:** a bigger window doesn't help until the model learns to look back. The next step
+  is training on data that needs far context (multi-turn conversation, answers from passages far up the prompt), and
+  it can be done at 4K, which fits. Then re-run the needle test at 4K and with YaRN 8K.
+
+## Cycle 110a: aligned windows vs random windows, on the 500M (2026-12-14, done): tie, opt-in
+**Idea.** The trainer cuts each window at a random token, so about a third of far-back notes and UltraChat last replies were trained with their start cut off. Packing whole documents into fixed rows (`cycles/aligned_windows.py`, best-fit, 0.01% padding) should help the model answer from notes far back.
+**Baseline.** Random windows (what Rion has now).
+**Test.** The 500M (`checkpoints/rion-500m/best.pt`) continued for 4,000 steps at 4K (batch 4, LR 1e-4 to 1e-5, fresh schedule, fused-loss Liger, seed 7) on the Stage 1 mix, once with random windows and once with aligned rows. Scored with `cycles/cycle110_eval.py`: loss on the last answer of each held-out document read whole (knowledge: every token), 300 docs per source.
+
+| Source | Start | Random | Aligned |
+|---|---|---|---|
+| rag_far_back | 4.634 | 0.897 | **0.868** |
+| rag | 2.824 | **0.378** | 0.407 |
+| ultrachat | 3.502 | 1.627 | 1.623 |
+| smoltalk | 3.016 | 1.381 | 1.380 |
+| oasst | 2.108 | **1.831** | 1.851 |
+| knowledge | 3.947 | 2.837 | 2.835 |
+
+Speed was the same (6,656 vs 6,712 tok/s).
+**Verdict: tie.** Far-back is 3% better with aligned rows, while rag and oasst are a bit worse. The far-back and rag scores rest on only about 2–3K answer tokens each, so the gaps are inside the noise. Aligned windows stay opt-in (`long_ctx_train.py --aligned`). They are still the simplest way to keep 8K far-back examples whole in an 8K run, so they can be used there without cost.
+Side result: the Stage 1 mix itself works. Far-back answer loss fell from 4.63 to about 0.88 after 4,000 steps on the 500M.
+
+**Liger measurement (4B, 4K, heal setup, 60-step probes):** plain 1,277 tok/s, 13.5 GB peak. All three kernels: 1,114 tok/s, 8.9 GB. Fused loss only: 1,257 tok/s, 8.9 GB. torch.compile already fuses RMSNorm and SwiGLU, so those two only cost speed. **The fused loss saves 4.5 GB for 2% speed.** With it the 4B trains at a real 8K: 1,241 tok/s, 10.2 GB peak (three earlier 8K attempts ran out of memory). The fused loss runs outside torch.compile, because dynamo can't trace Liger's chunked autograd function.
+
+## Stage 1 run: the 4B at 8K on the conversation mix (started 2026-12-14)
+Not a Cycle: this is the planned training. It's scored with `cycles/cycle110_eval.py` and the needle test when it ends (Cycle 110 proper: Stage 1 4B vs today's 4B).
+- Starts from `checkpoints/rion-4b-heal-c92/soup_last3.pt` with `--fresh` (weights only, step 0).
+- Context 8192, RoPE theta 40000. The GGUF conversion must carry theta 40000 and no YaRN.
+- Data: `data/stage1_mix8k_aligned`, 36,626 packed rows, about 300M tokens. Aligned windows plus the fused-loss Liger kernel.
+- 36,600 steps at batch 1, APOLLO, fp8, compile, LR 3e-5 to 3e-6 with 500 steps warmup. A checkpoint every 2,000 steps; the last 3 are kept.
+- Speed is about 1,237 tok/s, so it should take about 2.8 days and end around 2026-12-17.
+- Service `rion-stage1` (systemd user unit), log `scratch/stage1_4b.log`, output `checkpoints/rion-4b-stage1/`.
+- **Stopped 2026-12-15 by choice** (rest the GPU a day), near step 3,200 of 36,600. No fault: the run was steady at 1,273 tok/s, val 2.617 at step 2,000, GPU at 87°C. `checkpoints/rion-4b-stage1/step_2000.pt` (with optimizer state) is kept. To continue the same schedule, run the same command without `--fresh` and with `--resume checkpoints/rion-4b-stage1/step_2000.pt`.
+- **Restarted 2026-12-15** from `step_2000.pt` (same schedule, `--seed 1` so it doesn't repeat the first 2,000 steps' batches), with the GPU at 36°C. Back at 1,262 tok/s.
+
+## Cycle 111: judge notes against the question's own scores, not one fixed cutoff (2026-12-16, CPU): good, now the default
+**Idea.** Borrowed from volatility-normalised features in trading: a 0.38 match means different things for different questions. Rion kept every chunk with cosine ≥ 0.30, so a vague question let off-topic notes through next to the right one. Instead, judge each chunk by how far it trails this question's best match.
+**Baseline.** Fixed 0.30 cutoff (plus the Cycle 103b note-name rule).
+**Test.** `cycles/cycle111_score_norm.py`, CPU only, retrieval replayed as served.
+- A: 350 company questions with gold answers.
+- B: 131 "What is <note>?" questions.
+- D: 10 numbered notes.
+- N (new): 84 questions about 28 well-known companies not in the vault.
+- C: the scorecard's 32 gate questions.
+
+"Precision" is the share of kept chunks that come from the right note.
+
+| Gate | A gold in context | A precision | B right note @3 | B precision | D | N sent to web | C gate |
+|---|---|---|---|---|---|---|---|
+| fixed 0.25 | 99.7% | 54.8% | 99.2% | 83.8% | 10/10 | 100% | 32/32 |
+| **fixed 0.30 (before)** | 99.4% | 55.4% | 99.2% | 84.3% | 10/10 | 100% | 32/32 |
+| fixed 0.40 | 98.0% | 61.5% | 99.2% | 85.4% | 10/10 | 100% | 32/32 |
+| z-score 2.5 (top-50 spread) | 97.7% | 84.4% | 99.2% | 94.0% | 10/10 | 100% | 32/32 |
+| within 0.05 of best, floor 0.30 | 98.6% | 84.0% | 99.2% | 94.2% | 10/10 | 100% | 32/32 |
+| within 0.10 of best, floor 0.30 | 99.4% | 82.2% | 99.2% | 92.4% | 10/10 | 100% | 32/32 |
+| **as served now (`keep`, 0.10)** | **99.4%** | **77.6%** | **99.2%** | **92.4%** | 10/10 | 100% | 32/32 |
+
+**Verdict: good, now the default** (v0.33.0, `--rel-margin 0.10`).
+- **No loss:** recall is unchanged. The gold answer is still in the packed context for 99.4% of questions, and the right note is found as often.
+- **Less junk:** the share of off-topic chunks drops from 45% to 22% on company questions, and from 16% to 8% on note questions.
+- **Why not a stricter cut:** raising the fixed cutoff buys little precision and loses recall. Z-scores work, but cost recall at the cuts that help.
+- **Gap between test and served numbers:** the app measures against the best of its top 3 rather than its top 50, which is why it gets 77.6% instead of 82.2%.
+
+**Not yet checked:** whether answers get better live. That needs the GPU, which Stage 1 is using; run `scripts/scorecard.py --live` after it ends. The routing scorecard (no model) is still 100%, and all 232 tests pass.
