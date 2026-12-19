@@ -15,6 +15,10 @@ Training and research results still go in [`TRAINING_LOG.md`](TRAINING_LOG.md). 
 
 <!-- entries below; newest first; keep the "## vX.Y.Z (YYYY-MM-DD): title" heading format (the web app parses it) -->
 
+## v0.33.1 (2026-12-19): 8K scorer, GGUF theta/ctx flags
+- `cycles/cycle110_eval.py`: scores with `answer_losses()`, which runs the layers itself, drops each layer's key/value copy and runs the output head in chunks over the scored tokens only. Same numbers as `model(x)`; the 4B now fits at 8K on 16 GB.
+- `src/export_gguf.py`: new `--ctx` and `--rope-theta` flags, for checkpoints that save no config (Stage 1 needs `--ctx 8192 --rope-theta 40000`).
+
 ## v0.33.0 (2026-12-16): Relative retrieval cutoff (Cycle 111)
 - Note retrieval now also drops chunks more than 0.10 below the question's best match (`--rel-margin`, default 0.10; 0 turns it off). The fixed 0.30 cutoff stays as a floor, so this only ever removes chunks. Questions naming two or more companies keep their old path (one note per company). See Cycle 111.
 - `cycles/cycle111_score_norm.py`: tests retrieval cutoffs (fixed, relative to the best match, z-score) on the company, note and numbered-note question banks, a new bank of questions about companies not in the vault, and the vault-then-web gate.

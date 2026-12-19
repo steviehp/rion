@@ -69,7 +69,7 @@ def _tokenizer_tables(sp_path):
     return sp, tokens, scores, types
 
 
-def export(ckpt_path, sp_path, out_path, dtype="f16", name=None, model=None):
+def export(ckpt_path, sp_path, out_path, dtype="f16", name=None, model=None, ctx=None, rope_theta=None):
     import gguf
 
     ck = torch.load(ckpt_path, map_location="cpu", mmap=True, weights_only=False)
@@ -81,6 +81,10 @@ def export(ckpt_path, sp_path, out_path, dtype="f16", name=None, model=None):
             raise SystemExit("checkpoint has no config; pass --model (e.g. 500m)")
         from src.rion_transformer import RionConfig
         cfg = getattr(RionConfig, f"rion_{model}")(vocab_size=sd["tok_emb.weight"].shape[0])
+    if ctx:              # long-context runs (Stage 1: 8192, theta 40000) save no config: say it here
+        cfg.context_length = ctx
+    if rope_theta:
+        cfg.rope_theta = rope_theta
     n_layers = 1 + max(int(k.split(".")[1]) for k in sd if k.startswith("blocks."))
     vocab, d = sd["tok_emb.weight"].shape
     d_ff = sd["blocks.0.ffn.gate_proj.weight"].shape[0]
@@ -157,9 +161,11 @@ def main():
     ap.add_argument("--dtype", choices=["f16", "f32"], default="f16")
     ap.add_argument("--name", default=None)
     ap.add_argument("--model", default=None, help="config preset if the ckpt has none, e.g. 500m")
+    ap.add_argument("--ctx", type=int, default=None, help="context length to write (default: the config's)")
+    ap.add_argument("--rope-theta", type=float, default=None, help="RoPE base to write (default: the config's)")
     a = ap.parse_args()
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
-    export(a.ckpt, a.tokenizer, a.out, a.dtype, a.name, a.model)
+    export(a.ckpt, a.tokenizer, a.out, a.dtype, a.name, a.model, a.ctx, a.rope_theta)
 
 
 if __name__ == "__main__":

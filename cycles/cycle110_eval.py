@@ -37,6 +37,24 @@ def last_mark_end(doc):
     return -1
 
 
+@torch.inference_mode()
+def answer_losses(model, x, y, start, chunk=1024):
+    """Per-token loss from position `start` on, using little memory.
+
+    model(x) keeps every layer's key/value copy (about 4.4 GB for the 4B at 8K) and the full logits. Here each
+    layer's copy is dropped as soon as the layer is done, and the output head runs in chunks only over the
+    scored tokens, so the 4B fits at 8K on 16 GB."""
+    h = model.tok_emb(x)
+    for block in model.blocks:
+        h, _ = block(h, model.rope_freqs)
+    h = model.final_norm(h[0, start:])
+    out = []
+    for s in range(0, h.size(0), chunk):
+        logits = model.lm_head(h[s:s + chunk]).float()
+        out.append(F.cross_entropy(logits, y[start + s:start + s + chunk], reduction="none"))
+    return torch.cat(out)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", required=True)
@@ -74,9 +92,8 @@ def main():
                     continue
             x = torch.tensor(d[:-1], device=dev)[None]
             y = torch.tensor(d[1:], device=dev)
-            with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
-                logits, _ = model(x)
-            lo = F.cross_entropy(logits[0].float(), y, reduction="none")[max(0, start - 1):]
+            with torch.autocast("cuda", dtype=torch.bfloat16):
+                lo = answer_losses(model, x, y, max(0, start - 1))
             tot += lo.sum().item()
             n_tok += lo.numel()
             used += 1

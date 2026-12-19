@@ -3169,6 +3169,39 @@ Not a Cycle: this is the planned training. It's scored with `cycles/cycle110_eva
 - Service `rion-stage1` (systemd user unit), log `scratch/stage1_4b.log`, output `checkpoints/rion-4b-stage1/`.
 - **Stopped 2026-12-15 by choice** (rest the GPU a day), near step 3,200 of 36,600. No fault: the run was steady at 1,273 tok/s, val 2.617 at step 2,000, GPU at 87°C. `checkpoints/rion-4b-stage1/step_2000.pt` (with optimizer state) is kept. To continue the same schedule, run the same command without `--fresh` and with `--resume checkpoints/rion-4b-stage1/step_2000.pt`.
 - **Restarted 2026-12-15** from `step_2000.pt` (same schedule, `--seed 1` so it doesn't repeat the first 2,000 steps' batches), with the GPU at 36°C. Back at 1,262 tok/s.
+- **Finished 2026-12-17 18:16**, step 36,600. Held-out loss 2.617 (step 2,000) to 2.566 (best, `best.pt`).
+
+## Cycle 110: Stage 1 4B vs today's 4B (2026-12-18): good, Stage 1 becomes the 4B
+**Test.** `cycles/cycle110_eval.py`, loss on the last answer of each held-out document of `data/stage1_mix8k` (knowledge: every token). Both models read at 4K so the comparison is like for like (the 4B at 8K ran out of memory in this eval script; far-back only has the 91 docs that fit in 4K).
+
+| Source | Today's 4B (`soup_last3.pt`) | Stage 1 4B (`best.pt`) |
+|---|---|---|
+| rag_far_back (91) | 3.094 | **2.014** |
+| rag | 0.862 | **0.501** |
+| ultrachat | 1.808 | **1.658** |
+| smoltalk | 1.750 | **1.505** |
+| oasst | 1.766 | **1.700** |
+| knowledge | 2.991 | **2.877** |
+
+**Verdict: good.** Better on every source, biggest on finding the answer far back (−1.08) and on vault answers (−0.36). Knowledge (plain text, nothing to forget) also improved, so no forgetting showed up.
+**At 8K (2026-12-19).** `cycle110_eval.py` now runs the layers itself and drops each layer's key/value copy (checked equal to `model(x)` to 4 decimals), so the 4B fits at 8K. Stage 1 at 8K/theta 40000 vs today's 4B at 8K/theta 10000: far back 2.012 vs 3.229, rag 0.501 vs 0.862, ultrachat 1.658 vs 1.808, smoltalk 1.505 vs 1.751, oasst 1.700 vs 1.766, knowledge 2.895 vs 3.026. Same picture; the old model gets worse past its 4K, the new one doesn't.
+
+**Needle test (`cycle109_needle.py`, Q8 GGUFs, 8 needles per depth; depth = how far back from the end):**
+
+| Run | Filler | 5% | 25% | 50% | 75% | 95% | Total |
+|---|---|---|---|---|---|---|---|
+| today's 4B, 4K | ~3.7K | 7 | 1 | 0 | 0 | 0 | 8/40 |
+| Stage 1, 4K | ~3.7K | 8 | 7 | 7 | 0 | 0 | **22/40** |
+| today's 4B, 8K YaRN | ~3.7K | 7 | 5 | 0 | 0 | 0 | 12/40 |
+| Stage 1, 8K | ~3.7K | 8 | 7 | 7 | 0 | 0 | **22/40** |
+| today's 4B, 8K YaRN | ~7.6K | 7 | 0 | 0 | 0 | 0 | 7/40 |
+| Stage 1, 8K | ~7.6K | 8 | 1 | 0 | 0 | 0 | 9/40 |
+
+Stage 1 reaches about 2,000 tokens back (was about 200). Past that it still misses, at any window size: the reach is a fixed distance, not a share of the window. The far-back training rows put the answer at most 4,000 tokens back (`--far-max 4000`), mostly closer. **Next idea for Stage 2:** far-back rows with the answer 2K to 7K back.
+
+**Live scorecard (500M app, v0.33.0, Cycle 111's cutoff live):** 87.5% pass (was 83.3% at v0.16.7), vault 13/13, invented 1 (was 2). No harm from Cycle 111. Misses are live web questions (launch schedules).
+
+GGUF: `scratch/gguf/rion-4b-stage1-q8_0.gguf` (export with `--ctx 8192 --rope-theta 40000`; no YaRN).
 
 ## Cycle 111: judge notes against the question's own scores, not one fixed cutoff (2026-12-16, CPU): good, now the default
 **Idea.** Borrowed from volatility-normalised features in trading: a 0.38 match means different things for different questions. Rion kept every chunk with cosine ≥ 0.30, so a vague question let off-topic notes through next to the right one. Instead, judge each chunk by how far it trails this question's best match.
